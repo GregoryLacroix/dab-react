@@ -209,3 +209,7 @@ Après `npm run build`, le script (lancé automatiquement, hook `postbuild`) éc
 
 ## Rappel de commande non finalisée
 Au panier, une case **facultative et non cochée par défaut** (« me rappeler une seule fois par e-mail… ») envoie `reminderConsent` à `POST /api/orders`. L'API n'envoie le rappel (un seul, dans les 48 h) qu'aux clients qui l'ont cochée ; voir le README de l'API. La politique de confidentialité mentionne ce traitement (ligne `pp.r9`).
+
+## Newsletter
+- **Pied de page** : `NewsletterForm` (e-mail + champ piège `website`) → `POST /api/newsletter`. L'API envoie un e-mail de confirmation (double confirmation) ; le texte de consentement et le lien vers la politique de confidentialité sont affichés sous le champ ; la ligne `pp.r10` de la politique de confidentialité décrit le traitement.
+- **Back-office → Newsletter** (`/admin/newsletter`) : compteurs, rédaction FR/EN avec bouton facultatif, « M'envoyer un essai », envoi avec confirmation, suivi et annulation des envois, liste des abonnés (recherche, filtre, suppression). Les pages de confirmation / désinscription sont servies par l'API (liens des e-mails).

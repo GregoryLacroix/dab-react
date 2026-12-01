@@ -5,6 +5,7 @@ import { useConsent } from '../../context/ConsentContext.jsx';
 import { useInstall } from '../../services/pwa.js';
 import { useContent } from '../../store/store.js';
 import { useI18n } from '../../i18n/I18nProvider.jsx';
+import NewsletterForm from '../ui/NewsletterForm.jsx';
 
 const InstagramIcon = () => (
   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" focusable="false">
@@ -40,6 +41,7 @@ export default function Footer() {
               <li><a href={`mailto:${contact.email}`} aria-label={t('footer.mail')}><MailIcon /><span>{contact.email}</span></a></li>
             )}
           </ul>
+          <NewsletterForm />
         </div>
 
         <nav className="footer__col" aria-labelledby="footer-shop">

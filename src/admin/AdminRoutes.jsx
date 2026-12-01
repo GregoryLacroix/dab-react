@@ -16,6 +16,7 @@ import Messages from './pages/Messages.jsx';
 import Quotes from './pages/Quotes.jsx';
 import Faq from './pages/Faq.jsx';
 import StockAlerts from './pages/StockAlerts.jsx';
+import Newsletter from './pages/Newsletter.jsx';
 import Shipping from './pages/Shipping.jsx';
 import Promos from './pages/Promos.jsx';
 import Realisations from './pages/Realisations.jsx';
@@ -47,6 +48,7 @@ export default function AdminRoutes() {
           <Route path="messages" element={<Messages />} />
           <Route path="faq" element={<Faq />} />
           <Route path="alertes-stock" element={<StockAlerts />} />
+          <Route path="newsletter" element={<Newsletter />} />
           <Route path="livraison" element={<Shipping />} />
           <Route path="promos" element={<Promos />} />
           <Route path="realisations" element={<Realisations />} />

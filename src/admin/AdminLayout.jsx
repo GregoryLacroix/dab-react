@@ -15,6 +15,7 @@ const links = [
   ['/admin/commandes', 'Commandes'],
   ['/admin/devis', 'Devis'],
   ['/admin/alertes-stock', 'Alertes retour en stock'],
+  ['/admin/newsletter', 'Newsletter'],
   ['/admin/faq', 'FAQ'],
   ['/admin/livraison', 'Frais de port'],
   ['/admin/promos', 'Codes promo & cartes cadeau'],

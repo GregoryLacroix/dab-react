@@ -188,6 +188,14 @@ export const api = {
     update: (id, body) => request(`/api/admin/faq/${id}`, { method: 'PUT', body }),
     remove: (id) => request(`/api/admin/faq/${id}`, { method: 'DELETE' }),
   },
+  newsletter: {
+    subscribe: (email, website = '') => request('/api/newsletter', { method: 'POST', body: { email, website } }),   // public, double confirmation par e-mail
+    summary: () => request('/api/newsletter/admin/summary'),                                                       // admin : { confirmed, pending, campaigns }
+    subscribers: (q = {}) => request('/api/newsletter/admin/subscribers', { query: q }),                           // admin : { status, q, page, perPage }
+    removeSubscriber: (id) => request(`/api/newsletter/admin/subscribers/${id}`, { method: 'DELETE' }),
+    send: (body) => request('/api/newsletter/admin/campaigns', { method: 'POST', body }),                          // mode: 'test' | 'send'
+    cancel: (id) => request(`/api/newsletter/admin/campaigns/${id}/cancel`, { method: 'POST' }),
+  },
   orderTrack: ({ reference, email }) => request('/api/orders/track', { method: 'POST', body: { reference, email } }), // page publique de suivi
   // --- Frais de port (par poids et par zone)
   shipping: {
