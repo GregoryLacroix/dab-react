@@ -7,7 +7,7 @@
 :root[data-theme='dark'] { @include theme-dark; }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; overflow-x: clip; }
 body {
   margin: 0; background: $sand-50; color: $ink;
   font: 400 1.05rem/1.65 $font-body;

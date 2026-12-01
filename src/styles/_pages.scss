@@ -1,6 +1,6 @@
 @use 'variables' as *;
 
-.hero { padding: 4rem 0 3rem;
+.hero { padding: 4rem 0 3rem; overflow-x: clip; // le logo pivote/se décale au scroll : ne doit pas créer de défilement horizontal
   &__inner { display: grid; grid-template-columns: 1.2fr .8fr; gap: 3rem; align-items: center;
     width: 100%; padding-inline: clamp(1.25rem, 4vw, 3rem);
     @include md { grid-template-columns: 1fr; } }
