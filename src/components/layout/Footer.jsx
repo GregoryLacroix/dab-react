@@ -18,7 +18,7 @@ const MailIcon = () => (
   </svg>
 );
 
-// Pied de page : marque et contact à gauche, trois colonnes de liens, mentions légales en bas
+// Pied de page : bandeau newsletter, puis marque et contact à gauche + trois colonnes de liens, mentions légales en bas
 export default function Footer() {
   const { t, l } = useI18n();
   const { footer, contact, about, features } = useContent();
@@ -29,6 +29,9 @@ export default function Footer() {
 
   return (
     <footer className="footer">
+      {/* Bandeau newsletter en haut, pleine largeur */}
+      <div className="footer__band"><NewsletterForm /></div>
+
       <div className="footer__inner">
         <div className="footer__brand">
           <Link to={l('/')} aria-label={t('brand.home')} className="footer__logo"><Logo /></Link>
@@ -41,7 +44,6 @@ export default function Footer() {
               <li><a href={`mailto:${contact.email}`} aria-label={t('footer.mail')}><MailIcon /><span>{contact.email}</span></a></li>
             )}
           </ul>
-          <NewsletterForm />
         </div>
 
         <nav className="footer__col" aria-labelledby="footer-shop">
