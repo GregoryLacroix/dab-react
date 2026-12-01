@@ -120,8 +120,9 @@ export default function Account() {
                       <div className="order__body">
                         <ul className="order__items">
                           {o.items.map((i, k) => (
-                            <li key={k}><span>{i.qty} × {i.name}</span><span>{money(i.qty * i.price)}</span></li>
+                            <li key={k}><span>{i.qty} × {i.name}{i.custom?.summary && <small className="order__custom"> — {i.custom.summary}</small>}</span><span>{money(i.qty * i.price)}</span></li>
                           ))}
+                          {o.giftWrap && <li><span>{t('wrap.line')}</span><span>{o.giftWrap.amount > 0 ? money(o.giftWrap.amount) : t('ship.free')}</span></li>}
                           {o.discount?.promo > 0 && <li><span>{t('promo.promoLine', { code: o.discount.promoCode })}</span><span>− {money(o.discount.promo)}</span></li>}
                           {o.discount?.gift > 0 && <li><span>{t('promo.giftLine', { code: o.discount.giftCode })}</span><span>− {money(o.discount.gift)}</span></li>}
                           {o.shippingCost && <li><span>{t('ship.line')}</span><span>{o.shippingCost.amount > 0 ? money(o.shippingCost.amount) : t('ship.free')}</span></li>}

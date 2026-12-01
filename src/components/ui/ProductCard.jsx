@@ -5,6 +5,7 @@ import Button from './Button.jsx';
 import { soldOut } from '../../services/stock.js';
 import { useCart } from '../../context/CartContext.jsx';
 import { cover } from '../../store/store.js';
+import { isCustomizable } from '../../services/custom.js';
 import { useI18n } from '../../i18n/I18nProvider.jsx';
 
 export default function ProductCard({ product: raw }) {
@@ -42,7 +43,9 @@ export default function ProductCard({ product: raw }) {
         <p className="price">{money(product.price)}</p>
         {soldOut(product)
           ? <Button variant="ghost" disabled>{t('product.soldOut')}</Button>
-          : <Button variant="ghost" onClick={() => add(raw)}>{t('product.add')}</Button>}
+          : isCustomizable(raw)
+            ? <Button variant="ghost" to={l(`/produits/${product.id}`)}>{t('custom.cta')}</Button>
+            : <Button variant="ghost" onClick={() => add(raw)}>{t('product.add')}</Button>}
       </div>
     </article>
   );

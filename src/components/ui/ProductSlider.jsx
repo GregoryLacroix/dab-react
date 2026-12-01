@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import ProductImage from './ProductImage.jsx';
 import Button from './Button.jsx';
 import { soldOut } from '../../services/stock.js';
+import { isCustomizable } from '../../services/custom.js';
 import { useCart } from '../../context/CartContext.jsx';
 import { cover, useCategories } from '../../store/store.js';
 import { useI18n } from '../../i18n/I18nProvider.jsx';
@@ -73,7 +74,9 @@ export default function ProductSlider({ products, delay = 5 }) { // delay en sec
                   <Button to={l(`/produits/${p.id}`)} tabIndex={tab}>{t('product.view')}</Button>
                   {soldOut(p)
                     ? <Button variant="ghost" tabIndex={tab} disabled>{t('product.soldOut')}</Button>
-                    : <Button variant="ghost" tabIndex={tab} onClick={() => add(raw)}>{t('product.add')}</Button>}
+                    : isCustomizable(raw)
+                      ? <Button variant="ghost" tabIndex={tab} to={l(`/produits/${p.id}`)}>{t('custom.cta')}</Button>
+                      : <Button variant="ghost" tabIndex={tab} onClick={() => add(raw)}>{t('product.add')}</Button>}
                 </div>
               </div>
               <Link to={l(`/produits/${p.id}`)} className="slide__media" tabIndex={-1} aria-hidden="true">

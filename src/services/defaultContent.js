@@ -31,6 +31,8 @@ export const DEFAULT_CONTENT = {
   storyView: { mode: 'animation', images: ['', '', ''] },
   // Fonctionnalités activables depuis le back-office
   features: { quotes: true },
+  // Emballage cadeau (option payante au panier, avec petit message)
+  giftWrap: { enabled: false, price: 3 },
   story: [
     { title: 'Le galet nu', text: 'Je choisis une pierre sur la plage. Sa forme décide du motif.' },
     { title: 'Les couleurs prennent forme', text: 'À l’acrylique, couche après couche, les fleurs, les mandalas et les points apparaissent.' },
@@ -145,4 +147,5 @@ export const withContentDefaults = (c) => ({
   trust: { ...DEFAULT_CONTENT.trust, ...c?.trust, items: DEFAULT_CONTENT.trust.items.map((d, i) => ({ ...d, ...c?.trust?.items?.[i] })) },
   about: { ...DEFAULT_CONTENT.about, ...c?.about },
   features: { ...DEFAULT_CONTENT.features, ...c?.features },
+  giftWrap: { ...DEFAULT_CONTENT.giftWrap, ...c?.giftWrap },
 });

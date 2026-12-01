@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import Carousel from '../components/ui/Carousel.jsx';
 import Button from '../components/ui/Button.jsx';
@@ -8,6 +9,8 @@ import Trust from '../components/ui/Trust.jsx';
 import StockAlertForm from '../components/StockAlertForm.jsx';
 import ProductReviews from '../components/ProductReviews.jsx';
 import RelatedProducts from '../components/RelatedProducts.jsx';
+import CustomizeFields from '../components/CustomizeFields.jsx';
+import { isCustomizable } from '../services/custom.js';
 import { api } from '../services/api.js';
 import useSeo, { SITE_URL, absoluteUrl } from '../services/seo.js';
 import useQuery from '../services/useQuery.js';
@@ -31,6 +34,9 @@ export default function ProductView() {
   const { id } = useParams();
   const { t, l, loc, money, lang } = useI18n();
   const { add } = useCart();
+  const [custom, setCustom] = useState({ name: '', color: '' }); // options choisies pour une pièce personnalisable
+  const [customErrors, setCustomErrors] = useState({});
+  useEffect(() => { setCustom({ name: '', color: '' }); setCustomErrors({}); }, [id]); // autre produit : on repart de zéro
   const { data: raw, error, loading, reload } = useQuery(() => api.products.get(id), [id]);
   const product = raw ? loc(raw) : raw; // textes traduits si l'API les fournit
   // Avis publiés (note moyenne pour les moteurs de recherche, liste sous la fiche) : un échec n'empêche pas d'afficher le produit
@@ -66,6 +72,18 @@ export default function ProductView() {
     },
   } : { title: error?.status === 404 ? t('pview.seoNotFound') : t('pview.seoProduct'), noindex: true });
 
+  // Ajout au panier : une pièce personnalisable exige d'abord les options demandées
+  const addToCart = () => {
+    if (!isCustomizable(raw)) return add(raw);
+    const errs = {};
+    const name = custom.name.trim();
+    if (raw.customName && !name) errs.name = t('custom.errName');
+    if (raw.customColors?.length > 0 && !custom.color) errs.color = t('custom.errColor');
+    setCustomErrors(errs);
+    if (Object.keys(errs).length) return undefined;
+    return add(raw, { name: raw.customName ? name : null, color: raw.customColors?.length > 0 ? custom.color : null });
+  };
+
   if (loading && !product) return <ProductViewSkeleton />;
   if (error || !product) {
     // 404 : produit supprimé, retiré de la vente ou adresse erronée ; sinon l'API ne répond pas correctement
@@ -95,7 +113,10 @@ export default function ProductView() {
                 <StockAlertForm productId={product.id} />
                 <Button to={l('/produits')} variant="ghost">{t('cart.seeShop')}</Button>
               </>
-            : <><Button onClick={() => add(raw)}>{t('product.add')}</Button><Trust variant="list" /></>}
+            : <>
+                {isCustomizable(raw) && <CustomizeFields product={raw} value={custom} onChange={(v) => { setCustom(v); setCustomErrors({}); }} errors={customErrors} />}
+                <Button onClick={addToCart}>{t('product.add')}</Button><Trust variant="list" />
+              </>}
         </div>
       </div>
       <RelatedProducts productId={product.id} />

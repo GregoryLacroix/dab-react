@@ -1,35 +1,45 @@
 import { createContext, useContext, useEffect, useReducer, useMemo, useState } from 'react';
 
 import { maxQty, soldOut } from '../services/stock.js';
+import { isCustomizable, lineKey, unitPrice } from '../services/custom.js';
 
 const CartContext = createContext(null);
 
 // Le panier survit à l'aller-retour chez Stripe (et à un rechargement de page) grâce au stockage de SESSION du navigateur :
-// il disparaît à la fermeture de l'onglet et ne contient que les produits et quantités. Nécessaire au service demandé : pas de consentement requis.
+// il disparaît à la fermeture de l'onglet et ne contient que les produits, options et quantités. Nécessaire au service demandé : pas de consentement requis.
 const KEY = 'dab-cart';
 const load = () => {
   try {
     const saved = JSON.parse(sessionStorage.getItem(KEY));
-    return Array.isArray(saved) ? saved.filter((i) => i && Number.isInteger(i.id) && Number.isInteger(i.qty) && i.qty > 0) : [];
+    return Array.isArray(saved)
+      ? saved.filter((i) => i && Number.isInteger(i.id) && Number.isInteger(i.qty) && i.qty > 0).map((i) => ({ ...i, key: i.key ?? lineKey(i.id, i.custom) }))
+      : [];
   } catch {
     return [];
   }
 };
 
+// Quantité déjà dans le panier pour ce produit (toutes options confondues) : le stock est partagé entre les lignes
+const usedQty = (items, id, exceptKey) => items.filter((i) => i.id === id && i.key !== exceptKey).reduce((n, i) => n + i.qty, 0);
+
 function reducer(items, action) {
   switch (action.type) {
     case 'add': {
-      if (soldOut(action.product)) return items; // pièce vendue : jamais dans le panier
-      const found = items.find((i) => i.id === action.product.id);
+      const p = action.product;
+      if (soldOut(p)) return items; // pièce vendue : jamais dans le panier
+      if (isCustomizable(p) && !action.custom) return items; // une pièce personnalisable se choisit sur sa fiche
+      const key = lineKey(p.id, action.custom);
+      if (usedQty(items, p.id) >= maxQty(p)) return items;
+      const found = items.find((i) => i.key === key);
       // Pièces uniques : la quantité ne dépasse pas le stock (le serveur vérifie de toute façon)
       return found
-        ? items.map((i) => (i.id === found.id ? { ...i, qty: Math.min(i.qty + 1, maxQty(action.product)) } : i))
-        : [...items, { ...action.product, qty: 1 }];
+        ? items.map((i) => (i.key === key ? { ...i, qty: i.qty + 1 } : i))
+        : [...items, { ...p, price: unitPrice(p), custom: action.custom ?? null, key, qty: 1 }];
     }
     case 'setQty':
-      return items.map((i) => (i.id === action.id ? { ...i, qty: Math.min(maxQty(i), Math.max(1, action.qty)) } : i));
+      return items.map((i) => (i.key === action.key ? { ...i, qty: Math.min(Math.max(1, maxQty(i) - usedQty(items, i.id, i.key)), Math.max(1, action.qty)) } : i));
     case 'remove':
-      return items.filter((i) => i.id !== action.id);
+      return items.filter((i) => i.key !== action.key);
     case 'clear':
       return [];
     default:
@@ -53,9 +63,10 @@ export function CartProvider({ children }) {
       drawer,
       openDrawer: () => setDrawer(true),
       closeDrawer: () => setDrawer(false),
-      add: (product) => { dispatch({ type: 'add', product }); if (!soldOut(product)) setDrawer(true); },
-      setQty: (id, qty) => dispatch({ type: 'setQty', id, qty }),
-      remove: (id) => dispatch({ type: 'remove', id }),
+      // custom = { name, color } pour un produit personnalisable
+      add: (product, custom = null) => { dispatch({ type: 'add', product, custom }); if (!soldOut(product) && (!isCustomizable(product) || custom)) setDrawer(true); },
+      setQty: (key, qty) => dispatch({ type: 'setQty', key, qty }),
+      remove: (key) => dispatch({ type: 'remove', key }),
       clear: () => dispatch({ type: 'clear' }),
     }),
     [items, drawer]

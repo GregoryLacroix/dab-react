@@ -62,6 +62,12 @@
   &__error { color: $danger; font-size: .9rem; margin: 0; } }
 
 // ---- Produits
+.custom { border: 1px solid $sand-200; border-radius: $radius; padding: 1rem 1.1rem; margin: 1.2rem 0; display: grid; gap: .8rem;
+  legend { font-weight: 700; padding-inline: .4rem; }
+  .field input, .field select { width: 100%; } }
+.cart__custom { display: block; font-size: .85rem; color: $stone-700; font-weight: 400; }
+.cart__gift { margin: 1rem 0; display: grid; gap: .7rem; }
+.drawer__info small { display: block; color: $stone-700; }
 .related { margin-top: 3.5rem; h2 { margin: 0 0 .3rem; } > p { margin: 0; color: $stone-700; } }
 .product-grid { display: grid; gap: 1.8rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); margin-top: 1.5rem; }
 .pcard { background: $surface-soft; border: 1px solid $sand-200; border-radius: $radius; overflow: hidden;

@@ -199,6 +199,20 @@ function ContentEditor({ initial }) {
           </label>
         </>)}
 
+        {section('Emballage cadeau', <>
+          <label className="flex items-start gap-2 text-sm font-medium md:col-span-2">
+            <input type="checkbox" className="mt-1" checked={draft.giftWrap.enabled} onChange={(e) => update(['giftWrap', 'enabled'], e.target.checked)} />
+            <span>
+              Proposer l’emballage cadeau au panier
+              <span className="block font-normal text-black/80">Le client coche l’option et peut joindre un petit message (300 caractères). Le prix est ajouté au total, à la page de paiement, à la facture et aux e-mails ; le message apparaît dans l’e-mail « nouvelle commande payée » et dans Commandes.</span>
+            </span>
+          </label>
+          <label className="block text-sm font-medium">Prix de l’emballage (€ TTC, 0 = offert)
+            <input className={inputCls} inputMode="decimal" defaultValue={String(draft.giftWrap.price).replace('.', ',')}
+              onBlur={(e) => { const n = Math.round(Number(e.target.value.replace(',', '.')) * 100) / 100; update(['giftWrap', 'price'], Number.isFinite(n) && n >= 0 ? n : 0); }} />
+          </label>
+        </>)}
+
         {section('Page « À propos »', <>
           <label className="flex items-center gap-2 text-sm font-medium md:col-span-2">
             <input type="checkbox" checked={draft.about.enabled} onChange={(e) => update(['about', 'enabled'], e.target.checked)} />

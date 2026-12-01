@@ -7,6 +7,7 @@ import { useCart } from '../context/CartContext.jsx';
 import { useContent } from '../store/store.js';
 import { api, fieldErrors } from '../services/api.js';
 import { maxQty } from '../services/stock.js';
+import { customSummary } from '../services/custom.js';
 import useSeo from '../services/seo.js';
 import { useI18n } from '../i18n/I18nProvider.jsx';
 
@@ -14,8 +15,10 @@ export default function Cart() {
   const { t, l, loc, money, lang } = useI18n();
   const { items, total, setQty, remove, clear } = useCart();
   const { user } = useAuth();
-  const { legal } = useContent();
+  const { legal, giftWrap: giftCfg } = useContent();
   const [accept, setAccept] = useState(false);
+  const [giftOn, setGiftOn] = useState(false);      // emballage cadeau (option payante)
+  const [giftMessage, setGiftMessage] = useState('');
   const [remind, setRemind] = useState(false); // accord facultatif (jamais coché d'office) pour UN rappel si la commande n'est pas finalisée
   useSeo({ title: t('cart.seoTitle'), path: '/panier', noindex: true });
   const [form, setForm] = useState({ name: user?.name ?? '', email: user?.email ?? '' });
@@ -95,7 +98,9 @@ export default function Cart() {
   const names = (() => { try { return new Intl.DisplayNames([lang], { type: 'region' }); } catch { return null; } })();
   const discount = promo?.discount ?? 0;
   const shipping = ship?.enabled ? ship.shipping : 0;
-  const net = Math.max(0, Math.round((total - discount + shipping) * 100) / 100);
+  const giftEnabled = !!giftCfg?.enabled;
+  const giftPrice = giftEnabled && giftOn ? Number(giftCfg.price) || 0 : 0;
+  const net = Math.max(0, Math.round((total - discount + shipping + giftPrice) * 100) / 100);
 
   const change = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -110,7 +115,7 @@ export default function Cart() {
     setBusy(true);
     try {
       // POST /api/orders : le serveur recalcule les prix et le total, et renvoie l'adresse de la page de paiement Stripe
-      const res = await api.orders.create({ customer: { name: form.name.trim(), email: form.email.trim() }, items, acceptTerms: true, reminderConsent: remind, codes, country: zones?.enabled ? country : undefined });
+      const res = await api.orders.create({ customer: { name: form.name.trim(), email: form.email.trim() }, items, acceptTerms: true, reminderConsent: remind, giftWrap: giftEnabled && giftOn, giftMessage: giftEnabled && giftOn ? giftMessage.trim() : '', codes, country: zones?.enabled ? country : undefined });
       if (res.checkoutUrl) {
         // Le panier reste intact : il ne sera vidé qu'une fois le paiement confirmé (page /commande)
         setRedirecting(true);
@@ -124,7 +129,7 @@ export default function Cart() {
       const v = fieldErrors(error, { 'customer.name': 'name', 'customer.email': 'email', acceptTerms: 'terms' });
       if (v.code) setCodeError(v.code);
       const itemMessage = Object.entries(v).find(([key]) => key.startsWith('items'))?.[1];
-      setErrors({ name: v.name, email: v.email, terms: v.terms, form: itemMessage ?? (v.name || v.email || v.code ? undefined : error.message) });
+      setErrors({ name: v.name, email: v.email, terms: v.terms, giftMessage: v.giftMessage, form: itemMessage ?? v.giftWrap ?? (v.name || v.email || v.code || v.giftMessage ? undefined : error.message) });
     } finally {
       setBusy(false);
     }
@@ -157,12 +162,12 @@ export default function Cart() {
           {items.map((item) => {
             const i = loc(item); // nom traduit si l'API le fournit (le panier garde le produit d'origine)
             return (
-              <li key={i.id} className="cart__row">
-                <span className="cart__name">{i.name}</span>
+              <li key={item.key ?? i.id} className="cart__row">
+                <span className="cart__name">{i.name}{item.custom && <small className="cart__custom">{customSummary(item, t, lang)}</small>}</span>
                 <input type="number" min="1" max={maxQty(i)} value={i.qty} aria-label={t('cart.qtyOf', { name: i.name })}
-                  onChange={(e) => setQty(i.id, Number(e.target.value))} />
+                  onChange={(e) => setQty(item.key, Number(e.target.value))} />
                 <span className="price">{money(i.qty * i.price)}</span>
-                <button className="link-btn" onClick={() => remove(i.id)}>{t('cart.remove')}</button>
+                <button className="link-btn" onClick={() => remove(item.key)}>{t('cart.remove')}</button>
               </li>
             );
           })}
@@ -200,6 +205,18 @@ export default function Cart() {
             )}
           </div>
         )}
+        {giftEnabled && (
+          <div className="cart__gift">
+            <label className="check">
+              <input type="checkbox" checked={giftOn} onChange={(e) => setGiftOn(e.target.checked)} />
+              <span>{t('wrap.label', { price: Number(giftCfg.price) > 0 ? `+ ${money(Number(giftCfg.price))}` : t('wrap.free') })}</span>
+            </label>
+            {giftOn && (
+              <FormField as="textarea" label={t('wrap.message')} rows={3} maxLength={300} value={giftMessage} placeholder={t('wrap.placeholder')}
+                onChange={(e) => setGiftMessage(e.target.value)} error={errors.giftMessage} />
+            )}
+          </div>
+        )}
         <div className="cart__checkout">
           <FormField label={t('field.name')} name="name" autoComplete="name" value={form.name} onChange={change} error={errors.name} />
           <FormField label={t('field.email')} name="email" type="email" autoComplete="email" value={form.email} onChange={change} error={errors.email} />
@@ -218,6 +235,7 @@ export default function Cart() {
         </div>
         {errors.form && <p className="notice notice--error" role="alert">{errors.form}</p>}
         <div className="cart__summary">
+          {giftPrice > 0 && <p className="note">{t('wrap.line')} : {money(giftPrice)}</p>}
           {(discount > 0 || shipping > 0) && <p className="note">{t('promo.subtotal')} {money(total)}{discount > 0 && !zones?.enabled ? ` · ${t('promo.shippingNote')}` : ''}</p>}
           <p>{t('cart.total')} <strong>{money(net)}</strong></p>
           <div className="hero__actions">

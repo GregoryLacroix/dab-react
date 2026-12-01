@@ -159,7 +159,7 @@ export const api = {
     remove: (id) => request(`/api/categories/${id}`, { method: 'DELETE' }),
   },
   orders: {
-    create: ({ customer, items, acceptTerms, reminderConsent = false, codes = [], country }) => request('/api/orders', { method: 'POST', body: { customer, acceptTerms, reminderConsent, codes, country, items: items.map((i) => ({ productId: i.id, qty: i.qty })) } }),
+    create: ({ customer, items, acceptTerms, reminderConsent = false, giftWrap = false, giftMessage = '', codes = [], country }) => request('/api/orders', { method: 'POST', body: { customer, acceptTerms, reminderConsent, giftWrap, giftMessage, codes, country, items: items.map((i) => ({ productId: i.id, qty: i.qty, custom: i.custom ?? undefined })) } }),
     list: (q = {}) => request('/api/orders', { query: q }),         // admin : { status, q, page, perPage }
     get: (ref) => request(`/api/orders/${ref}`),
     // extra (« expédiée ») : { tracking: { carrier, number, url }, notify } -> suivi enregistré et e-mail au client

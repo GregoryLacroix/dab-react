@@ -5,11 +5,12 @@ import Button from './Button.jsx';
 import { useCart } from '../../context/CartContext.jsx';
 import { cover } from '../../store/store.js';
 import { maxQty } from '../../services/stock.js';
+import { customSummary } from '../../services/custom.js';
 import { useI18n } from '../../i18n/I18nProvider.jsx';
 
 // Mini-panier latéral : s'ouvre après « Ajouter au panier » (sauf sur la page du panier), se ferme avec Échap, un clic à côté ou un changement de page.
 export default function CartDrawer() {
-  const { t, l, loc, money } = useI18n();
+  const { t, l, loc, money, lang } = useI18n();
   const { items, total, count, drawer, closeDrawer, setQty, remove } = useCart();
   const { pathname } = useLocation();
   const panelRef = useRef(null);
@@ -60,16 +61,17 @@ export default function CartDrawer() {
               const item = loc(raw);
               const img = cover(item);
               return (
-                <li key={item.id} className="drawer__item">
+                <li key={raw.key ?? item.id} className="drawer__item">
                   <div className="drawer__thumb"><ProductImage tone={img.tone} src={img.src} label="" sizes="80px" /></div>
                   <div className="drawer__info">
                     <strong>{item.name}</strong>
+                    {raw.custom && <small>{customSummary(raw, t, lang)}</small>}
                     <span>{money(item.price)}</span>
                     <div className="drawer__qty">
-                      <button type="button" onClick={() => setQty(item.id, item.qty - 1)} disabled={item.qty <= 1} aria-label={`− ${item.name}`}>−</button>
+                      <button type="button" onClick={() => setQty(raw.key, item.qty - 1)} disabled={item.qty <= 1} aria-label={`− ${item.name}`}>−</button>
                       <span aria-live="polite">{item.qty}</span>
-                      <button type="button" onClick={() => setQty(item.id, item.qty + 1)} disabled={item.qty >= maxQty(item)} aria-label={`+ ${item.name}`}>+</button>
-                      <button type="button" className="drawer__remove" onClick={() => remove(item.id)}>{t('cart.remove')}</button>
+                      <button type="button" onClick={() => setQty(raw.key, item.qty + 1)} disabled={item.qty >= maxQty(item)} aria-label={`+ ${item.name}`}>+</button>
+                      <button type="button" className="drawer__remove" onClick={() => remove(raw.key)}>{t('cart.remove')}</button>
                     </div>
                   </div>
                 </li>

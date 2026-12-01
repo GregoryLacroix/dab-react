@@ -216,3 +216,9 @@ Au panier, une case **facultative et non cochée par défaut** (« me rappeler u
 
 ## Produits associés
 Sous chaque fiche produit, « Vous aimerez aussi » (`RelatedProducts`) affiche jusqu'à 4 autres pièces **en stock** (même catégorie d'abord) via `GET /api/products/{id}/related`. Rien ne s'affiche s'il n'y en a pas ou si l'API ne répond pas. Aucune modification de la base.
+
+## Emballage cadeau et personnalisation
+
+- **Emballage cadeau** : activé et tarifé dans le back-office, « Contenu du site » → « Emballage cadeau ». Le panier propose alors une case + un message (300 caractères).
+- **Personnalisation** : par produit (back-office → fiche produit → « Personnalisation ») : texte à peindre, couleurs au choix (une par ligne, `Bleu / Blue`), supplément en €. Le client personnalise sur la fiche produit ; chaque variante est une ligne distincte du panier (`services/custom.js`, `CartContext`).
+- Pensez à mentionner dans les CGV l’exclusion du droit de rétractation pour les biens personnalisés (art. L221-28 3° du Code de la consommation).

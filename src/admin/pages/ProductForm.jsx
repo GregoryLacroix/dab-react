@@ -68,6 +68,17 @@ function ProductLoader({ id }) {
 
 const SPEC_NUMBERS = ['widthCm', 'heightCm', 'depthCm', 'weightG'];
 const enToForm = (p) => ({ nameEn: p.translations?.en?.name ?? '', descriptionEn: p.translations?.en?.description ?? '' });
+// Couleurs au choix : une par ligne, « Bleu » ou « Bleu / Blue » (français / anglais)
+const colorsToText = (list) => (list ?? []).map((c) => (c.en && c.en !== c.fr ? `${c.fr} / ${c.en}` : c.fr)).join('\n');
+const textToColors = (text) => text.split('\n').map((line) => line.trim()).filter(Boolean).map((line) => {
+  const [fr, en] = line.split('/').map((x) => x.trim());
+  return { fr, en: en || fr };
+});
+const customToForm = (p) => ({
+  customName: !!p.customName,
+  customColorsText: colorsToText(p.customColors),
+  customSurcharge: p.customSurcharge ? String(p.customSurcharge).replace('.', ',') : '',
+});
 const specsToForm = (p) => ({
   sizeLabel: p.sizeLabel ?? '',
   ...Object.fromEntries(SPEC_NUMBERS.map((k) => [k, p[k] == null ? '' : String(p[k]).replace('.', ',')])),
@@ -80,8 +91,8 @@ function ProductEditor({ initial }) {
 
   const [form, setForm] = useState(() =>
     initial
-      ? { ...initial, price: String(initial.price), stock: String(initial.stock ?? 1), images: initial.images ?? [], ...specsToForm(initial), ...enToForm(initial) }
-      : { name: '', categoryId: '', price: '', stock: '1', description: '', published: true, images: [], ...specsToForm({}), ...enToForm({}) }
+      ? { ...initial, price: String(initial.price), stock: String(initial.stock ?? 1), images: initial.images ?? [], ...specsToForm(initial), ...enToForm(initial), ...customToForm(initial) }
+      : { name: '', categoryId: '', price: '', stock: '1', description: '', published: true, images: [], ...specsToForm({}), ...enToForm({}), ...customToForm({}) }
   );
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState('');
@@ -149,10 +160,18 @@ function ProductEditor({ initial }) {
     if (form.nameEn.trim().length > 160) err.nameEn = '160 caractères maximum.';
     if (form.descriptionEn.trim().length > 5000) err.descriptionEn = '5000 caractères maximum.';
     if (form.sizeLabel.trim().length > 60) err.sizeLabel = '60 caractères maximum.';
+    // Personnalisation
+    const colors = textToColors(form.customColorsText ?? '');
+    if (colors.length > 12) err.customColorsText = '12 couleurs au maximum.';
+    if (colors.some((c) => c.fr.length > 40 || c.en.length > 40)) err.customColorsText = '40 caractères maximum par couleur.';
+    const surRaw = String(form.customSurcharge ?? '').trim().replace(',', '.');
+    const surcharge = surRaw === '' ? 0 : Number(surRaw);
+    if (!Number.isFinite(surcharge) || surcharge < 0 || surcharge > 500) err.customSurcharge = 'Supplément de 0 à 500 €.';
     setErrors(err);
     if (Object.keys(err).length) return;
 
     const payload = {
+      customName: !!form.customName, customColors: colors, customSurcharge: surcharge,
       name: form.name.trim(), categoryId: form.categoryId, price, stock, ...specs,
       translations: { en: { name: form.nameEn.trim(), description: form.descriptionEn.trim() } },
       description: form.description.trim(), published: form.published,
@@ -167,7 +186,7 @@ function ProductEditor({ initial }) {
     } catch (error) {
       const fields = fieldErrors(error);
       setErrors(fields);
-      const others = Object.entries(fields).filter(([k]) => !['name', 'categoryId', 'price', 'stock', 'description', 'sizeLabel', 'nameEn', 'descriptionEn', ...SPEC_NUMBERS].includes(k)).map(([, v]) => v);
+      const others = Object.entries(fields).filter(([k]) => !['name', 'categoryId', 'price', 'stock', 'description', 'sizeLabel', 'nameEn', 'descriptionEn', 'customColorsText', 'customSurcharge', ...SPEC_NUMBERS].includes(k)).map(([, v]) => v);
       setMessage(error.status === 422 ? (others.join(' ') || 'Corrigez les champs indiqués.') : error.message);
     } finally {
       setSaving(false);
@@ -269,6 +288,22 @@ function ProductEditor({ initial }) {
             </div>
             <Field label="Poids (g)" error={errors.weightG}>
               <input className={inputCls} inputMode="numeric" value={form.weightG} onChange={set('weightG')} />
+            </Field>
+          </Card>
+
+          <Card className="grid gap-5 p-6">
+            <h2 className="text-lg font-semibold text-black">Personnalisation</h2>
+            <p className="-mt-3 text-sm text-black/80">Facultatif : le client peut indiquer un texte à peindre (prénom…) et/ou choisir une couleur avant d’ajouter la pièce au panier. Mettez un stock supérieur à 1 si vous la refaites à la demande.</p>
+            <label className="flex items-start gap-3 text-sm">
+              <input type="checkbox" className="mt-1 h-4 w-4 accent-black" checked={!!form.customName}
+                onChange={(e) => setForm((f) => ({ ...f, customName: e.target.checked }))} />
+              <span><strong>Texte à peindre (prénom, mot…)</strong><span className="mt-0.5 block text-black/80">30 caractères au plus, obligatoire pour le client.</span></span>
+            </label>
+            <Field label="Couleurs au choix" hint="Une couleur par ligne ; ajoutez la version anglaise après une barre oblique : « Bleu / Blue ». Vide = pas de choix de couleur." error={errors.customColorsText}>
+              <textarea className={inputCls} rows={4} value={form.customColorsText} onChange={set('customColorsText')} />
+            </Field>
+            <Field label="Supplément de personnalisation (€)" hint="Ajouté au prix de chaque pièce personnalisée. Laissez vide pour aucun supplément." error={errors.customSurcharge}>
+              <input className={inputCls} inputMode="decimal" value={form.customSurcharge} onChange={set('customSurcharge')} />
             </Field>
           </Card>
 

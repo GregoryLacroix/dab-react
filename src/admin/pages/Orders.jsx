@@ -166,10 +166,17 @@ export default function Orders() {
                         <ul className="grid gap-1">
                           {o.items.map((i, k) => (
                             <li key={k} className="flex justify-between gap-4">
-                              <span>{i.qty} × {i.name}</span><span>{euro(i.qty * i.price)}</span>
+                              <span>{i.qty} × {i.name}{i.custom?.summary && <span className="block text-xs text-black/70">{i.custom.summary}</span>}</span><span>{euro(i.qty * i.price)}</span>
                             </li>
                           ))}
+                          {o.giftWrap && <li className="flex justify-between gap-4"><span>Emballage cadeau</span><span>{o.giftWrap.amount > 0 ? euro(o.giftWrap.amount) : 'offert'}</span></li>}
                         </ul>
+                        {o.giftWrap?.message && (
+                          <div className="mt-3 rounded-lg border border-sand-200 bg-white p-3 text-sm">
+                            <p className="font-semibold">Message cadeau à joindre</p>
+                            <p className="whitespace-pre-wrap">{o.giftWrap.message}</p>
+                          </div>
+                        )}
                         <div className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
                           <div>
                             <p className="font-semibold">Paiement</p>
