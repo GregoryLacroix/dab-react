@@ -5,6 +5,7 @@ import Button from './Button.jsx';
 import { soldOut } from '../../services/stock.js';
 import { useCart } from '../../context/CartContext.jsx';
 import { cover } from '../../store/store.js';
+import FavoriteButton from '../FavoriteButton.jsx';
 import { isCustomizable } from '../../services/custom.js';
 import { useI18n } from '../../i18n/I18nProvider.jsx';
 
@@ -38,6 +39,7 @@ export default function ProductCard({ product: raw }) {
         {peek && second && <span className="pcard__alt" aria-hidden="true"><ProductImage src={second} label="" /></span>}
         {soldOut(product) && <span className="sold-badge">{t('product.soldOut')}</span>}
       </Link>
+      <FavoriteButton productId={product.id} name={product.name} />
       <div className="pcard__body">
         <h3><Link to={l(`/produits/${product.id}`)}>{product.name}</Link></h3>
         <p className="price">{money(product.price)}</p>

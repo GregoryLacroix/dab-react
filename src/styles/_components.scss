@@ -225,3 +225,15 @@
 @keyframes drawer-in { from { transform: translateX(100%); } to { transform: none; } }
 @keyframes drawer-fade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .drawer, .drawer__panel { animation: none; } }
+
+// ===== Favoris : cœur posé sur la photo de la fiche, et page vide
+.pcard { position: relative; }
+.fav { position: absolute; top: .6rem; right: .6rem; z-index: 3; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; padding: 0;
+  border: 0; border-radius: 50%; background: rgba(255, 255, 255, .9); color: $ink; cursor: pointer; box-shadow: 0 2px 8px rgba(0, 0, 0, .15);
+  transition: transform .2s ease, color .2s ease;
+  &:hover { transform: scale(1.1); }
+  &:focus-visible { outline: 2px solid $ink; outline-offset: 2px; }
+  &.is-on { color: #c0392b; } }
+.fav-empty { display: grid; justify-items: start; gap: 1rem; margin-top: 1.5rem; }
+.pview__title { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; h1 { margin: 0; } }
+.fav--inline { position: static; flex: none; border: 1px solid $sand-200; box-shadow: none; background: $surface; }

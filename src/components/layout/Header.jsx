@@ -61,6 +61,7 @@ export default function Header() {
           <NavLink to={l('/contact')}>{t('nav.contact')}</NavLink>
           {user ? (
             <>
+              <NavLink to={l('/favoris')}>{t('fav.nav')}</NavLink>
               <NavLink to={l('/mon-compte')}>{t('nav.account')}</NavLink>
               {user.isAdmin && <NavLink to="/admin">{t('nav.admin')}</NavLink>}
               <button type="button" className="header__logout" onClick={logout}>{t('nav.logout')}</button>

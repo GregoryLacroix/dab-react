@@ -29,6 +29,7 @@ const Contact = lazy(() => import('./pages/Contact.jsx'));
 const Login = lazy(() => import('./pages/Login.jsx'));
 const Register = lazy(() => import('./pages/Register.jsx'));
 const Account = lazy(() => import('./pages/Account.jsx'));
+const Favorites = lazy(() => import('./pages/Favorites.jsx'));
 const LegalNotice = lazy(() => import('./pages/legal/LegalNotice.jsx'));
 const Privacy = lazy(() => import('./pages/legal/Privacy.jsx'));
 const Terms = lazy(() => import('./pages/legal/Terms.jsx'));
@@ -41,7 +42,7 @@ const AdminRoutes = lazy(() => import('./admin/AdminRoutes.jsx'));
 // Chaque page existe en français (/produits) et en anglais (/en/shop) : les adresses viennent de i18n/routes.js
 const PAGES = {
   home: <Home />, shop: <Products />, product: <ProductView />, cart: <Cart />, gallery: <Gallery />, tracking: <Tracking />, faq: <Faq />, about: <About />, giftCard: <GiftCard />, order: <OrderResult />, contact: <Contact />,
-  login: <Login />, oauth: <OAuthReturn />, twofactor: <TwoFactorVerify />, quote: <QuoteRequest />, quotePay: <QuotePay />, forgot: <ForgotPassword />, reset: <ResetPassword />, register: <Register />, account: <Account />,
+  login: <Login />, oauth: <OAuthReturn />, twofactor: <TwoFactorVerify />, quote: <QuoteRequest />, quotePay: <QuotePay />, forgot: <ForgotPassword />, reset: <ResetPassword />, register: <Register />, account: <Account />, favorites: <Favorites />,
   legal: <LegalNotice />, privacy: <Privacy />, terms: <Terms />, error: <ServerError />,
 };
 

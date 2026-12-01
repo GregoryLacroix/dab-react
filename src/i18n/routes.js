@@ -24,6 +24,7 @@ export const ROUTES = [
   { key: 'oauth',   fr: '/connexion/retour',              en: '/en/login/callback' }, // retour de Google / Facebook
   { key: 'register',fr: '/inscription',                   en: '/en/register' },
   { key: 'account', fr: '/mon-compte',                    en: '/en/account' },
+  { key: 'favorites', fr: '/favoris',                     en: '/en/favorites' },      // produits mis de côté (compte connecté)
   { key: 'legal',   fr: '/mentions-legales',              en: '/en/legal-notice' },
   { key: 'privacy', fr: '/politique-de-confidentialite',  en: '/en/privacy-policy' },
   { key: 'terms',   fr: '/conditions-generales-de-vente', en: '/en/terms-and-conditions' },

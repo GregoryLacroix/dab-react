@@ -222,3 +222,7 @@ Sous chaque fiche produit, « Vous aimerez aussi » (`RelatedProducts`) affiche 
 - **Emballage cadeau** : activé et tarifé dans le back-office, « Contenu du site » → « Emballage cadeau ». Le panier propose alors une case + un message (300 caractères).
 - **Personnalisation** : par produit (back-office → fiche produit → « Personnalisation ») : texte à peindre, couleurs au choix (une par ligne, `Bleu / Blue`), supplément en €. Le client personnalise sur la fiche produit ; chaque variante est une ligne distincte du panier (`services/custom.js`, `CartContext`).
 - Pensez à mentionner dans les CGV l’exclusion du droit de rétractation pour les biens personnalisés (art. L221-28 3° du Code de la consommation).
+
+## Favoris
+
+Cœur sur chaque fiche produit (`components/FavoriteButton.jsx`) et page « Mes favoris » (`/favoris`, `/en/favorites`). Réservé aux comptes connectés : un visiteur qui touche le cœur est envoyé vers la connexion. La liste vit dans `context/FavoritesContext.jsx` (mise à jour immédiate, annulée si l'API échoue).
