@@ -213,3 +213,6 @@ Au panier, une case **facultative et non cochée par défaut** (« me rappeler u
 ## Newsletter
 - **Pied de page** : `NewsletterForm` (e-mail + champ piège `website`) → `POST /api/newsletter`. L'API envoie un e-mail de confirmation (double confirmation) ; le texte de consentement et le lien vers la politique de confidentialité sont affichés sous le champ ; la ligne `pp.r10` de la politique de confidentialité décrit le traitement.
 - **Back-office → Newsletter** (`/admin/newsletter`) : compteurs, rédaction FR/EN avec bouton facultatif, « M'envoyer un essai », envoi avec confirmation, suivi et annulation des envois, liste des abonnés (recherche, filtre, suppression). Les pages de confirmation / désinscription sont servies par l'API (liens des e-mails).
+
+## Produits associés
+Sous chaque fiche produit, « Vous aimerez aussi » (`RelatedProducts`) affiche jusqu'à 4 autres pièces **en stock** (même catégorie d'abord) via `GET /api/products/{id}/related`. Rien ne s'affiche s'il n'y en a pas ou si l'API ne répond pas. Aucune modification de la base.

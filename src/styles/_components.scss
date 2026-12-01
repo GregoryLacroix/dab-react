@@ -62,6 +62,7 @@
   &__error { color: $danger; font-size: .9rem; margin: 0; } }
 
 // ---- Produits
+.related { margin-top: 3.5rem; h2 { margin: 0 0 .3rem; } > p { margin: 0; color: $stone-700; } }
 .product-grid { display: grid; gap: 1.8rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); margin-top: 1.5rem; }
 .pcard { background: $surface-soft; border: 1px solid $sand-200; border-radius: $radius; overflow: hidden;
   &__media { display: block; }

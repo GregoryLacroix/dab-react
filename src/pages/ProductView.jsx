@@ -7,6 +7,7 @@ import { NotFoundView, ServerErrorView } from '../components/ui/ErrorPages.jsx';
 import Trust from '../components/ui/Trust.jsx';
 import StockAlertForm from '../components/StockAlertForm.jsx';
 import ProductReviews from '../components/ProductReviews.jsx';
+import RelatedProducts from '../components/RelatedProducts.jsx';
 import { api } from '../services/api.js';
 import useSeo, { SITE_URL, absoluteUrl } from '../services/seo.js';
 import useQuery from '../services/useQuery.js';
@@ -97,6 +98,7 @@ export default function ProductView() {
             : <><Button onClick={() => add(raw)}>{t('product.add')}</Button><Trust variant="list" /></>}
         </div>
       </div>
+      <RelatedProducts productId={product.id} />
       {reviews && (
         <div className="container">
           <ProductReviews productId={product.id} first={reviews} onChanged={reviewsQ.reload} />

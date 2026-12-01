@@ -140,6 +140,8 @@ export default {
   'pview.width': 'Largeur',
   'pview.depth': 'Épaisseur',
   'pview.weight': 'Poids',
+  'related.title': 'Vous aimerez aussi',
+  'related.lead': 'Pièces uniques, peintes à la main, qui vont bien avec celle-ci.',
   'pview.back': 'Retour à la boutique',
   'pview.seoNotFound': 'Produit introuvable',
   'pview.seoProduct': 'Produit',

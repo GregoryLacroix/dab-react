@@ -147,6 +147,7 @@ export const api = {
   products: {
     list: (q = {}) => request('/api/products', { query: q }),      // { category, q, page, perPage, published (admin) }
     get: (id) => request(`/api/products/${id}`),
+    related: (id, limit = 4) => request(`/api/products/${id}/related`, { query: { limit } }), // « Vous aimerez aussi » : { data }
     create: (p) => request('/api/products', { method: 'POST', body: p }),
     update: (id, p) => request(`/api/products/${id}`, { method: 'PATCH', body: p }),
     remove: (id) => request(`/api/products/${id}`, { method: 'DELETE' }),
