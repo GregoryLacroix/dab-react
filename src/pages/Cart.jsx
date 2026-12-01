@@ -16,6 +16,7 @@ export default function Cart() {
   const { user } = useAuth();
   const { legal } = useContent();
   const [accept, setAccept] = useState(false);
+  const [remind, setRemind] = useState(false); // accord facultatif (jamais coché d'office) pour UN rappel si la commande n'est pas finalisée
   useSeo({ title: t('cart.seoTitle'), path: '/panier', noindex: true });
   const [form, setForm] = useState({ name: user?.name ?? '', email: user?.email ?? '' });
   const [errors, setErrors] = useState({});
@@ -109,7 +110,7 @@ export default function Cart() {
     setBusy(true);
     try {
       // POST /api/orders : le serveur recalcule les prix et le total, et renvoie l'adresse de la page de paiement Stripe
-      const res = await api.orders.create({ customer: { name: form.name.trim(), email: form.email.trim() }, items, acceptTerms: true, codes, country: zones?.enabled ? country : undefined });
+      const res = await api.orders.create({ customer: { name: form.name.trim(), email: form.email.trim() }, items, acceptTerms: true, reminderConsent: remind, codes, country: zones?.enabled ? country : undefined });
       if (res.checkoutUrl) {
         // Le panier reste intact : il ne sera vidé qu'une fois le paiement confirmé (page /commande)
         setRedirecting(true);
@@ -210,6 +211,10 @@ export default function Cart() {
             <span>{t('cart.terms', {}, [(c) => <Link to={l('/conditions-generales-de-vente')}>{c}</Link>])}</span>
           </label>
           {errors.terms && <p className="field__error" role="alert">{errors.terms}</p>}
+          <label className="check">
+            <input type="checkbox" checked={remind} onChange={(e) => setRemind(e.target.checked)} />
+            <span>{t('cart.remind')}</span>
+          </label>
         </div>
         {errors.form && <p className="notice notice--error" role="alert">{errors.form}</p>}
         <div className="cart__summary">

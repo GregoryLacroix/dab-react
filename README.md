@@ -206,3 +206,6 @@ Après `npm run build`, le script (lancé automatiquement, hook `postbuild`) éc
 - `src/services/pwa.js` : enregistrement du service worker (production uniquement) et bouton « Installer l'application » du pied de page (visible seulement quand Chrome/Edge/Android le permettent ; sur iPhone : Partager > Sur l'écran d'accueil).
 - `public/.htaccess` : `sw.js` et le manifeste ne sont jamais mis en cache.
 - Vérifier : Chrome, outils développeur > Application > Manifeste / Service Workers ; Lighthouse > « Installable ». Pour désactiver : supprimer l'appel `initPwa()` de `main.jsx` et mettre en ligne un `sw.js` vide qui se désinscrit (`self.registration.unregister()`).
+
+## Rappel de commande non finalisée
+Au panier, une case **facultative et non cochée par défaut** (« me rappeler une seule fois par e-mail… ») envoie `reminderConsent` à `POST /api/orders`. L'API n'envoie le rappel (un seul, dans les 48 h) qu'aux clients qui l'ont cochée ; voir le README de l'API. La politique de confidentialité mentionne ce traitement (ligne `pp.r9`).
