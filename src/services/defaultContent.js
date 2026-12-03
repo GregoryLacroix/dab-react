@@ -33,6 +33,7 @@ export const DEFAULT_CONTENT = {
   features: { quotes: true },
   // Emballage cadeau (option payante au panier, avec petit message)
   giftWrap: { enabled: false, price: 3 },
+  bundles: { enabled: false, tiers: [{ minQty: 3, percent: 10 }, { minQty: 5, percent: 15 }] },
   story: [
     { title: 'Le galet nu', text: 'Je choisis une pierre sur la plage. Sa forme décide du motif.' },
     { title: 'Les couleurs prennent forme', text: 'À l’acrylique, couche après couche, les fleurs, les mandalas et les points apparaissent.' },
@@ -148,4 +149,5 @@ export const withContentDefaults = (c) => ({
   about: { ...DEFAULT_CONTENT.about, ...c?.about },
   features: { ...DEFAULT_CONTENT.features, ...c?.features },
   giftWrap: { ...DEFAULT_CONTENT.giftWrap, ...c?.giftWrap },
+  bundles: { ...DEFAULT_CONTENT.bundles, ...c?.bundles, tiers: c?.bundles?.tiers ?? DEFAULT_CONTENT.bundles.tiers },
 });

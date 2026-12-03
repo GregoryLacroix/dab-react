@@ -583,6 +583,8 @@ export default {
   'promo.giftLine': 'Gift card {code}',
   'promo.giftBalance': 'card balance: {balance}',
   'promo.subtotal': 'Subtotal',
+  'bundle.applied': 'Bundle discount -{percent}%',
+  'bundle.hint': 'Add {n} more piece(s) to get {percent}% off your items.',
   'promo.shippingNote': 'The discount applies to the items; shipping, if any, is calculated on the payment page.',
   'gift.seoTitle': 'Gift card',
   'gift.seoDesc': 'Give a Les galets d’Ambre gift card: hand-painted pebbles and wall decor. Code sent by e-mail, valid for one year.',

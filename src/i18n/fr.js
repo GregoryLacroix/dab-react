@@ -583,6 +583,8 @@ export default {
   'promo.giftLine': 'Carte cadeau {code}',
   'promo.giftBalance': 'solde de la carte : {balance}',
   'promo.subtotal': 'Sous-total',
+  'bundle.applied': 'Remise lot -{percent} %',
+  'bundle.hint': 'Plus que {n} pièce(s) pour -{percent} % sur vos articles.',
   'promo.shippingNote': 'La remise porte sur les articles ; la livraison éventuelle est calculée sur la page de paiement.',
   'gift.seoTitle': 'Carte cadeau',
   'gift.seoDesc': 'Offrez une carte cadeau Les galets d’Ambre : galets peints à la main et décoration murale. Code envoyé par e-mail, valable un an.',

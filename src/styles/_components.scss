@@ -242,3 +242,5 @@
 .fav-empty { display: grid; justify-items: start; gap: 1rem; margin-top: 1.5rem; }
 .pview__title { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; h1 { margin: 0; } }
 .fav--inline { position: static; flex: none; border: 1px solid $sand-200; box-shadow: none; background: $surface; }
+.cart__bundle { margin: .6rem 0 0; }
+.cart__bundle-hint { margin: .3rem 0 0; font-weight: 600; }

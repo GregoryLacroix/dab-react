@@ -9,13 +9,14 @@ import { api, fieldErrors } from '../services/api.js';
 import { maxQty } from '../services/stock.js';
 import { customSummary } from '../services/custom.js';
 import useSeo from '../services/seo.js';
+import { bundleFor } from '../services/bundle.js';
 import { useI18n } from '../i18n/I18nProvider.jsx';
 
 export default function Cart() {
   const { t, l, loc, money, lang } = useI18n();
   const { items, total, setQty, remove, clear } = useCart();
   const { user } = useAuth();
-  const { legal, giftWrap: giftCfg } = useContent();
+  const { legal, giftWrap: giftCfg, bundles } = useContent();
   const [accept, setAccept] = useState(false);
   const [giftOn, setGiftOn] = useState(false);      // emballage cadeau (option payante)
   const [giftMessage, setGiftMessage] = useState('');
@@ -96,7 +97,11 @@ export default function Cart() {
     return () => { stop = true; clearTimeout(timer); };
   }, [zones, country, total, codesKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const names = (() => { try { return new Intl.DisplayNames([lang], { type: 'region' }); } catch { return null; } })();
-  const discount = promo?.discount ?? 0;
+  // Remise « lot » : affichée tout de suite ; quand des codes sont saisis, le total remisé vient de l'API (qui l'inclut)
+  const bundle = bundleFor(bundles, items.reduce((n, i) => n + i.qty, 0), total);
+  const bundleAmount = promo?.bundle ? promo.bundle.amount : bundle.amount;
+  const bundlePercent = promo?.bundle ? promo.bundle.percent : bundle.percent;
+  const discount = promo ? promo.discount : bundle.amount;
   const shipping = ship?.enabled ? ship.shipping : 0;
   const giftEnabled = !!giftCfg?.enabled;
   const giftPrice = giftEnabled && giftOn ? Number(giftCfg.price) || 0 : 0;
@@ -172,6 +177,8 @@ export default function Cart() {
             );
           })}
         </ul>
+        {bundlePercent > 0 && <p className="cart__applied cart__bundle">{t('bundle.applied', { percent: bundlePercent })} : <strong>− {money(bundleAmount)}</strong></p>}
+        {bundle.next && <p className="note cart__bundle-hint">{t('bundle.hint', { n: bundle.missing, percent: bundle.next.percent })}</p>}
         <div className="cart__promo">
           <label htmlFor="promo-code">{t('promo.label')}</label>
           <div className="cart__promo-row">

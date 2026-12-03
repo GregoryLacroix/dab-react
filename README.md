@@ -226,3 +226,7 @@ Sous chaque fiche produit, « Vous aimerez aussi » (`RelatedProducts`) affiche 
 ## Favoris
 
 Cœur sur chaque fiche produit (`components/FavoriteButton.jsx`) et page « Mes favoris » (`/favoris`, `/en/favorites`). Réservé aux comptes connectés : un visiteur qui touche le cœur est envoyé vers la connexion. La liste vit dans `context/FavoritesContext.jsx` (mise à jour immédiate, annulée si l'API échoue).
+
+## Remise « lot »
+
+Réglée dans le back-office (« Contenu du site » → « Remises par lot »), désactivée par défaut. Le panier affiche la remise et un message d'encouragement vers le palier suivant (`services/bundle.js`, même calcul que l'API ; le serveur recalcule toujours).

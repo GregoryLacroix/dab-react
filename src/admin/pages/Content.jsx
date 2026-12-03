@@ -213,6 +213,33 @@ function ContentEditor({ initial }) {
           </label>
         </>)}
 
+        {section('Remises par lot', <>
+          <label className="flex items-start gap-2 text-sm font-medium md:col-span-2">
+            <input type="checkbox" className="mt-1" checked={draft.bundles.enabled} onChange={(e) => update(['bundles', 'enabled'], e.target.checked)} />
+            <span>
+              Remise automatique selon le nombre de pièces au panier
+              <span className="block font-normal text-black/80">Un pourcentage de remise sur les articles quand le panier atteint un palier (le palier le plus haut atteint s’applique). Cumulable avec un code promo ou une carte cadeau.</span>
+            </span>
+          </label>
+          {draft.bundles.tiers.map((tier, i) => (
+            <div key={i} className="grid grid-cols-[1fr_1fr_auto] items-end gap-3 md:col-span-2">
+              <label className="text-sm font-medium">À partir de (pièces)
+                <input className={inputCls} type="number" min="2" max="50" value={tier.minQty}
+                  onChange={(e) => update(['bundles', 'tiers'], draft.bundles.tiers.map((x, j) => (j === i ? { ...x, minQty: Number(e.target.value) || 0 } : x)))} />
+              </label>
+              <label className="text-sm font-medium">Remise (%)
+                <input className={inputCls} type="number" min="1" max="50" value={tier.percent}
+                  onChange={(e) => update(['bundles', 'tiers'], draft.bundles.tiers.map((x, j) => (j === i ? { ...x, percent: Number(e.target.value) || 0 } : x)))} />
+              </label>
+              <button type="button" className="mb-1 text-sm underline" onClick={() => update(['bundles', 'tiers'], draft.bundles.tiers.filter((_, j) => j !== i))}>Retirer</button>
+            </div>
+          ))}
+          {draft.bundles.tiers.length < 5 && (
+            <button type="button" className="justify-self-start text-sm underline md:col-span-2"
+              onClick={() => update(['bundles', 'tiers'], [...draft.bundles.tiers, { minQty: 2, percent: 5 }])}>+ Ajouter un palier</button>
+          )}
+        </>)}
+
         {section('Page « À propos »', <>
           <label className="flex items-center gap-2 text-sm font-medium md:col-span-2">
             <input type="checkbox" checked={draft.about.enabled} onChange={(e) => update(['about', 'enabled'], e.target.checked)} />
