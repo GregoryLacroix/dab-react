@@ -230,3 +230,7 @@ Cœur sur chaque fiche produit (`components/FavoriteButton.jsx`) et page « Mes 
 ## Remise « lot »
 
 Réglée dans le back-office (« Contenu du site » → « Remises par lot »), désactivée par défaut. Le panier affiche la remise et un message d'encouragement vers le palier suivant (`services/bundle.js`, même calcul que l'API ; le serveur recalcule toujours).
+
+## Export comptable
+
+Tableau de bord → « Export comptable » : choisir un mois puis « Télécharger le CSV » (`api.accountingCsv`).

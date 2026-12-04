@@ -257,6 +257,7 @@ export const api = {
   // --- Photos et tableau de bord (admin)
   upload: (file) => { const form = new FormData(); form.append('file', file); return request('/api/uploads', { method: 'POST', form }); },
   stats: () => request('/api/admin/stats'),
+  accountingCsv: (month) => download(`/api/admin/accounting.csv?month=${encodeURIComponent(month)}`), // export comptable d'un mois (Blob CSV)
   analyticsPdf: (period = '30') => download(`/api/admin/analytics/pdf?period=${encodeURIComponent(period)}`), // statistiques en PDF (Blob)
   analytics: (period = '30') => request('/api/admin/analytics', { query: { period } }), // statistiques détaillées (tableau de bord)
 };

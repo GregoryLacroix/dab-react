@@ -43,6 +43,14 @@ export default function Dashboard() {
   const { active: soonActive } = useSiteMode();
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState(null);
+  // Export comptable : ventes et avoirs d'un mois, en CSV (mois précédent par défaut)
+  const [month, setMonth] = useState(() => { const t = new Date(); t.setDate(1); t.setMonth(t.getMonth() - 1); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}`; });
+  const [csvBusy, setCsvBusy] = useState(false);
+  const exportCsv = async () => {
+    setCsvBusy(true);
+    setExportError(null);
+    try { saveBlob(await api.accountingCsv(month), `comptabilite-${month}.csv`); } catch (err) { setExportError(err); } finally { setCsvBusy(false); }
+  };
   const exportPdf = async () => {
     setExporting(true);
     setExportError(null);
@@ -98,6 +106,15 @@ export default function Dashboard() {
         ))}
         {d && <span className="ml-auto text-xs text-black/70">du {formatDate(d.period.from)} au {formatDate(d.period.to)}</span>}
         <Btn variant="secondary" loading={exporting} onClick={exportPdf} disabled={!d}>Exporter en PDF</Btn>
+      </div>
+      <div className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-sand-200 bg-white p-4 text-sm">
+        <strong>Export comptable</strong>
+        <label className="flex items-center gap-2">Mois
+          <input type="month" value={month} max={new Date().toISOString().slice(0, 7)} onChange={(e) => e.target.value && setMonth(e.target.value)}
+            className="rounded-lg border border-sand-400 px-2 py-1" />
+        </label>
+        <Btn variant="secondary" loading={csvBusy} onClick={exportCsv}>Télécharger le CSV</Btn>
+        <span className="text-black/70">Factures et avoirs du mois (ouvrable dans Excel), montants TTC.</span>
       </div>
       {exportError && <div className="mb-4"><ErrorBox error={exportError} /></div>}
 
