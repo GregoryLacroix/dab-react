@@ -54,16 +54,26 @@ export default function AdminLayout() {
     return () => { alive = false; window.removeEventListener('dab:reviews', load); };
   }, [user]);
 
+  const handleLogout = async () => { await logout(); navigate('/admin/login'); };
+
   if (loading) return <div className="min-h-screen bg-sand-50"><Loading label="Vérification de la session…" /></div>;
   if (!user?.isAdmin) return <Navigate to="/admin/login" replace />;
 
   return (
     <div className="min-h-screen bg-sand-50 text-black md:flex">
       <aside className="border-b border-sand-200 bg-sand-100 md:sticky md:top-0 md:flex md:h-screen md:w-60 md:shrink-0 md:flex-col md:border-b-0 md:border-r">
-        <Link to="/admin" className="flex items-center gap-3 px-4 py-3 md:py-6">
-          <LogoMark className="h-12 w-12" />
-          <span className="text-xl font-bold text-black">Back-office</span>
-        </Link>
+        <div className="flex items-center justify-between gap-2 pr-3 md:pr-0">
+          <Link to="/admin" className="flex items-center gap-3 px-4 py-3 md:py-6">
+            <LogoMark className="h-12 w-12" />
+            {/* Sur petit téléphone, le titre laisse la place aux deux boutons ci-contre */}
+            <span className="hidden text-xl font-bold text-black min-[400px]:inline">Back-office</span>
+          </Link>
+          {/* Mobile : « Voir le site » et « Se déconnecter » en haut (sur ordinateur, ils sont en bas de la colonne) */}
+          <div className="flex shrink-0 items-center gap-1 md:hidden">
+            <Link to="/" className="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium hover:bg-sand-200">Voir le site</Link>
+            <Btn variant="ghost" className="whitespace-nowrap" onClick={handleLogout}>Se déconnecter</Btn>
+          </div>
+        </div>
         <nav className="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-col md:pb-0" aria-label="Administration">
           {links.map(([to, label, end]) => (
             <NavLink key={to} to={to} end={end}
@@ -89,7 +99,7 @@ export default function AdminLayout() {
         <div className="hidden flex-col gap-1 border-t border-sand-200 p-3 md:mt-auto md:flex">
           <p className="truncate px-3 py-1 text-xs text-black/70">{user.email}</p>
           <Link to="/" className="rounded-lg px-3 py-2 text-sm font-medium hover:bg-sand-200">Voir le site</Link>
-          <Btn variant="ghost" className="justify-start" onClick={async () => { await logout(); navigate('/admin/login'); }}>Se déconnecter</Btn>
+          <Btn variant="ghost" className="justify-start" onClick={handleLogout}>Se déconnecter</Btn>
         </div>
       </aside>
       <main className="min-w-0 flex-1 p-4 md:p-8">
