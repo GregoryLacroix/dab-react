@@ -4,9 +4,9 @@
  *  - seuls les fichiers de l'interface de /assets/ (scripts, styles, polices : leur nom change à chaque version) sont gardés sur
  *    l'appareil, pour que le site s'ouvre plus vite ;
  *  - l'API, Stripe et les photos (autres domaines) ne passent jamais par ici.
- * 20261208212514 est remplacé à chaque « npm run build » (scripts/stamp-sw.mjs) : le fichier change, donc le navigateur
+ * 20261209120937 est remplacé à chaque « npm run build » (scripts/stamp-sw.mjs) : le fichier change, donc le navigateur
  * installe la nouvelle version et les anciens caches sont supprimés. */
-const BUILD = '20261208212514';
+const BUILD = '20261209120937';
 const ASSETS = `dab-assets-${BUILD}`;
 const PAGES = `dab-pages-${BUILD}`;
 const OFFLINE = '/offline.html';

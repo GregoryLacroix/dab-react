@@ -27,4 +27,4 @@ Disallow: /en/server-error
 Disallow: /devis/
 Disallow: /en/quote/
 
-Sitemap: https://dab.gregory-lacroix-pf.com/sitemap.xml
+Sitemap: https://lesgaletsdambre.com/sitemap.xml
