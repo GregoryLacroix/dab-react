@@ -45,12 +45,14 @@ export default function Account() {
   if (!user) return <Navigate to={l('/connexion')} replace />;
 
   // Facture (kind = 'invoice') ou avoir d'une commande remboursée (kind = 'creditNote')
-  const downloadDoc = async (order, kind) => {
-    const doc = kind === 'creditNote' ? order.creditNote : order.invoice;
-    setInvoiceBusy(`${order.id}:${kind}`);
+  // refund : remboursement partiel dont on veut l'avoir
+  const downloadDoc = async (order, kind, refund = null) => {
+    const doc = refund ? { number: refund.creditNote } : kind === 'creditNote' ? order.creditNote : order.invoice;
+    setInvoiceBusy(`${order.id}:${kind}${refund ? `:${refund.id}` : ''}`);
     setInvoiceError('');
     try {
-      const blob = await (kind === 'creditNote' ? api.orders.creditNote(order.id) : api.orders.invoice(order.id)); // GET /api/orders/{ref}/invoice | /credit-note
+      // GET /api/orders/{ref}/invoice | /credit-note | /credit-note?refund=2
+      const blob = await (kind === 'creditNote' ? api.orders.creditNote(order.id, refund?.id) : api.orders.invoice(order.id));
       saveBlob(blob, `${doc.number ?? order.id}.pdf`);
       // Le numéro est attribué à la première demande pour les anciennes commandes : on rafraîchit la liste
       if (!doc.number) api.account.orders().then((res) => setOrders(res.items ?? []), () => {});
@@ -135,6 +137,9 @@ export default function Account() {
                             {o.payment?.refundedAt ? <p>{t('account.refundedOn', { date: date(o.payment.refundedAt) })}</p>
                               : o.payment?.paidAt ? <p>{t('account.paidOn', { date: date(o.payment.paidAt) })}</p>
                                 : <p>{t(`order.status.${STATUS[o.status] ?? 'pending'}`)}</p>}
+                            {(o.payment?.refunds ?? []).filter((r) => !r.pending).map((r) => (
+                              <p key={r.id}>{t('account.partialRefund', { amount: money(r.amount), date: date(r.at) })}</p>
+                            ))}
                           </div>
                           {o.tracking && (
                             <div>
@@ -154,7 +159,7 @@ export default function Account() {
                             </div>
                           )}
                         </div>
-                        {(o.invoice?.available || o.creditNote?.available) && (
+                        {(o.invoice?.available || o.creditNote?.available || o.payment?.refunds?.some((r) => r.creditNote)) && (
                           <div className="order__invoice">
                             {o.invoice?.available && (
                               <Button variant="ghost" onClick={() => downloadDoc(o, 'invoice')} loading={invoiceBusy === `${o.id}:invoice`}>
@@ -166,6 +171,11 @@ export default function Account() {
                                 {o.creditNote.number ? t('account.creditBtnNumber', { number: o.creditNote.number }) : t('account.creditBtn')}
                               </Button>
                             )}
+                            {(o.payment?.refunds ?? []).filter((r) => r.creditNote).map((r) => (
+                              <Button key={r.id} variant="ghost" onClick={() => downloadDoc(o, 'creditNote', r)} loading={invoiceBusy === `${o.id}:creditNote:${r.id}`}>
+                                {t('account.creditBtnNumber', { number: r.creditNote })}
+                              </Button>
+                            ))}
                             {invoiceError === o.id && <p className="notice notice--error" role="alert">{t('account.invoiceError')}</p>}
                             {t('account.invoiceNote') && <p className="note">{t('account.invoiceNote')}</p>}
                           </div>

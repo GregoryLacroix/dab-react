@@ -342,6 +342,7 @@ export default {
   'account.orderShipping': 'Delivery',
   'account.paidOn': 'Paid on {date}',
   'account.refundedOn': 'Refunded on {date}',
+  'account.partialRefund': 'Partial refund of {amount} on {date}',
   'account.invoiceBtn': 'Download invoice (PDF)',
   'account.invoiceBtnNumber': 'Download invoice {number} (PDF)',
   'account.creditBtn': 'Download credit note (PDF)',

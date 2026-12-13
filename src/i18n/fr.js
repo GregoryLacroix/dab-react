@@ -342,6 +342,7 @@ export default {
   'account.orderShipping': 'Livraison',
   'account.paidOn': 'Payée le {date}',
   'account.refundedOn': 'Remboursée le {date}',
+  'account.partialRefund': 'Remboursement partiel de {amount} le {date}',
   'account.invoiceBtn': 'Télécharger la facture (PDF)',
   'account.invoiceBtnNumber': 'Télécharger la facture {number} (PDF)',
   'account.creditBtn': 'Télécharger l’avoir (PDF)',
