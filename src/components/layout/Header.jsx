@@ -58,7 +58,6 @@ export default function Header() {
           <NavLink to={l('/')} end>{t('nav.home')}</NavLink>
           <NavLink to={l('/produits')}>{t('nav.shop')}</NavLink>
           <NavLink to={l('/realisations')}>{t('nav.gallery')}</NavLink>
-          <NavLink to={l('/ateliers')}>{t('nav.workshops')}</NavLink>
           {user ? (
             <>
               <NavLink to={l('/favoris')}>{t('fav.nav')}</NavLink>
