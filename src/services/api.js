@@ -174,6 +174,13 @@ export const api = {
     refund: (ref) => request(`/api/orders/${ref}/refund`, { method: 'POST' }),                      // admin : remboursement total
   },
 
+  // --- Back-office « Clients » (admin, lecture seule)
+  customers: {
+    summary: () => request('/api/admin/customers/summary'),                       // { total, newThisMonth, withOrders }
+    list: (q = {}) => request('/api/admin/customers', { query: q }),               // { q, sort: recent|oldest|name, page, perPage }
+    get: (id) => request(`/api/admin/customers/${id}`),                            // fiche : … + orders[]
+  },
+
   // --- Contact (public) et messages reçus (admin)
   contact: { send: (f) => request('/api/contact', { method: 'POST', body: f }) },
   messages: {

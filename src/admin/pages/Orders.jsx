@@ -1,4 +1,5 @@
 import { Fragment, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { api, fieldErrors } from '../../services/api.js';
 import { ORDER_STATUSES } from '../../store/store.js';
 import usePaged, { useDebounced } from '../usePaged.js';
@@ -10,7 +11,8 @@ const CARRIERS = ['Colissimo', 'Lettre suivie', 'Chronopost', 'Mondial Relay', '
 
 export default function Orders() {
   const [status, setStatus] = useState('toutes');
-  const [q, setQ] = useState('');
+  const [params] = useSearchParams();
+  const [q, setQ] = useState(() => params.get('q') ?? ''); // ?q=CMD-1001 : lien depuis la fiche d'un client
   const [open, setOpen] = useState(null);
   const [actionError, setActionError] = useState(null);
   const [refunding, setRefunding] = useState(null); // commande dont on demande le remboursement
