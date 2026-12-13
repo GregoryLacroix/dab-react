@@ -34,9 +34,10 @@ export default function NewsletterForm() {
           <input id="nl-email" type="email" autoComplete="email" placeholder={t('newsletter.email')} value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={!!state.error} />
           <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" value={website} onChange={(e) => setWebsite(e.target.value)} style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} />
           <button type="submit" className="btn btn--primary" disabled={state.busy}>{state.busy ? t('newsletter.sending') : t('newsletter.submit')}</button>
+          {/* Erreur juste sous le champ (dans le formulaire) */}
+          {state.error && <p className="field__error" role="alert">{state.error}</p>}
         </form>
       )}
-      {state.error && <p className="field__error" role="alert">{state.error}</p>}
       <p className="note">{t('newsletter.legal', {}, [(c) => <Link to={l('/politique-de-confidentialite')}>{c}</Link>])}</p>
     </div>
   );

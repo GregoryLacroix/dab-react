@@ -80,7 +80,7 @@ export default function Newsletter() {
           </Field>
           <Field label="Texte du bouton (facultatif)" error={errors.buttonLabel}><input className={inputCls} value={form.buttonLabel} onChange={set('buttonLabel')} maxLength={60} /></Field>
           <Field label="Texte du bouton (anglais)" error={errors.buttonLabelEn}><input className={inputCls} value={form.buttonLabelEn} onChange={set('buttonLabelEn')} maxLength={60} /></Field>
-          <Field label="Adresse du bouton" error={errors.buttonUrl} className="sm:col-span-2"><input className={inputCls} placeholder="https://dab.gregory-lacroix-pf.com/produits" value={form.buttonUrl} onChange={set('buttonUrl')} maxLength={500} /></Field>
+          <Field label="Adresse du bouton" error={errors.buttonUrl} className="sm:col-span-2"><input className={inputCls} placeholder="https://lesgaletsdambre.com/produits" value={form.buttonUrl} onChange={set('buttonUrl')} maxLength={500} /></Field>
           {errors.form && <p className="text-sm text-red-700 sm:col-span-2" role="alert">{errors.form}</p>}
           {info && <p className="text-sm text-green-800 sm:col-span-2" role="status">{info}</p>}
           <div className="flex flex-wrap gap-2 sm:col-span-2">
