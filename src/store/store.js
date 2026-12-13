@@ -13,7 +13,7 @@ export const QUOTE_STATUSES = ['nouvelle', 'devis envoyé', 'acompte payé', 're
 // Noms anglais des catégories d'origine (ids de l'API) ; l'API peut aussi fournir category.translations.en.name
 const CATEGORY_NAMES_EN = { galets: 'Pebbles', fresques: 'Murals' };
 // Sujets du formulaire de contact (mêmes clés que l'API ; français pour le back-office, le site public traduit via 'contact.subject.<clé>')
-export const SUBJECTS = { produit: 'Question sur un produit', commande: 'Suivi de commande', 'sur-mesure': 'Galet ou fresque sur mesure', autre: 'Autre demande' };
+export const SUBJECTS = { produit: 'Question sur un produit', commande: 'Suivi de commande', 'sur-mesure': 'Galet ou fresque sur mesure', atelier: 'Atelier privé ou de groupe', autre: 'Autre demande' };
 
 /** Photo de couverture d'un produit (ou visuel bleu provisoire) */
 export const cover = (p) => p.images?.[0] ?? { tone: 'sea', alt: p.name };

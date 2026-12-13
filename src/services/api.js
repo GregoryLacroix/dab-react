@@ -175,6 +175,21 @@ export const api = {
     refund: (ref, detail) => request(`/api/orders/${ref}/refund`, detail ? { method: 'POST', body: detail } : { method: 'POST' }),
   },
 
+  // --- Ateliers de peinture : sessions à venir, réservation (paiement Stripe), liste d'attente, annulation, gestion (admin)
+  workshops: {
+    list: () => request('/api/workshops'),                                                        // { data: [...] } sessions à venir
+    get: (id) => request(`/api/workshops/${id}`),
+    book: (id, body) => request(`/api/workshops/${id}/book`, { method: 'POST', body }),           // { customer, adults, children, acceptTerms } -> { …commande, checkoutUrl }
+    waitlist: (id, body) => request(`/api/workshops/${id}/waitlist`, { method: 'POST', body }),   // { name, email, seats }
+    cancelMine: (ref) => request(`/api/account/workshops/${ref}/cancel`, { method: 'POST' }),      // « Mon compte » : annulation jusqu'à 48 h avant (remboursement)
+    adminList: (past = false) => request('/api/admin/workshops', { query: past ? { past: 1 } : {} }),
+    create: (body) => request('/api/admin/workshops', { method: 'POST', body }),
+    update: (id, body) => request(`/api/admin/workshops/${id}`, { method: 'PUT', body }),
+    remove: (id) => request(`/api/admin/workshops/${id}`, { method: 'DELETE' }),
+    cancelSession: (id) => request(`/api/admin/workshops/${id}/cancel`, { method: 'POST' }),    // -> { refunded, failed: [CMD-…] }
+    participants: (id) => request(`/api/admin/workshops/${id}/participants`),                    // { bookings: [...], waitlist: [...] }
+  },
+
   // --- Back-office « Clients » (admin, lecture seule)
   customers: {
     summary: () => request('/api/admin/customers/summary'),                       // { total, newThisMonth, withOrders }

@@ -14,6 +14,7 @@ const links = [
   ['/admin/categories', 'Catégories'],
   ['/admin/commandes', 'Commandes'],
   ['/admin/clients', 'Clients'],
+  ['/admin/ateliers', 'Ateliers'],
   ['/admin/devis', 'Devis'],
   ['/admin/alertes-stock', 'Alertes retour en stock'],
   ['/admin/newsletter', 'Newsletter'],

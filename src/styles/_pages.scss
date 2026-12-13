@@ -168,3 +168,29 @@
   &__sort { display: flex; align-items: center; gap: .5rem; font-size: .95rem;
     select { padding: .55rem .8rem; border: 1px solid $sand-400; border-radius: $radius; font: inherit; background: $surface; color: $ink; } }
   &__avail { display: flex; align-items: center; gap: .5rem; font-size: .95rem; cursor: pointer; } }
+
+// --- Ateliers de peinture
+.workshops { list-style: none; margin: 2rem 0; padding: 0; display: grid; gap: 1.25rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+}
+.workshop-card { display: grid; gap: .5rem; align-content: start; padding: 1.25rem 1.5rem; border: 1px solid $sand-400; border-radius: $radius; background: $surface;
+  h2 { margin: 0; font-size: 1.25rem; a { color: inherit; text-decoration: none; &:hover { text-decoration: underline; } } }
+  p { margin: 0; }
+  .btn { justify-self: start; margin-top: .5rem; }
+}
+.workshop-card__date { font-weight: 600; text-transform: capitalize; }
+.workshop-card__place { font-size: .95rem; color: $ink-soft; }
+.workshop-card__price { font-weight: 600; span { font-weight: 400; font-size: .9rem; } }
+.workshop-card__seats { font-size: .9rem; &.is-full { font-weight: 600; } }
+.workshops__private { max-width: 720px; margin: 3rem auto 0; padding: 1.25rem 1.5rem; border: 1px dashed $sand-400; border-radius: $radius; text-align: center;
+  h2 { margin-top: 0; font-size: 1.2rem; }
+}
+.workshop-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .5rem 1.25rem; margin: 0 0 1.5rem;
+  dt { font-weight: 600; }
+  dd { margin: 0; &:first-letter { text-transform: uppercase; } }
+}
+.workshop-desc { white-space: pre-line; }
+.order__workshop { margin-bottom: 1rem; padding: .75rem 1rem; border: 1px solid $sand-400; border-radius: $radius;
+  h3 { margin: 0 0 .25rem; font-size: 1rem; }
+  p { margin: .25rem 0; }
+}

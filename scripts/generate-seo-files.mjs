@@ -17,7 +17,7 @@ const SITE = get('VITE_SITE_URL', 'http://localhost:5173').replace(/\/$/, '');
 const API = get('VITE_API_URL', 'http://localhost:8000').replace(/\/$/, '');
 
 // Adresses françaises de référence ; la version anglaise (/en/…) est déduite de src/i18n/routes.js
-const paths = ['/', '/produits', '/realisations', '/carte-cadeau', '/faq', '/devis', '/contact', '/mentions-legales', '/politique-de-confidentialite', '/conditions-generales-de-vente'];
+const paths = ['/', '/produits', '/realisations', '/ateliers', '/carte-cadeau', '/faq', '/devis', '/contact', '/mentions-legales', '/politique-de-confidentialite', '/conditions-generales-de-vente'];
 try {
   for (let page = 1; ; page++) {
     const res = await fetch(`${API}/api/products?page=${page}&perPage=100`);
@@ -26,6 +26,11 @@ try {
     data.forEach((p) => paths.push(`/produits/${p.id}`));
     if (page >= meta.pageCount) break;
   }
+  // Sessions d'atelier à venir
+  try {
+    const res = await fetch(`${API}/api/workshops`);
+    if (res.ok) (await res.json()).data.forEach((w) => paths.push(`/ateliers/${w.id}`));
+  } catch { /* sans les sessions : la page /ateliers suffit */ }
   console.log(`Plan du site : ${paths.length} adresses × 2 langues (produits récupérés depuis ${API}).`);
 } catch (err) {
   console.warn(`API injoignable (${err.message}) : plan du site généré sans les fiches produit. Relancez « npm run seo » quand l'API tourne.`);

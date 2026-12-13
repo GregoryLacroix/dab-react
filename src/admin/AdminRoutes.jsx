@@ -12,6 +12,7 @@ import ProductForm from './pages/ProductForm.jsx';
 import Categories from './pages/Categories.jsx';
 import Orders from './pages/Orders.jsx';
 import Customers from './pages/Customers.jsx';
+import WorkshopsAdmin from './pages/WorkshopsAdmin.jsx';
 import Content from './pages/Content.jsx';
 import Messages from './pages/Messages.jsx';
 import Quotes from './pages/Quotes.jsx';
@@ -46,6 +47,7 @@ export default function AdminRoutes() {
           <Route path="categories" element={<Categories />} />
           <Route path="commandes" element={<Orders />} />
           <Route path="clients" element={<Customers />} />
+          <Route path="ateliers" element={<WorkshopsAdmin />} />
           <Route path="devis" element={<Quotes />} />
           <Route path="messages" element={<Messages />} />
           <Route path="faq" element={<Faq />} />

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import FormField from '../components/ui/FormField.jsx';
 import Button from '../components/ui/Button.jsx';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { api, fieldErrors } from '../services/api.js';
 import useSeo, { SITE_URL } from '../services/seo.js';
 import { SUBJECTS, useContent } from '../store/store.js';
@@ -18,7 +18,9 @@ export default function Contact() {
     path: '/contact',
     jsonLd: { '@context': 'https://schema.org', '@type': 'ContactPage', name: contact.title, url: `${SITE_URL}${l('/contact')}`, inLanguage: lang === 'en' ? 'en-GB' : 'fr-FR' },
   });
-  const [form, setForm] = useState(EMPTY);
+  const [params] = useSearchParams();
+  // ?sujet=atelier (lien « atelier privé » de la page Ateliers) : sujet présélectionné
+  const [form, setForm] = useState(() => ({ ...EMPTY, subject: SUBJECTS[params.get('sujet') ?? ''] ? params.get('sujet') : EMPTY.subject }));
   const [errors, setErrors] = useState({});
   const [sent, setSent] = useState(null); // message de remerciement renvoyé par l'API
   const [busy, setBusy] = useState(false);

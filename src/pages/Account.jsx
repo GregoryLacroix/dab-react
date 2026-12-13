@@ -27,6 +27,7 @@ export default function Account() {
   const [orders, setOrders] = useState(null);       // null = chargement ; [] = aucune commande
   const [ordersError, setOrdersError] = useState('');
   const [invoiceBusy, setInvoiceBusy] = useState(''); // référence de la commande dont la facture se télécharge
+  const [wsCancel, setWsCancel] = useState({ ref: null, busy: false, error: '' }); // annulation d'une réservation d'atelier (confirmation en 2 temps)
   const [invoiceError, setInvoiceError] = useState('');
   useSeo({ title: t('account.title'), path: '/mon-compte', noindex: true });
 
@@ -45,6 +46,19 @@ export default function Account() {
   if (!user) return <Navigate to={l('/connexion')} replace />;
 
   // Facture (kind = 'invoice') ou avoir d'une commande remboursée (kind = 'creditNote')
+  // Réservation d'atelier : annulation (jusqu'à 48 h avant) et remboursement ; la liste est rechargée
+  const cancelWorkshop = async (order) => {
+    setWsCancel({ ref: order.id, busy: true, error: '' });
+    try {
+      await api.workshops.cancelMine(order.id); // POST /api/account/workshops/{ref}/cancel
+      const res = await api.account.orders();
+      setOrders(res.items ?? []);
+      setWsCancel({ ref: null, busy: false, error: '' });
+    } catch (err) {
+      setWsCancel({ ref: order.id, busy: false, error: err.message });
+    }
+  };
+
   // refund : remboursement partiel dont on veut l'avoir
   const downloadDoc = async (order, kind, refund = null) => {
     const doc = refund ? { number: refund.creditNote } : kind === 'creditNote' ? order.creditNote : order.invoice;
@@ -131,6 +145,25 @@ export default function Account() {
                           {o.shippingCost && <li><span>{t('ship.line')}</span><span>{o.shippingCost.amount > 0 ? money(o.shippingCost.amount) : t('ship.free')}</span></li>}
                           <li className="order__sum"><span>{t('account.orderTotal')}</span><span>{money(o.total)}</span></li>
                         </ul>
+                        {o.workshop && (
+                          <div className="order__workshop">
+                            <h3>{t('account.wsWhen', { date: `${date(o.workshop.startsAt)} ${new Date(o.workshop.startsAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' })}` })}</h3>
+                            <p>{o.workshop.place.name} — {o.workshop.place.address}</p>
+                            {o.workshop.sessionCancelled && <p>{t('account.wsCancelled')}</p>}
+                            {o.workshop.cancellable && (
+                              <>
+                                <p className="note">{t('account.wsCancelUntil', { date: date(o.workshop.cancellableUntil) })}</p>
+                                {wsCancel.ref === o.id && !wsCancel.busy && !wsCancel.error ? (
+                                  <p>{t('account.wsCancelConfirm')}{' '}
+                                    <Button variant="ghost" onClick={() => cancelWorkshop(o)}>{t('account.wsCancel')}</Button></p>
+                                ) : (
+                                  <Button variant="ghost" loading={wsCancel.ref === o.id && wsCancel.busy} onClick={() => setWsCancel({ ref: o.id, busy: false, error: '' })}>{t('account.wsCancel')}</Button>
+                                )}
+                                {wsCancel.ref === o.id && wsCancel.error && <p className="notice notice--error" role="alert">{wsCancel.error}</p>}
+                              </>
+                            )}
+                          </div>
+                        )}
                         <div className="order__cols">
                           <div>
                             <h3>{t('account.orderPayment')}</h3>
