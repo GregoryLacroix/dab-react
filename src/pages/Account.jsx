@@ -164,6 +164,9 @@ export default function Account() {
                             )}
                           </div>
                         )}
+                        {(o.returns?.length > 0 || o.returnable) && (
+                          <Returns order={o} onDone={async () => { const res = await api.account.orders(); setOrders(res.items ?? []); }} />
+                        )}
                         <div className="order__cols">
                           <div>
                             <h3>{t('account.orderPayment')}</h3>
@@ -260,5 +263,70 @@ export default function Account() {
         </div>
       </div>
     </section>
+  );
+}
+
+// Droit de rétractation : demandes de retour déjà faites, et formulaire tant que le délai court (articles non personnalisés)
+function Returns({ order, onDone }) {
+  const { t, date } = useI18n();
+  const [open, setOpen] = useState(false);
+  const [qty, setQty] = useState({});
+  const [reason, setReason] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const chosen = Object.entries(qty).filter(([, n]) => n > 0).map(([index, n]) => ({ index: Number(index), qty: n }));
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      await api.returns.request(order.id, { items: chosen, reason: reason.trim() }); // POST /api/account/orders/{ref}/return
+      setOpen(false);
+      setQty({});
+      setReason('');
+      await onDone();
+    } catch (err) {
+      setError(err.message);
+    }
+    setBusy(false);
+  };
+
+  return (
+    <div className="order__returns">
+      <h3>{t('ret.title')}</h3>
+      {(order.returns ?? []).map((r) => (
+        <div key={r.id} className="order__return">
+          <p>{t('ret.requestedOn', { date: date(r.createdAt) })} : {r.items.map((i) => `${i.qty} × ${i.name}`).join(', ')}
+            {' '}<strong>— {t(`ret.status.${r.status}`)}</strong></p>
+          {r.note && <p className="note">{r.note}</p>}
+        </div>
+      ))}
+      {order.returnable && !open && (
+        <>
+          <p className="note">{t('ret.until', { date: date(order.returnable.until) })}</p>
+          <Button variant="ghost" onClick={() => setOpen(true)}>{t('ret.cta')}</Button>
+        </>
+      )}
+      {order.returnable && open && (
+        <form className="order__return-form" onSubmit={submit} noValidate>
+          {order.returnable.lines.map((line) => (
+            <label key={line.index} className="order__return-line">
+              <span>{line.name}</span>
+              <select value={qty[line.index] ?? 0} onChange={(e) => setQty({ ...qty, [line.index]: Number(e.target.value) })} aria-label={t('ret.qtyFor', { name: line.name })}>
+                {Array.from({ length: line.qty + 1 }, (_, n) => <option key={n} value={n}>{n}</option>)}
+              </select>
+            </label>
+          ))}
+          <FormField as="textarea" rows={3} label={t('ret.reason')} name="reason" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={1000} />
+          <p className="note">{t('ret.rules')}</p>
+          {error && <p className="notice notice--error" role="alert">{error}</p>}
+          <div className="order__return-actions">
+            <Button type="submit" loading={busy} disabled={chosen.length === 0}>{t('ret.send')}</Button>
+            <Button variant="ghost" onClick={() => setOpen(false)}>{t('ret.cancel')}</Button>
+          </div>
+        </form>
+      )}
+    </div>
   );
 }

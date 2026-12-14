@@ -194,3 +194,14 @@
   h3 { margin: 0 0 .25rem; font-size: 1rem; }
   p { margin: .25rem 0; }
 }
+
+// --- Mon compte : retours (droit de rétractation)
+.order__returns { margin-bottom: 1rem; padding: .75rem 1rem; border: 1px solid $sand-400; border-radius: $radius;
+  h3 { margin: 0 0 .25rem; font-size: 1rem; }
+  p { margin: .25rem 0; }
+}
+.order__return-form { display: grid; gap: .75rem; margin-top: .75rem; }
+.order__return-line { display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  select { min-width: 4.5rem; padding: .4rem .5rem; border: 1px solid $sand-400; border-radius: $radius; background: $surface; color: inherit; font: inherit; }
+}
+.order__return-actions { display: flex; flex-wrap: wrap; gap: .5rem; }

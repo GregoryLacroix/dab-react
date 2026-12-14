@@ -783,4 +783,18 @@ export default {
   'account.wsCancelConfirm': 'Cancel this booking? You will be fully refunded to your payment method.',
   'account.wsCancelled': 'Session cancelled by the workshop: you have been refunded.',
   'account.wsWhen': 'Workshop on {date}',
+  // --- Right of withdrawal (returns)
+  'ret.title': 'Return',
+  'ret.until': 'You can return non-personalised items until {date} (14-day right of withdrawal).',
+  'ret.cta': 'Return items',
+  'ret.qtyFor': 'Quantity to return: {name}',
+  'ret.reason': 'Reason (optional)',
+  'ret.rules': 'We reply within 2 working days with the return address. Return shipping is at your expense; you are refunded as soon as we receive the parcel.',
+  'ret.send': 'Send the request',
+  'ret.cancel': 'Cancel',
+  'ret.requestedOn': 'Request of {date}',
+  'ret.status.demandée': 'awaiting reply',
+  'ret.status.acceptée': 'accepted: send the parcel to the address in our e-mail',
+  'ret.status.refusée': 'declined',
+  'ret.status.remboursée': 'refunded',
 };

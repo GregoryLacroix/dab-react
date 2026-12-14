@@ -783,4 +783,18 @@ export default {
   'account.wsCancelConfirm': 'Annuler cette réservation ? Vous serez entièrement remboursé(e) sur votre moyen de paiement.',
   'account.wsCancelled': 'Session annulée par l’atelier : vous êtes remboursé(e).',
   'account.wsWhen': 'Atelier le {date}',
+  // --- Droit de rétractation (retours)
+  'ret.title': 'Retour',
+  'ret.until': 'Vous pouvez retourner les articles non personnalisés jusqu’au {date} (droit de rétractation de 14 jours).',
+  'ret.cta': 'Retourner des articles',
+  'ret.qtyFor': 'Quantité à retourner : {name}',
+  'ret.reason': 'Motif (facultatif)',
+  'ret.rules': 'Nous vous répondons sous 48 h avec l’adresse de retour. Les frais de retour sont à votre charge ; vous êtes remboursé(e) dès réception du colis.',
+  'ret.send': 'Envoyer la demande',
+  'ret.cancel': 'Annuler',
+  'ret.requestedOn': 'Demande du {date}',
+  'ret.status.demandée': 'en attente de réponse',
+  'ret.status.acceptée': 'acceptée : renvoyez le colis à l’adresse reçue par e-mail',
+  'ret.status.refusée': 'refusée',
+  'ret.status.remboursée': 'remboursée',
 };

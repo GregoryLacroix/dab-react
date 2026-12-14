@@ -190,6 +190,15 @@ export const api = {
     participants: (id) => request(`/api/admin/workshops/${id}/participants`),                    // { bookings: [...], waitlist: [...] }
   },
 
+  // --- Droit de rétractation : demande de retour (« Mon compte ») et traitement (admin, page Retours)
+  returns: {
+    request: (ref, body) => request(`/api/account/orders/${ref}/return`, { method: 'POST', body }),  // { items: [{ index, qty }], reason }
+    list: (open = true) => request('/api/admin/returns', { query: { open: open ? 1 : 0 } }),       // { data, openCount }
+    accept: (id, note) => request(`/api/admin/returns/${id}/accept`, { method: 'POST', body: { note } }),
+    refuse: (id, note) => request(`/api/admin/returns/${id}/refuse`, { method: 'POST', body: { note } }),
+    refund: (id, body) => request(`/api/admin/returns/${id}/refund`, { method: 'POST', body }),     // { restock, other }
+  },
+
   // --- Back-office « Clients » (admin, lecture seule)
   customers: {
     summary: () => request('/api/admin/customers/summary'),                       // { total, newThisMonth, withOrders }
