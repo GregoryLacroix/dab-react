@@ -60,7 +60,7 @@ export default function Privacy() {
             <tr><td><code>dab-theme</code></td><td>{t('pp.theme.role')}</td><td>{t('pp.theme.duration')}</td><td>{t('pp.theme.consent')}</td></tr>
             <tr><td><code>dab_oauth</code></td><td>{t('pp.oauth.role')}</td><td>{t('pp.oauth.duration')}</td><td>{t('pp.token.consent')}</td></tr>
             {OPTIONAL_SERVICES.map((s) => (
-              <tr key={s.id}><td>{pick(s.label)}</td><td>{pick(s.description)}</td><td>—</td><td>{t('pp.optional.consent')}</td></tr>
+              <tr key={s.id}><td>{s.cookies ? <code>{s.cookies}</code> : pick(s.label)}</td><td>{pick(s.label)} : {pick(s.description)}</td><td>{s.duration ? pick(s.duration) : '—'}</td><td>{t('pp.optional.consent')}</td></tr>
             ))}
           </tbody>
         </table>

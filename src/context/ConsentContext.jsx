@@ -19,6 +19,10 @@ export function ConsentProvider({ children }) {
   const active = useRef(new Set());
 
   useEffect(() => {
+    // Services refusés (ou pas encore acceptés) : on retire les traces qu'ils auraient pu laisser
+    for (const s of OPTIONAL_SERVICES) {
+      if (!consent?.choices[s.id] && !active.current.has(s.id)) s.cleanup?.();
+    }
     if (!consent) return;
     for (const s of OPTIONAL_SERVICES) {
       if (consent.choices[s.id] && !active.current.has(s.id)) {

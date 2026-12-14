@@ -4,6 +4,7 @@ import Header from './Header.jsx';
 import Footer from './Footer.jsx';
 import ScrollProgress from '../effects/ScrollProgress.jsx';
 import CartDrawer from '../ui/CartDrawer.jsx';
+import { trackPageView } from '../../config/consent.js';
 import CookieBanner from '../ui/CookieBanner.jsx';
 import { PageLoader } from '../ui/Loaders.jsx';
 import { ServerErrorView } from '../ui/ErrorPages.jsx';
@@ -15,6 +16,11 @@ export default function Layout() {
   const { t } = useI18n();
   useEffect(() => {
     window.scrollTo(0, 0);
+  }, [pathname]);
+  // Mesure d'audience : page vue après la mise à jour du titre de la page (sans effet sans accord du visiteur)
+  useEffect(() => {
+    const timer = window.setTimeout(trackPageView, 300);
+    return () => window.clearTimeout(timer);
   }, [pathname]);
   return (
     <>
