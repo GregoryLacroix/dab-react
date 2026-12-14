@@ -266,25 +266,36 @@ export default function Account() {
   );
 }
 
-// Droit de rétractation : demandes de retour déjà faites, et formulaire tant que le délai court (articles non personnalisés)
+// Retours : demandes déjà faites, et formulaire tant qu'un délai court :
+// rétractation (14 jours, articles non personnalisés, sans justification) ou article abîmé (30 jours, description et photos)
 function Returns({ order, onDone }) {
   const { t, date } = useI18n();
-  const [open, setOpen] = useState(false);
+  const r = order.returnable;
+  const [kind, setKind] = useState(null); // null = formulaire fermé
   const [qty, setQty] = useState({});
   const [reason, setReason] = useState('');
+  const [photos, setPhotos] = useState([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const lines = kind === 'damage' ? r?.damageLines ?? [] : r?.lines ?? [];
   const chosen = Object.entries(qty).filter(([, n]) => n > 0).map(([index, n]) => ({ index: Number(index), qty: n }));
+  const start = (k) => { setKind(k); setQty({}); setReason(''); setPhotos([]); setError(''); };
+
+  const pickPhotos = (e) => {
+    const files = Array.from(e.target.files ?? []);
+    if (files.length > 3) { setError(t('ret.photosMax')); e.target.value = ''; return; }
+    setError('');
+    setPhotos(files);
+  };
 
   const submit = async (e) => {
     e.preventDefault();
     setBusy(true);
     setError('');
     try {
-      await api.returns.request(order.id, { items: chosen, reason: reason.trim() }); // POST /api/account/orders/{ref}/return
-      setOpen(false);
-      setQty({});
-      setReason('');
+      // POST /api/account/orders/{ref}/return (FormData si photos)
+      await api.returns.request(order.id, { kind, items: chosen, reason: reason.trim() }, kind === 'damage' ? photos : []);
+      setKind(null);
       await onDone();
     } catch (err) {
       setError(err.message);
@@ -295,22 +306,27 @@ function Returns({ order, onDone }) {
   return (
     <div className="order__returns">
       <h3>{t('ret.title')}</h3>
-      {(order.returns ?? []).map((r) => (
-        <div key={r.id} className="order__return">
-          <p>{t('ret.requestedOn', { date: date(r.createdAt) })} : {r.items.map((i) => `${i.qty} × ${i.name}`).join(', ')}
-            {' '}<strong>— {t(`ret.status.${r.status}`)}</strong></p>
-          {r.note && <p className="note">{r.note}</p>}
+      {(order.returns ?? []).map((x) => (
+        <div key={x.id} className="order__return">
+          <p>{t(x.kind === 'damage' ? 'ret.damageOn' : 'ret.requestedOn', { date: date(x.createdAt) })} : {x.items.map((i) => `${i.qty} × ${i.name}`).join(', ')}
+            {' '}<strong>— {t(`ret.status.${x.status}`)}</strong></p>
+          {x.note && <p className="note">{x.note}</p>}
         </div>
       ))}
-      {order.returnable && !open && (
+      {r && kind === null && (
         <>
-          <p className="note">{t('ret.until', { date: date(order.returnable.until) })}</p>
-          <Button variant="ghost" onClick={() => setOpen(true)}>{t('ret.cta')}</Button>
+          {r.until && <p className="note">{t('ret.until', { date: date(r.until) })}</p>}
+          {r.damageUntil && <p className="note">{t('ret.damageUntil', { date: date(r.damageUntil) })}</p>}
+          <div className="order__return-actions">
+            {r.lines.length > 0 && <Button variant="ghost" onClick={() => start('withdrawal')}>{t('ret.cta')}</Button>}
+            {r.damageLines.length > 0 && <Button variant="ghost" onClick={() => start('damage')}>{t('ret.damageCta')}</Button>}
+          </div>
         </>
       )}
-      {order.returnable && open && (
+      {r && kind !== null && (
         <form className="order__return-form" onSubmit={submit} noValidate>
-          {order.returnable.lines.map((line) => (
+          <p><strong>{t(kind === 'damage' ? 'ret.damageCta' : 'ret.cta')}</strong></p>
+          {lines.map((line) => (
             <label key={line.index} className="order__return-line">
               <span>{line.name}</span>
               <select value={qty[line.index] ?? 0} onChange={(e) => setQty({ ...qty, [line.index]: Number(e.target.value) })} aria-label={t('ret.qtyFor', { name: line.name })}>
@@ -318,12 +334,20 @@ function Returns({ order, onDone }) {
               </select>
             </label>
           ))}
-          <FormField as="textarea" rows={3} label={t('ret.reason')} name="reason" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={1000} />
-          <p className="note">{t('ret.rules')}</p>
+          <FormField as="textarea" rows={3} label={t(kind === 'damage' ? 'ret.damageReason' : 'ret.reason')} name="reason" value={reason}
+            onChange={(e) => setReason(e.target.value)} maxLength={1000} />
+          {kind === 'damage' && (
+            <label className="order__return-photos">
+              <span>{t('ret.photos')}</span>
+              <input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={pickPhotos} />
+              {photos.length > 0 && <span className="note">{photos.map((f) => f.name).join(', ')}</span>}
+            </label>
+          )}
+          <p className="note">{t(kind === 'damage' ? 'ret.damageRules' : 'ret.rules')}</p>
           {error && <p className="notice notice--error" role="alert">{error}</p>}
           <div className="order__return-actions">
-            <Button type="submit" loading={busy} disabled={chosen.length === 0}>{t('ret.send')}</Button>
-            <Button variant="ghost" onClick={() => setOpen(false)}>{t('ret.cancel')}</Button>
+            <Button type="submit" loading={busy} disabled={chosen.length === 0 || (kind === 'damage' && !reason.trim())}>{t('ret.send')}</Button>
+            <Button variant="ghost" onClick={() => setKind(null)}>{t('ret.cancel')}</Button>
           </div>
         </form>
       )}

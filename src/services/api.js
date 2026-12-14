@@ -192,7 +192,17 @@ export const api = {
 
   // --- Droit de rétractation : demande de retour (« Mon compte ») et traitement (admin, page Retours)
   returns: {
-    request: (ref, body) => request(`/api/account/orders/${ref}/return`, { method: 'POST', body }),  // { items: [{ index, qty }], reason }
+    // { kind: 'withdrawal' | 'damage', items: [{ index, qty }], reason } ; avec des photos (article abîmé) : envoi en FormData
+    request: (ref, body, photos = []) => {
+      if (!photos.length) return request(`/api/account/orders/${ref}/return`, { method: 'POST', body });
+      const form = new FormData();
+      form.append('kind', body.kind);
+      form.append('items', JSON.stringify(body.items));
+      form.append('reason', body.reason ?? '');
+      photos.forEach((file) => form.append('photos[]', file));
+      return request(`/api/account/orders/${ref}/return`, { method: 'POST', form });
+    },
+    refundWithoutReturn: (id, body) => request(`/api/admin/returns/${id}/refund-without-return`, { method: 'POST', body }), // article abîmé : { note, other }
     list: (open = true) => request('/api/admin/returns', { query: { open: open ? 1 : 0 } }),       // { data, openCount }
     accept: (id, note) => request(`/api/admin/returns/${id}/accept`, { method: 'POST', body: { note } }),
     refuse: (id, note) => request(`/api/admin/returns/${id}/refuse`, { method: 'POST', body: { note } }),

@@ -797,4 +797,11 @@ export default {
   'ret.status.acceptée': 'accepted: send the parcel to the address in our e-mail',
   'ret.status.refusée': 'declined',
   'ret.status.remboursée': 'refunded',
+  'ret.damageCta': 'Report a damaged item',
+  'ret.damageUntil': 'An item arrived damaged or not as described? Report it with photos until {date}.',
+  'ret.damageReason': 'Describe the damage',
+  'ret.photos': 'Photos of the damage (3 at most, JPEG, PNG or WebP)',
+  'ret.photosMax': 'Three photos at most.',
+  'ret.damageRules': 'Keep the item and its packaging: we reply within 2 working days. Depending on the damage, we may refund you without a return.',
+  'ret.damageOn': 'Report of {date}',
 };

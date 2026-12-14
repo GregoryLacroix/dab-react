@@ -797,4 +797,11 @@ export default {
   'ret.status.acceptée': 'acceptée : renvoyez le colis à l’adresse reçue par e-mail',
   'ret.status.refusée': 'refusée',
   'ret.status.remboursée': 'remboursée',
+  'ret.damageCta': 'Signaler un article abîmé',
+  'ret.damageUntil': 'Un article est arrivé abîmé ou ne correspond pas ? Signalez-le avec des photos jusqu’au {date}.',
+  'ret.damageReason': 'Décrivez le dommage',
+  'ret.photos': 'Photos du dommage (3 au maximum, JPEG, PNG ou WebP)',
+  'ret.photosMax': 'Trois photos au maximum.',
+  'ret.damageRules': 'Gardez l’article et son emballage : nous vous répondons sous 48 h. Selon le dommage, nous pouvons vous rembourser sans retour du colis.',
+  'ret.damageOn': 'Signalement du {date}',
 };

@@ -37,18 +37,31 @@ export default function Returns() {
                 <Link className="font-semibold underline" to={`/admin/commandes?q=${encodeURIComponent(r.order.id)}`}>{r.order.id}</Link>
                 {' · '}{r.order.customer.name} · <a className="underline" href={`mailto:${r.order.customer.email}`}>{r.order.customer.email}</a>
               </p>
-              <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS_CLS[r.status] ?? ''}`}>{r.status}</span>
+              <span className="flex flex-wrap gap-1">
+                <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${r.kind === 'damage' ? 'bg-orange-100 text-orange-900' : 'bg-sand-200'}`}>{r.kind === 'damage' ? 'Article abîmé' : 'Rétractation'}</span>
+                <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS_CLS[r.status] ?? ''}`}>{r.status}</span>
+              </span>
             </div>
             <p>Demandée le {formatDate(r.createdAt)}{r.order.deadline && ` · délai de rétractation jusqu’au ${formatDate(r.order.deadline)}`}</p>
             <ul className="list-disc pl-5">
               {r.items.map((i) => <li key={i.index}>{i.qty} × {i.name}</li>)}
             </ul>
-            {r.reason && <p><strong>Motif du client :</strong> {r.reason}</p>}
+            {r.reason && <p><strong>{r.kind === 'damage' ? 'Description du client :' : 'Motif du client :'}</strong> {r.reason}</p>}
+            {r.photos?.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {r.photos.map((url, k) => (
+                  <a key={url} href={url} target="_blank" rel="noreferrer" title={`Photo ${k + 1} (ouvrir en grand)`}>
+                    <img src={url} alt={`Photo ${k + 1} du dommage`} className="h-24 w-24 rounded-lg border border-sand-200 object-cover" loading="lazy" />
+                  </a>
+                ))}
+              </div>
+            )}
             {r.note && <p><strong>Votre message :</strong> {r.note}</p>}
             <div className="flex flex-wrap gap-2">
               {r.status === 'demandée' && (
                 <>
-                  <Btn onClick={() => setActing({ kind: 'accept', r })}>Accepter…</Btn>
+                  {r.kind === 'damage' && <Btn variant="danger" onClick={() => setActing({ kind: 'direct', r })}>Rembourser sans retour…</Btn>}
+                  <Btn onClick={() => setActing({ kind: 'accept', r })}>{r.kind === 'damage' ? 'Demander le retour…' : 'Accepter…'}</Btn>
                   <Btn variant="ghost" onClick={() => setActing({ kind: 'refuse', r })}>Refuser…</Btn>
                 </>
               )}
@@ -62,8 +75,8 @@ export default function Returns() {
         {query.loading && <Loading />}
       </div>
       <p className="mt-3 text-xs text-black/70">
-        Les clients peuvent demander un retour pendant 14 jours après la livraison (statut « livrée » d’une commande ; à défaut, 21 jours après l’envoi).
-        Les articles personnalisés et les ateliers sont exclus. L’adresse de retour envoyée au client est celle des mentions légales (Contenu du site).
+        Rétractation : 14 jours après la livraison (statut « livrée » ; à défaut, 21 jours après l’envoi), sans les articles personnalisés ni les ateliers.
+        Article abîmé : signalement en ligne avec photos pendant 30 jours, tous les articles. L’adresse de retour envoyée au client est celle des mentions légales (Contenu du site).
       </p>
     </>
   );
@@ -89,6 +102,7 @@ function ActionDialog({ acting, onClose, onDone }) {
     try {
       if (kind === 'accept') await api.returns.accept(r.id, note.trim());      // POST /api/admin/returns/{id}/accept
       else if (kind === 'refuse') await api.returns.refuse(r.id, note.trim()); // POST /api/admin/returns/{id}/refuse
+      else if (kind === 'direct') await api.returns.refundWithoutReturn(r.id, { note: note.trim(), other: otherValue }); // POST …/refund-without-return
       else await api.returns.refund(r.id, { restock, other: otherValue });     // POST /api/admin/returns/{id}/refund
       onDone();
     } catch (err) {
@@ -97,7 +111,8 @@ function ActionDialog({ acting, onClose, onDone }) {
     }
   };
   const errors = error ? fieldErrors(error) : {};
-  const title = kind === 'accept' ? 'Accepter le retour' : kind === 'refuse' ? 'Refuser le retour' : 'Rembourser le retour';
+  const title = kind === 'accept' ? (r.kind === 'damage' ? 'Demander le retour de l’article' : 'Accepter le retour')
+    : kind === 'refuse' ? 'Refuser' : kind === 'direct' ? 'Rembourser sans retour' : 'Rembourser le retour';
 
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4" onClick={() => !busy && onClose()}>
@@ -119,6 +134,18 @@ function ActionDialog({ acting, onClose, onDone }) {
             <textarea className={inputCls} rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Ex. : le délai de 14 jours est dépassé." />
           </Field>
         )}
+        {kind === 'direct' && (
+          <>
+            <p className="text-sm">Le client est remboursé tout de suite de <strong>{euro(itemsTotal)}</strong>, sans renvoyer le colis. Un avoir lui est envoyé par e-mail. Les pièces ne sont pas remises en vente.</p>
+            <Field label="Message au client (facultatif)" error={errors.note}>
+              <textarea className={inputCls} rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Ex. : désolée pour ce galet cassé pendant le transport !" />
+            </Field>
+            <Field label="Montant en plus (€, facultatif)" hint="Frais de port, geste commercial…" error={errors.other}>
+              <input className={inputCls} inputMode="decimal" value={other} onChange={(e) => setOther(e.target.value)} placeholder="0,00" />
+            </Field>
+            <p className="text-base">Montant remboursé : <strong>{euro(itemsTotal + otherValue)}</strong></p>
+          </>
+        )}
         {kind === 'refund' && (
           <>
             <p className="text-sm">Articles retournés : <strong>{euro(itemsTotal)}</strong>. Un avoir est envoyé au client avec l’e-mail de remboursement.</p>
@@ -134,7 +161,7 @@ function ActionDialog({ acting, onClose, onDone }) {
         {error && !Object.keys(errors).length && <ErrorBox error={error} />}
         <div className="flex justify-end gap-2">
           <Btn variant="ghost" onClick={onClose} disabled={busy}>Annuler</Btn>
-          <Btn type="submit" variant={kind === 'refund' ? 'danger' : 'primary'} loading={busy} disabled={kind === 'refuse' && !note.trim()}>
+          <Btn type="submit" variant={kind === 'refund' || kind === 'direct' ? 'danger' : 'primary'} loading={busy} disabled={kind === 'refuse' && !note.trim()}>
             {kind === 'accept' ? 'Accepter et envoyer l’adresse' : kind === 'refuse' ? 'Refuser' : `Rembourser ${euro(itemsTotal + otherValue)}`}
           </Btn>
         </div>
