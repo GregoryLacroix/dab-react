@@ -203,6 +203,7 @@ export const api = {
       return request(`/api/account/orders/${ref}/return`, { method: 'POST', form });
     },
     refundWithoutReturn: (id, body) => request(`/api/admin/returns/${id}/refund-without-return`, { method: 'POST', body }), // article abîmé : { note, other }
+    count: () => request('/api/admin/returns/count'),                                              // { new } : pastille du menu
     list: (open = true) => request('/api/admin/returns', { query: { open: open ? 1 : 0 } }),       // { data, openCount }
     accept: (id, note) => request(`/api/admin/returns/${id}/accept`, { method: 'POST', body: { note } }),
     refuse: (id, note) => request(`/api/admin/returns/${id}/refuse`, { method: 'POST', body: { note } }),
@@ -226,6 +227,7 @@ export const api = {
 
   // --- Avis clients : lecture publique, dépôt (acheteur connecté) et modération (admin)
   stockAlert: (productId, email) => request(`/api/products/${productId}/stock-alert`, { method: 'POST', body: { email } }), // « prévenez-moi »
+  adminBadges: () => request('/api/admin/badges'),                                                                    // admin : { messages, reviews, returns, quotes, stockAlerts }
   stockAlertCounts: () => request('/api/products/stock-alerts'),                                                     // admin
   faq: {
     list: () => request('/api/faq', { query: { perPage: 100 } }),                              // { data }

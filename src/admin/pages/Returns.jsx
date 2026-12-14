@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, fieldErrors } from '../../services/api.js';
+import { notifyReturnsChanged } from '../../store/store.js';
 import useQuery from '../../services/useQuery.js';
 import { Btn, Card, ErrorBox, Field, Loading, PageHeader, euro, formatDate, inputCls } from '../ui.jsx';
 
@@ -19,7 +20,7 @@ export default function Returns() {
 
   return (
     <>
-      {acting && <ActionDialog acting={acting} onClose={() => setActing(null)} onDone={() => { setActing(null); query.reload(); }} />}
+      {acting && <ActionDialog acting={acting} onClose={() => setActing(null)} onDone={() => { setActing(null); query.reload(); notifyReturnsChanged(); }} />}
       <PageHeader title="Retours" />
       <div className="mb-4 flex flex-wrap gap-2">
         {[[true, `En cours${query.data ? ` (${query.data.openCount})` : ''}`], [false, 'Traités']].map(([v, label]) => (

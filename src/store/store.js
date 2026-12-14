@@ -74,3 +74,5 @@ export function useSiteMode() {
 
 /** Prévient le menu du back-office que les messages ont changé (pastille « non lus ») */
 export const notifyMessagesChanged = () => window.dispatchEvent(new Event('dab:messages'));
+export const notifyReturnsChanged = () => window.dispatchEvent(new Event('dab:returns'));
+export const notifyQuotesChanged = () => window.dispatchEvent(new Event('dab:quotes'));

@@ -30,31 +30,32 @@ const links = [
   ['/admin/bientot', 'Bientôt disponible'],
 ];
 
+// Lien -> [clé renvoyée par GET /api/admin/badges, info-bulle]
+const BADGES = {
+  '/admin/messages': ['messages', 'Messages non lus'],
+  '/admin/devis': ['quotes', 'Nouvelles demandes de devis'],
+  '/admin/retours': ['returns', 'Demandes de retour en attente de décision'],
+  '/admin/avis': ['reviews', 'Avis à modérer'],
+  '/admin/alertes-stock': ['stockAlerts', 'Produits attendus par des clients'],
+};
+
 export default function AdminLayout() {
   const navigate = useNavigate();
   const { user, loading, logout } = useAuth();
-  const [unread, setUnread] = useState(0);
-  const [pendingReviews, setPendingReviews] = useState(0);
+  const [badges, setBadges] = useState({});
   const { active: soonActive } = useSiteMode();
 
-  // Pastille « messages non lus » : GET /api/messages?read=0 (on ne garde que le total)
+  // Pastilles du menu (messages non lus, devis, retours, avis, alertes stock) : GET /api/admin/badges,
+  // au chargement, toutes les 2 minutes, et dès qu'une page signale un changement (événements dab:*)
   useEffect(() => {
     if (!user?.isAdmin) return undefined;
     let alive = true;
-    const load = () => api.messages.list({ read: 0, perPage: 1 }).then((r) => { if (alive) setUnread(r.meta.total); }, () => {});
+    const load = () => api.adminBadges().then((r) => { if (alive) setBadges(r); }, () => {});
     load();
-    window.addEventListener('dab:messages', load);
-    return () => { alive = false; window.removeEventListener('dab:messages', load); };
-  }, [user]);
-
-  // Pastille « avis à modérer »
-  useEffect(() => {
-    if (!user?.isAdmin) return undefined;
-    let alive = true;
-    const load = () => api.reviews.adminList({ status: 'pending', perPage: 1 }).then((r) => { if (alive) setPendingReviews(r.meta.total); }, () => {});
-    load();
-    window.addEventListener('dab:reviews', load);
-    return () => { alive = false; window.removeEventListener('dab:reviews', load); };
+    const timer = window.setInterval(load, 120000);
+    const events = ['dab:messages', 'dab:reviews', 'dab:returns', 'dab:quotes', 'dab:stock-alerts'];
+    events.forEach((e) => window.addEventListener(e, load));
+    return () => { alive = false; window.clearInterval(timer); events.forEach((e) => window.removeEventListener(e, load)); };
   }, [user]);
 
   const handleLogout = async () => { await logout(); navigate('/admin/login'); };
@@ -85,14 +86,12 @@ export default function AdminLayout() {
               {({ isActive }) => (
                 <>
                   {label}
-                  {to === '/admin/messages' && unread > 0 && (
-                    <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-bold ${isActive ? 'bg-white text-black' : 'bg-black text-white'}`}>{unread}</span>
+                  {BADGES[to] && badges[BADGES[to][0]] > 0 && (
+                    <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-bold ${isActive ? 'bg-white text-black' : 'bg-black text-white'}`}
+                      title={BADGES[to][1]}>{badges[BADGES[to][0]]}</span>
                   )}
                   {to === '/admin/bientot' && soonActive && (
                     <span className="ml-2 rounded-full bg-amber-500 px-2 py-0.5 text-xs font-bold text-black">actif</span>
-                  )}
-                  {to === '/admin/avis' && pendingReviews > 0 && (
-                    <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-bold ${isActive ? 'bg-white text-black' : 'bg-black text-white'}`}>{pendingReviews}</span>
                   )}
                 </>
               )}

@@ -1,4 +1,5 @@
 import { Fragment, useState } from 'react';
+import { notifyQuotesChanged } from '../../store/store.js';
 import { api, fieldErrors } from '../../services/api.js';
 import { QUOTE_STATUSES } from '../../store/store.js';
 import usePaged, { useDebounced } from '../usePaged.js';
@@ -161,7 +162,7 @@ export default function Quotes() {
                   {open === r.id && (
                     <tr className="border-t border-sand-200">
                       <td colSpan={6} className="p-0">
-                        <QuoteDetail q={r} onChanged={paged.reload} onDeleted={() => { setOpen(null); paged.reload(); }} />
+                        <QuoteDetail q={r} onChanged={() => { paged.reload(); notifyQuotesChanged(); }} onDeleted={() => { setOpen(null); paged.reload(); notifyQuotesChanged(); }} />
                       </td>
                     </tr>
                   )}
