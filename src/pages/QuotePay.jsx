@@ -3,6 +3,7 @@ import { useParams, useSearchParams } from 'react-router-dom';
 import Button from '../components/ui/Button.jsx';
 import { PageLoader } from '../components/ui/Loaders.jsx';
 import { api } from '../services/api.js';
+import { saveBlob } from '../services/download.js';
 import { useContent } from '../store/store.js';
 import useSeo from '../services/seo.js';
 import { useI18n } from '../i18n/I18nProvider.jsx';
@@ -32,7 +33,9 @@ export default function QuotePay() {
         const res = await api.quotes.get(token);
         if (stop) return;
         setQuote(res);
-        if (justPaid && !res.depositPaid && ++tries < POLL_MAX) timer = setTimeout(load, POLL_MS); // paiement en cours de confirmation
+        // paiement en cours de confirmation (acompte, ou solde quand il était demandé)
+        const waiting = res.balanceDue ? !res.balancePaid : !res.depositPaid;
+        if (justPaid && waiting && ++tries < POLL_MAX) timer = setTimeout(load, POLL_MS);
       } catch (err) {
         if (!stop) setError(err);
       }
@@ -64,6 +67,21 @@ export default function QuotePay() {
   }
   if (!quote) return <PageLoader />;
 
+  // Factures téléchargeables (acompte, solde) : GET /api/quotes/{clé}/invoice/{deposit|balance}
+  const getInvoice = async (kind) => {
+    try {
+      saveBlob(await api.quotes.publicInvoice(token, kind), `${t(kind === 'balance' ? 'quote.pay.invoiceFileBalance' : 'quote.pay.invoiceFileDeposit')}-${quote.reference}.pdf`);
+    } catch (err) {
+      setPayError(err.message);
+    }
+  };
+  const invoices = (quote.depositPaid || quote.balancePaid) && (
+    <p className="quote__invoices">
+      {quote.depositPaid && <Button variant="ghost" onClick={() => getInvoice('deposit')}>{t('quote.pay.depositInvoice')}</Button>}
+      {quote.balancePaid && <Button variant="ghost" onClick={() => getInvoice('balance')}>{t('quote.pay.balanceInvoice')}</Button>}
+    </p>
+  );
+
   const size = quote.widthCm && quote.heightCm ? `${quote.widthCm} × ${quote.heightCm} cm` : null;
   const summary = (
     <ul className="quote__summary">
@@ -74,12 +92,60 @@ export default function QuotePay() {
     </ul>
   );
 
-  if (quote.depositPaid) {
+  if (quote.balancePaid) {
+    return (
+      <section className="section container empty">
+        <h1>{t('quote.pay.balancePaidTitle')}</h1>
+        <p>{t('quote.pay.balancePaidText', { amount: money(quote.balance ?? 0), date: quote.balancePaidAt ? date(quote.balancePaidAt) : '' })}</p>
+        {summary}
+        {invoices}
+        {payError && <p className="notice notice--error" role="alert">{payError}</p>}
+        <Button to={l('/')}>{t('err.home')}</Button>
+      </section>
+    );
+  }
+  if (quote.balanceDue && !justPaid) {
+    return (
+      <section className="section">
+        <div className="container quote__pay">
+          <h1>{t('quote.pay.balanceTitle')}</h1>
+          {summary}
+          <ul className="quote__summary">
+            <li><strong>{t('quote.pay.total')}</strong> {money(quote.amount ?? 0)}</li>
+            {quote.depositPaid && <li><strong>{t('quote.pay.depositPaid')}</strong> {money(quote.deposit ?? 0)}</li>}
+          </ul>
+          <p className="quote__amount">{t('quote.pay.balance')} <strong>{money(quote.balance ?? 0)}</strong> <span>{t('quote.pay.vat')}</span></p>
+          {quote.balancePayable ? (
+            <>
+              <Button onClick={pay} loading={busy}>{busy ? t('cart.redirecting') : t('quote.pay.balanceButton', { amount: money(quote.balance ?? 0) })}</Button>
+              <p className="note">{t('quote.pay.secure')}</p>
+            </>
+          ) : <p>{t('quote.pay.noOnline')}</p>}
+          {payError && <p className="notice notice--error" role="alert">{payError}</p>}
+          {invoices}
+        </div>
+      </section>
+    );
+  }
+  if (quote.depositPaid && !justPaid) {
     return (
       <section className="section container empty">
         <h1>{t('quote.pay.paidTitle')}</h1>
         <p>{t('quote.pay.paidText', { amount: money(quote.deposit ?? 0), date: quote.depositPaidAt ? date(quote.depositPaidAt) : '' })}</p>
         {summary}
+        {invoices}
+        {payError && <p className="notice notice--error" role="alert">{payError}</p>}
+        <Button to={l('/')}>{t('err.home')}</Button>
+      </section>
+    );
+  }
+  if (justPaid && quote.depositPaid && !quote.balanceDue) {
+    return (
+      <section className="section container empty">
+        <h1>{t('quote.pay.paidTitle')}</h1>
+        <p>{t('quote.pay.paidText', { amount: money(quote.deposit ?? 0), date: quote.depositPaidAt ? date(quote.depositPaidAt) : '' })}</p>
+        {summary}
+        {invoices}
         <Button to={l('/')}>{t('err.home')}</Button>
       </section>
     );

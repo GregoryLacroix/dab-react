@@ -1,6 +1,7 @@
 import { Fragment, useState } from 'react';
 import { notifyQuotesChanged } from '../../store/store.js';
 import { api, fieldErrors } from '../../services/api.js';
+import { saveBlob } from '../../services/download.js';
 import { QUOTE_STATUSES } from '../../store/store.js';
 import usePaged, { useDebounced } from '../usePaged.js';
 import { Btn, Card, ConfirmDialog, ErrorBox, Field, Loading, PageHeader, Pagination, StatusBadge, euro, formatDate, inputCls } from '../ui.jsx';
@@ -18,8 +19,11 @@ function QuoteDetail({ q, onChanged, onDeleted }) {
   const [busy, setBusy] = useState('');
   const [errors, setErrors] = useState({});
   const [info, setInfo] = useState('');
-  const [confirm, setConfirm] = useState(null); // 'send' | 'delete'
-  const locked = !!q.depositPaidAt; // acompte réglé : le devis ne bouge plus
+  const [confirm, setConfirm] = useState(null); // 'send' | 'delete' | 'balance'
+  const [balanceMsg, setBalanceMsg] = useState('');
+  const locked = !!q.depositPaidAt; // acompte réglé : le devis ne bouge plus (seul le prix peut être ajusté tant que le solde n'est pas réglé)
+  const priceEditable = locked && !q.balancePaidAt;
+  const getInvoice = (kind) => run(`inv-${kind}`, async () => saveBlob(await api.quotes.invoice(q.id, kind), `${(kind === 'balance' ? q.balanceInvoice : q.depositInvoice) ?? q.id}.pdf`), '');
 
   const run = async (kind, action, okText) => {
     setBusy(kind); setErrors({}); setInfo('');
@@ -42,6 +46,12 @@ function QuoteDetail({ q, onChanged, onDeleted }) {
         <ConfirmDialog title={`Envoyer le devis ${q.id} ?`} confirmLabel={busy === 'send' ? 'Envoi…' : 'Envoyer'}
           message={`${q.name} recevra par e-mail un devis de ${euro(Number(String(amount).replace(',', '.')) || 0)}${Number(percent) > 0 ? `, avec un lien pour régler un acompte de ${euro(deposit)} (${percent} %)` : ''}.`}
           onConfirm={() => run('send', () => api.quotes.send(q.id, body()), 'Devis envoyé au client.')} onCancel={() => busy !== 'send' && setConfirm(null)} />
+      )}
+      {confirm === 'balance' && (
+        <ConfirmDialog title={q.balanceRequestedAt ? `Relancer ${q.name} ?` : 'Fresque terminée : demander le solde ?'} confirmLabel={busy === 'balance' ? 'Envoi…' : 'Envoyer'}
+          message={`${q.name} recevra par e-mail un lien pour régler le solde de ${euro(q.balance ?? 0)} en ligne. La facture de solde lui sera envoyée automatiquement après le paiement.`}
+          onConfirm={() => run('balance', () => api.quotes.requestBalance(q.id, balanceMsg), q.balanceRequestedAt ? 'Relance envoyée.' : 'Demande de solde envoyée au client.')}
+          onCancel={() => busy !== 'balance' && setConfirm(null)} />
       )}
       {confirm === 'delete' && (
         <ConfirmDialog title={`Supprimer ${q.id} ?`} message="La demande et ses photos seront supprimées définitivement."
@@ -79,7 +89,7 @@ function QuoteDetail({ q, onChanged, onDeleted }) {
         <p className="mb-3 font-semibold">Devis{q.quoteSentAt ? ` — envoyé le ${formatDate(q.quoteSentAt)}` : ''}{q.depositPaidAt ? ` — acompte payé le ${formatDate(q.depositPaidAt)}` : ''}</p>
         <div className="grid gap-3 md:grid-cols-3">
           <Field label="Montant total TTC (€)" error={errors.amount}>
-            <input className={inputCls} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} disabled={locked} />
+            <input className={inputCls} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} disabled={locked && !priceEditable} />
           </Field>
           <Field label="Acompte (% du total)" hint={Number(amount) > 0 && Number(percent) > 0 ? `Soit ${euro(deposit)}` : '0 = aucun acompte en ligne'} error={errors.depositPercent}>
             <input className={inputCls} inputMode="numeric" value={percent} onChange={(e) => setPercent(e.target.value)} disabled={locked} />
@@ -90,9 +100,43 @@ function QuoteDetail({ q, onChanged, onDeleted }) {
             placeholder="Détail de la prestation, délais, ce qui est inclus…" />
         </Field>
         <div className="mt-3 flex flex-wrap gap-2">
-          <Btn onClick={() => setConfirm('send')} disabled={locked} loading={busy === 'send'}>{q.quoteSentAt ? 'Renvoyer le devis' : 'Envoyer le devis au client'}</Btn>
+          {!locked && <Btn onClick={() => setConfirm('send')} loading={busy === 'send'}>{q.quoteSentAt ? 'Renvoyer le devis' : 'Envoyer le devis au client'}</Btn>}
+          {priceEditable && (
+            <Btn variant="ghost" loading={busy === 'price'} disabled={Number(String(amount).replace(',', '.')) === q.amount}
+              onClick={() => run('price', () => api.quotes.update(q.id, { amount: Number(String(amount).replace(',', '.')) }), 'Prix modifié : le solde est recalculé.')}>
+              Enregistrer le nouveau prix
+            </Btn>
+          )}
+          {q.depositPaidAt && (
+            <Btn variant="ghost" loading={busy === 'inv-deposit'} onClick={() => getInvoice('deposit')}>Facture d’acompte{q.depositInvoice ? ` ${q.depositInvoice}` : ''}</Btn>
+          )}
         </div>
+        {priceEditable && <p className="mt-2 text-xs text-sand-700">Travaux en plus ou en moins ? Ajustez le prix total : l’acompte déjà réglé ({euro(q.deposit ?? 0)}) reste acquis et le solde est recalculé.</p>}
       </div>
+
+      {(q.canRequestBalance || q.balanceRequestedAt || q.balancePaidAt) && (
+        <div className="rounded-xl border border-sand-200 bg-white p-4">
+          <p className="mb-2 font-semibold">
+            Réalisation et solde
+            {q.balancePaidAt ? ` — solde payé le ${formatDate(q.balancePaidAt)}` : q.balanceRequestedAt ? ` — solde demandé le ${formatDate(q.balanceRequestedAt)}` : ''}
+          </p>
+          <p>Prix total {euro(q.amount ?? 0)}{q.depositPaidAt ? ` · acompte réglé ${euro(q.deposit ?? 0)}` : ''} · <strong>solde {euro(q.balance ?? 0)}</strong></p>
+          {q.balancePaidAt ? (
+            <div className="mt-3">
+              <Btn variant="ghost" loading={busy === 'inv-balance'} onClick={() => getInvoice('balance')}>Facture de solde{q.balanceInvoice ? ` ${q.balanceInvoice}` : ''}</Btn>
+            </div>
+          ) : (
+            <>
+              <Field label="Petit mot au client (facultatif, dans l'e-mail)" className="mt-3" error={errors.message}>
+                <textarea className={inputCls} rows={2} value={balanceMsg} onChange={(e) => setBalanceMsg(e.target.value)} placeholder="Merci pour votre accueil, j’ai adoré peindre ce mur !" />
+              </Field>
+              <Btn className="mt-2" onClick={() => setConfirm('balance')} loading={busy === 'balance'}>
+                {q.balanceRequestedAt ? 'Renvoyer le lien de paiement (relance)' : 'Fresque terminée : demander le solde'}
+              </Btn>
+            </>
+          )}
+        </div>
+      )}
 
       {errors.form && <p className="text-red-700" role="alert">{errors.form}</p>}
       {info && <p className="text-emerald-800" role="status">{info}</p>}

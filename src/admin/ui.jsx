@@ -60,6 +60,8 @@ export const statusStyle = {
   'nouvelle': 'bg-amber-100 text-amber-800',
   'devis envoyé': 'bg-indigo-100 text-indigo-800',
   'acompte payé': 'bg-emerald-100 text-emerald-800',
+  'solde demandé': 'bg-orange-100 text-orange-900',
+  'soldée': 'bg-emerald-200 text-emerald-900',
   'refusée': 'bg-red-100 text-red-800',
   'archivée': 'bg-sand-200 text-black/70',
 };

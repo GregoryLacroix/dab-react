@@ -90,11 +90,14 @@ export const api = {
   quotes: {
     create: (form) => request('/api/quotes', { method: 'POST', form }),                                   // { reference, message }
     get: (token) => request(`/api/quotes/${token}`),                                                       // devis + { payable }
-    checkout: (token) => request(`/api/quotes/${token}/checkout`, { method: 'POST' }),                     // { checkoutUrl } (acompte)
+    checkout: (token) => request(`/api/quotes/${token}/checkout`, { method: 'POST' }),                     // { checkoutUrl } (acompte, ou solde quand il est demandé)
+    publicInvoice: (token, kind) => download(`/api/quotes/${token}/invoice/${kind}`),                       // facture PDF (Blob) : kind = deposit | balance
     list: (q = {}) => request('/api/quotes', { query: q }),                                               // admin
     update: (ref, body) => request(`/api/quotes/${ref}`, { method: 'PATCH', body }),                       // admin : statut, note, montant…
     send: (ref, body) => request(`/api/quotes/${ref}/send`, { method: 'POST', body }),                     // admin : envoie le devis au client
     remove: (ref) => request(`/api/quotes/${ref}`, { method: 'DELETE' }),                                  // admin
+    requestBalance: (ref, message) => request(`/api/quotes/${ref}/request-balance`, { method: 'POST', body: { message } }), // admin : fresque terminée
+    invoice: (ref, kind) => download(`/api/quotes/${ref}/invoice/${kind}`),                                // admin : facture PDF (Blob), kind = deposit | balance
   },
   forgotPassword: (email) => request('/api/auth/forgot-password', { method: 'POST', body: { email } }),          // lien de réinitialisation par e-mail
   resetPassword: (data) => request('/api/auth/reset-password', { method: 'POST', body: data }),               // { token, password, confirm }
