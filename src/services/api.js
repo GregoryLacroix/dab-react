@@ -145,6 +145,7 @@ export const api = {
     addFavorite: (id) => request(`/api/auth/me/favorites/${id}`, { method: 'PUT' }),
     removeFavorite: (id) => request(`/api/auth/me/favorites/${id}`, { method: 'DELETE' }),
     orders: () => request('/api/auth/me/orders'),                                            // mes commandes : { items: [commande…] }
+    quotes: () => request('/api/auth/me/quotes'),                                            // mes devis de fresque : { items: [devis… + token] }
     export: () => request('/api/auth/me/export'),                                          // copie de mes données
     remove: (credentials) => request('/api/auth/me', { method: 'DELETE', body: credentials }), // supprimer mon compte : { password } (ou { email } pour un compte Google/Facebook)
   },

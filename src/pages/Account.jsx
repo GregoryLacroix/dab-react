@@ -224,6 +224,8 @@ export default function Account() {
             )}
           </div>
 
+          <Quotes />
+
           <div className="account__card">
             <h2>{t('account.infoTitle')}</h2>
             <p><strong>{t('account.nameLabel')}</strong> {user.name}</p>
@@ -351,6 +353,50 @@ function Returns({ order, onDone }) {
           </div>
         </form>
       )}
+    </div>
+  );
+}
+
+// Mes devis de fresque (même adresse e-mail) : statut, montants, et lien vers la page du devis (acompte, solde, factures)
+const QUOTE_STEP = {
+  nouvelle: 'received', 'devis envoyé': 'sent', 'acompte payé': 'deposit', 'solde demandé': 'balance', 'soldée': 'paid', 'refusée': 'refused', 'archivée': 'archived',
+};
+function Quotes() {
+  const { t, l, money, date } = useI18n();
+  const [quotes, setQuotes] = useState(null);
+
+  // GET /api/auth/me/quotes
+  useEffect(() => {
+    let alive = true;
+    api.account.quotes().then((res) => { if (alive) setQuotes(res.items ?? []); }, () => { if (alive) setQuotes([]); });
+    return () => { alive = false; };
+  }, []);
+
+  if (!quotes?.length) return null; // rien à montrer : pas de carte vide
+  return (
+    <div className="account__card">
+      <h2>{t('account.quotesTitle')}</h2>
+      <ul className="account__quotes">
+        {quotes.map((q) => {
+          const step = QUOTE_STEP[q.status] ?? 'received';
+          const action = q.balanceDue ? t('account.quote.payBalance', { amount: money(q.balance ?? 0) })
+            : step === 'sent' && !q.depositPaid && q.deposit > 0 ? t('account.quote.payDeposit', { amount: money(q.deposit) })
+            : t('account.quote.open');
+          return (
+            <li key={q.reference} className="account__quote">
+              <div>
+                <strong>{q.reference}</strong> · {t('account.quote.requested', { date: date(q.createdAt) })}
+                <br />
+                <span className={`order__status account__quote-step account__quote-step--${step}`}>{t(`account.quote.step.${step}`)}</span>
+                {q.amount != null && <span> · {t('account.quote.total', { amount: money(q.amount) })}</span>}
+              </div>
+              {q.token && ['sent', 'deposit', 'balance', 'paid'].includes(step) && (
+                <Button variant={q.balanceDue || step === 'sent' ? 'primary' : 'ghost'} to={l(`/devis/${q.token}`)}>{action}</Button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }
