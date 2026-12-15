@@ -212,5 +212,6 @@
   padding: .85rem 0; border-top: 1px solid $sand-200; line-height: 1.8;
   &:first-child { border-top: 0; padding-top: 0; } }
 .account__quote-step { display: inline-block; margin-top: .25rem;
-  &--balance, &--sent { background: $accent; border-color: $accent; color: #fff; }
+  // Paiement attendu : fond clair et bordure de couleur, texte normal (lisible en mode clair comme sombre)
+  &--balance, &--sent { background: $surface; border: 2px solid $accent; color: inherit; }
   &--paid, &--deposit { background: $ok-bg; border-color: $ok-bd; } }
