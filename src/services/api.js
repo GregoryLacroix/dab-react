@@ -262,7 +262,7 @@ export const api = {
   // --- Frais de port (par poids et par zone)
   shipping: {
     info: () => request('/api/shipping'),                                                        // { enabled, zones: [{ name, countries, freeFrom }] }
-    quote: ({ country, items, codes }) => request('/api/shipping/quote', { method: 'POST', body: { country, codes, items: items.map((i) => ({ productId: i.id, qty: i.qty })) } }), // { enabled, shipping, zone, freeFrom }
+    quote: ({ country, items, codes }) => request('/api/shipping/quote', { method: 'POST', body: { country, codes, items: items.map((i) => ({ productId: i.id, qty: i.qty })) } }), // { enabled, methods: [{ id, shipping, zone, freeFrom }], … }
     adminGet: () => request('/api/admin/shipping'),
     adminSave: (body) => request('/api/admin/shipping', { method: 'PUT', body }),
   },

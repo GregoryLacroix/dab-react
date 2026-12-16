@@ -843,4 +843,12 @@ export default {
   'agenda.nextKicker': 'Come and see me at the next market',
   'agenda.seeAgenda': 'See all events',
   'agenda.allDates': 'All dates (+{n})',
+  'ship.method': 'Delivery method',
+  'relay.choose': 'Choose my pick-up point',
+  'relay.change': 'Change pick-up point',
+  'relay.title': 'Choose your pick-up point',
+  'relay.close': 'Close',
+  'relay.loading': 'Loading the pick-up point map…',
+  'relay.failed': 'The pick-up point map could not be loaded. Check your connection or choose another delivery method.',
+  'relay.required': 'Choose your pick-up point on the map.',
 };

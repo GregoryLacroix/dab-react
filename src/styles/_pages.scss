@@ -258,3 +258,21 @@
   p { margin: 0; } }
 .next-market__kicker { font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; opacity: .75; }
 .next-market__actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+// Panier : choix du mode de livraison et point relais Mondial Relay
+.ship-methods { border: 0; padding: 0; margin: .75rem 0 0; display: grid; gap: .5rem;
+  legend { font-weight: 600; margin-bottom: .35rem; } }
+.ship-method { display: flex; align-items: center; gap: .75rem; padding: .7rem .9rem; border: 1px solid $sand-200; border-radius: 12px; background: $surface; cursor: pointer;
+  &.is-selected { border-color: $accent; box-shadow: 0 0 0 1px $accent; }
+  input { flex: none; }
+  &__text { flex: 1; display: grid; small { opacity: .75; } }
+  &__price { font-weight: 600; white-space: nowrap; } }
+.relay { margin-top: .75rem; }
+.relay__chosen { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .5rem 1rem; padding: .75rem .9rem; border: 1px dashed $sand-400; border-radius: 12px;
+  p { margin: 0; } }
+.relay__overlay { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 1rem; background: rgba(0, 0, 0, .45); }
+.relay__dialog { width: min(960px, 100%); max-height: 92vh; overflow: auto; padding: 1rem 1.25rem 1.25rem; border-radius: 16px; background: #fff; color: #222;
+  .note, h2 { color: #222; } }
+.relay__head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; h2 { margin: 0; font-size: 1.2rem; } }
+.relay__close { border: 0; background: none; font-size: 1.8rem; line-height: 1; cursor: pointer; color: #222; }
+.relay__widget { min-height: 420px; }

@@ -8,6 +8,9 @@ import { Btn, Card, Field, ErrorBox, Loading, PageHeader, Pagination, euro, form
 
 const td = 'px-4 py-3';
 const CARRIERS = ['Colissimo', 'Lettre suivie', 'Chronopost', 'Mondial Relay', 'DHL', 'UPS', 'Autre'];
+// Mode choisi par le client -> transporteur proposé d'office dans la fenêtre « Expédier »
+const METHOD_CARRIER = { colissimo: 'Colissimo', relay: 'Mondial Relay', letter: 'Lettre suivie' };
+const METHOD_LABEL = { colissimo: 'Colissimo à domicile', relay: 'Point relais Mondial Relay', letter: 'Lettre suivie La Poste' };
 
 export default function Orders() {
   const [status, setStatus] = useState('toutes');
@@ -25,7 +28,7 @@ export default function Orders() {
   const openShip = (order) => {
     const known = CARRIERS.includes(order.tracking?.carrier);
     setShip({
-      order, carrier: known ? order.tracking.carrier : (order.tracking?.carrier ? 'Autre' : 'Colissimo'),
+      order, carrier: known ? order.tracking.carrier : (order.tracking?.carrier ? 'Autre' : (METHOD_CARRIER[order.shippingCost?.method] ?? 'Colissimo')),
       other: known ? '' : (order.tracking?.carrier ?? ''), number: order.tracking?.number ?? '', url: order.tracking?.url ?? '',
       notify: true, busy: false, errors: {}, message: '',
     });
@@ -197,7 +200,18 @@ export default function Orders() {
                             </div>
                           </div>
                           <div>
-                            <p className="font-semibold">Adresse de livraison</p>
+                            {o.shippingCost?.method && <p className="mb-2"><span className="font-semibold">Mode :</span> {METHOD_LABEL[o.shippingCost.method] ?? o.shippingCost.method}</p>}
+                            {o.relayPoint && (
+                              <div className="mb-3 rounded-lg border border-sand-200 bg-white p-3">
+                                <p className="font-semibold">Point relais choisi</p>
+                                <span className="block">{o.relayPoint.name}</span>
+                                <span className="block">{o.relayPoint.address}</span>
+                                <span className="block">{o.relayPoint.postalCode} {o.relayPoint.city} ({o.relayPoint.country})</span>
+                                <span className="block text-xs text-black/70">N° de point relais : {o.relayPoint.id}</span>
+                              </div>
+                            )}
+                            {o.phone && <p className="mb-2"><span className="font-semibold">Téléphone :</span> <a className="underline" href={`tel:${o.phone}`}>{o.phone}</a></p>}
+                            <p className="font-semibold">{o.relayPoint ? 'Adresse du client' : 'Adresse de livraison'}</p>
                             {o.shipping ? (
                               <address className="not-italic">
                                 {[o.shipping.name, o.shipping.line1, o.shipping.line2, `${o.shipping.postalCode ?? ''} ${o.shipping.city ?? ''}`.trim(), o.shipping.state, o.shipping.country]

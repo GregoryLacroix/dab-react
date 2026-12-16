@@ -843,4 +843,12 @@ export default {
   'agenda.nextKicker': 'Retrouvez-moi au prochain marché',
   'agenda.seeAgenda': 'Voir l’agenda',
   'agenda.allDates': 'Toutes les dates (+{n})',
+  'ship.method': 'Mode de livraison',
+  'relay.choose': 'Choisir mon point relais',
+  'relay.change': 'Changer de point relais',
+  'relay.title': 'Choisissez votre point relais',
+  'relay.close': 'Fermer',
+  'relay.loading': 'Chargement de la carte des points relais…',
+  'relay.failed': 'La carte des points relais n’a pas pu être chargée. Vérifiez votre connexion ou choisissez un autre mode de livraison.',
+  'relay.required': 'Choisissez votre point relais sur la carte.',
 };

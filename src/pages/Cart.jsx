@@ -10,6 +10,7 @@ import { maxQty } from '../services/stock.js';
 import { customSummary } from '../services/custom.js';
 import useSeo from '../services/seo.js';
 import { bundleFor } from '../services/bundle.js';
+import RelayPicker from '../components/RelayPicker.jsx';
 import { useI18n } from '../i18n/I18nProvider.jsx';
 
 export default function Cart() {
@@ -37,7 +38,9 @@ export default function Cart() {
   // Frais de port : pays choisi, tarif calculé par le serveur (poids du colis + zone)
   const [zones, setZones] = useState(null);       // null = pas encore chargé ; { enabled, zones }
   const [country, setCountry] = useState('FR');
-  const [ship, setShip] = useState(null);         // { enabled, shipping, zone, freeFrom }
+  const [quote, setQuote] = useState(null);       // { enabled, methods: [{ id, shipping, zone, freeFrom }] }
+  const [method, setMethod] = useState('colissimo'); // mode de livraison choisi : colissimo, relay, letter
+  const [relay, setRelay] = useState(null);       // point relais choisi sur la carte Mondial Relay
   const [shipError, setShipError] = useState('');
   const cancelled = params.get('cancelled') === '1'; // retour du bouton « Retour » de la page Stripe
 
@@ -82,16 +85,17 @@ export default function Cart() {
     else api.codes.check({ codes: next, items, email: form.email }).then(setPromo, () => { setCodes([]); setPromo(null); });
   };
   useEffect(() => { api.shipping.info().then(setZones, () => setZones({ enabled: false, zones: [] })); }, []);
-  const countryCodes = zones?.enabled ? zones.zones.flatMap((z) => z.countries) : [];
+  const countryCodes = zones?.enabled ? (zones.countries ?? zones.zones.flatMap((z) => z.countries)) : [];
+  useEffect(() => { setRelay(null); }, [country]); // autre pays : autre point relais
   useEffect(() => { if (countryCodes.length && !countryCodes.includes(country)) setCountry(countryCodes[0]); }, [zones]); // eslint-disable-line react-hooks/exhaustive-deps
   const codesKey = codes.join('|');
   useEffect(() => {
-    if (!zones?.enabled || items.length === 0 || !countryCodes.includes(country)) { setShip(null); return undefined; }
+    if (!zones?.enabled || items.length === 0 || !countryCodes.includes(country)) { setQuote(null); return undefined; }
     let stop = false;
     const timer = setTimeout(() => {
       api.shipping.quote({ country, items, codes }).then(
-        (r) => { if (!stop) { setShip(r); setShipError(''); } },
-        (err) => { if (!stop) { setShip(null); setShipError(fieldErrors(err).country ?? err.message); } },
+        (r) => { if (!stop) { setQuote(r); setShipError(''); } },
+        (err) => { if (!stop) { setQuote(null); setShipError(fieldErrors(err).country ?? err.message); } },
       );
     }, 250);
     return () => { stop = true; clearTimeout(timer); };
@@ -102,7 +106,11 @@ export default function Cart() {
   const bundleAmount = promo?.bundle ? promo.bundle.amount : bundle.amount;
   const bundlePercent = promo?.bundle ? promo.bundle.percent : bundle.percent;
   const discount = promo ? promo.discount : bundle.amount;
-  const shipping = ship?.enabled ? ship.shipping : 0;
+  // Modes possibles pour ce pays et ce colis (prix calculés par le serveur) ; le mode choisi, ou à défaut le premier
+  const methods = (quote?.methods ?? []).map((m) => ({ ...m, ...(zones?.methods ?? []).find((x) => x.id === m.id) }));
+  const ship = methods.find((m) => m.id === method) ?? methods[0] ?? null;
+  const shipMethod = ship?.id ?? null;
+  const shipping = ship ? ship.shipping : 0;
   const giftEnabled = !!giftCfg?.enabled;
   const giftPrice = giftEnabled && giftOn ? Number(giftCfg.price) || 0 : 0;
   const net = Math.max(0, Math.round((total - discount + shipping + giftPrice) * 100) / 100);
@@ -114,13 +122,15 @@ export default function Cart() {
     if (!form.name.trim()) err.name = t('validation.name');
     if (!/\S+@\S+\.\S+/.test(form.email)) err.email = t('validation.email');
     if (!accept) err.terms = t('cart.errTerms');
+    if (shipMethod === 'relay' && !relay) err.relayPoint = t('relay.required');
     setErrors(err);
     if (Object.keys(err).length) return;
 
     setBusy(true);
     try {
       // POST /api/orders : le serveur recalcule les prix et le total, et renvoie l'adresse de la page de paiement Stripe
-      const res = await api.orders.create({ customer: { name: form.name.trim(), email: form.email.trim() }, items, acceptTerms: true, reminderConsent: remind, giftWrap: giftEnabled && giftOn, giftMessage: giftEnabled && giftOn ? giftMessage.trim() : '', codes, country: zones?.enabled ? country : undefined });
+      const res = await api.orders.create({ customer: { name: form.name.trim(), email: form.email.trim() }, items, acceptTerms: true, reminderConsent: remind, giftWrap: giftEnabled && giftOn, giftMessage: giftEnabled && giftOn ? giftMessage.trim() : '', codes, country: zones?.enabled ? country : undefined,
+        shippingMethod: zones?.enabled ? shipMethod ?? undefined : undefined, relayPoint: shipMethod === 'relay' ? relay : undefined });
       if (res.checkoutUrl) {
         // Le panier reste intact : il ne sera vidé qu'une fois le paiement confirmé (page /commande)
         setRedirecting(true);
@@ -134,7 +144,8 @@ export default function Cart() {
       const v = fieldErrors(error, { 'customer.name': 'name', 'customer.email': 'email', acceptTerms: 'terms' });
       if (v.code) setCodeError(v.code);
       const itemMessage = Object.entries(v).find(([key]) => key.startsWith('items'))?.[1];
-      setErrors({ name: v.name, email: v.email, terms: v.terms, giftMessage: v.giftMessage, form: itemMessage ?? v.giftWrap ?? (v.name || v.email || v.code || v.giftMessage ? undefined : error.message) });
+      setErrors({ name: v.name, email: v.email, terms: v.terms, giftMessage: v.giftMessage, relayPoint: v.relayPoint,
+        form: itemMessage ?? v.giftWrap ?? v.shippingMethod ?? v.country ?? (v.name || v.email || v.code || v.giftMessage || v.relayPoint ? undefined : error.message) });
     } finally {
       setBusy(false);
     }
@@ -204,11 +215,27 @@ export default function Cart() {
               {countryCodes.map((c) => <option key={c} value={c}>{names?.of(c) ?? c}</option>)}
             </select>
             {shipError && <p className="field__error" role="alert">{shipError}</p>}
-            {ship?.enabled && (
-              <p className="cart__applied">
-                {t('ship.line')} : <strong>{ship.shipping > 0 ? money(ship.shipping) : t('ship.free')}</strong>
-                {ship.shipping > 0 && ship.freeFrom != null && total - discount < ship.freeFrom && <small> ({t('ship.freeFrom', { amount: money(ship.freeFrom) })})</small>}
-              </p>
+            {methods.length > 0 && (
+              <fieldset className="ship-methods">
+                <legend>{t('ship.method')}</legend>
+                {methods.map((m) => (
+                  <label key={m.id} className={`ship-method${m.id === shipMethod ? ' is-selected' : ''}`}>
+                    <input type="radio" name="ship-method" value={m.id} checked={m.id === shipMethod} onChange={() => setMethod(m.id)} />
+                    <span className="ship-method__text">
+                      <strong>{(lang === 'en' && m.labelEn) || m.label || m.id}</strong>
+                      {((lang === 'en' && m.delayEn) || m.delay) && <small>{(lang === 'en' && m.delayEn) || m.delay}</small>}
+                    </span>
+                    <span className="ship-method__price">{m.shipping > 0 ? money(m.shipping) : t('ship.free')}</span>
+                  </label>
+                ))}
+              </fieldset>
+            )}
+            {shipMethod === 'relay' && (
+              <RelayPicker brand={zones?.relayBrand} country={country} value={relay} onChange={(p) => { setRelay(p); setErrors((e) => ({ ...e, relayPoint: undefined })); }}
+                error={errors.relayPoint} />
+            )}
+            {ship && ship.shipping > 0 && ship.freeFrom != null && total - discount < ship.freeFrom && (
+              <p className="note">{t('ship.freeFrom', { amount: money(ship.freeFrom) })}</p>
             )}
           </div>
         )}
