@@ -215,6 +215,9 @@ export const api = {
   },
 
   // --- Back-office « Clients » (admin, lecture seule)
+  activity: {
+    list: (q = {}) => request('/api/admin/activity', { query: q }),               // journal : { category, q, page, perPage } -> { data, meta }
+  },
   customers: {
     summary: () => request('/api/admin/customers/summary'),                       // { total, newThisMonth, withOrders }
     list: (q = {}) => request('/api/admin/customers', { query: q }),               // { q, sort: recent|oldest|name, page, perPage }

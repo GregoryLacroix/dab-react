@@ -28,6 +28,7 @@ const links = [
   ['/admin/slider', 'Slider d’accueil'],
   ['/admin/contenu', 'Contenu du site'],
   ['/admin/bientot', 'Bientôt disponible'],
+  ['/admin/journal', 'Journal d’activité'],
 ];
 
 // Lien -> [clé renvoyée par GET /api/admin/badges, info-bulle]

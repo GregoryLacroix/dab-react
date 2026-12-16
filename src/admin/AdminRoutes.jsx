@@ -15,6 +15,7 @@ import Customers from './pages/Customers.jsx';
 import WorkshopsAdmin from './pages/WorkshopsAdmin.jsx';
 import Returns from './pages/Returns.jsx';
 import Content from './pages/Content.jsx';
+import Activity from './pages/Activity.jsx';
 import Messages from './pages/Messages.jsx';
 import Quotes from './pages/Quotes.jsx';
 import Faq from './pages/Faq.jsx';
@@ -62,6 +63,7 @@ export default function AdminRoutes() {
  <Route path="bientot" element={<ComingSoonAdmin />} />
           <Route path="slider" element={<SliderAdmin />} />
           <Route path="contenu" element={<Content />} />
+          <Route path="journal" element={<Activity />} />
           <Route path="*" element={<AdminNotFound />} />
         </Route>
       </Routes>
