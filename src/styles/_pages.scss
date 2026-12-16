@@ -238,3 +238,23 @@
     &__text { flex-basis: calc(100% - 3rem); h2 { font-size: 1.2rem; } p { font-size: .95rem; } }
     &__cta.btn { width: 100%; justify-content: center; text-align: center; } }
 }
+
+// Agenda des marchés (/agenda) et encart « Prochain marché » de l'accueil
+.agenda { list-style: none; margin: 2rem 0 0; padding: 0; display: grid; gap: 1.25rem; }
+.agenda__item { display: grid; grid-template-columns: 1fr; gap: 1rem; padding: 1.25rem; border: 1px solid $sand-200; border-radius: 16px; background: $surface;
+  @media (min-width: 720px) { grid-template-columns: 220px 1fr; &:not(:has(.agenda__img)) { grid-template-columns: 1fr; } } }
+.agenda__img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; }
+.agenda__body h2 { margin: .2rem 0 .4rem; font-size: clamp(1.2rem, 2.6vw, 1.5rem); }
+.agenda__date { margin: 0; font-weight: 600; &::first-letter { text-transform: uppercase; } span { font-weight: 400; } }
+.agenda__place { margin: 0 0 .5rem; a { white-space: nowrap; } }
+.agenda__text { margin: 0 0 .5rem; white-space: pre-line; }
+.agenda__link { font-weight: 600; }
+
+.next-market { padding-block: 1.5rem; }
+.next-market__inner { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; padding: 1.25rem 1.5rem; border: 1px solid $sand-200; border-radius: 18px; background: $surface; }
+.next-market__icon { font-size: 2rem; line-height: 1; }
+.next-market__text { flex: 1 1 18rem;
+  h2 { margin: 0 0 .2rem; font-size: clamp(1.15rem, 2.4vw, 1.4rem); }
+  p { margin: 0; } }
+.next-market__kicker { font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; opacity: .75; }
+.next-market__actions { display: flex; flex-wrap: wrap; gap: .5rem; }

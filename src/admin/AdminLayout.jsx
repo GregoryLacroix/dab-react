@@ -16,6 +16,7 @@ const links = [
   ['/admin/clients', 'Clients'],
   ['/admin/retours', 'Retours'],
   ['/admin/ateliers', 'Ateliers'],
+  ['/admin/agenda', 'Agenda des marchés'],
   ['/admin/devis', 'Devis'],
   ['/admin/alertes-stock', 'Alertes retour en stock'],
   ['/admin/newsletter', 'Newsletter'],

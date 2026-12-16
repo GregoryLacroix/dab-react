@@ -31,6 +31,11 @@ try {
     const res = await fetch(`${API}/api/workshops`);
     if (res.ok) (await res.json()).data.forEach((w) => paths.push(`/ateliers/${w.id}`));
   } catch { /* sans les sessions : la page /ateliers suffit */ }
+  // Agenda des marchés : listé seulement s'il est activé dans le back-office
+  try {
+    const res = await fetch(`${API}/api/agenda`);
+    if (res.ok && (await res.json()).enabled) paths.push('/agenda');
+  } catch { /* agenda indisponible : non listé */ }
   console.log(`Plan du site : ${paths.length} adresses × 2 langues (produits récupérés depuis ${API}).`);
 } catch (err) {
   console.warn(`API injoignable (${err.message}) : plan du site généré sans les fiches produit. Relancez « npm run seo » quand l'API tourne.`);

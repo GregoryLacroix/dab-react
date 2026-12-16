@@ -52,6 +52,7 @@ export default function Footer() {
           {about?.enabled && <Link to={l('/a-propos')}>{t('nav.about')}</Link>}
           <Link to={l('/realisations')}>{t('nav.gallery')}</Link>
           <Link to={l('/ateliers')}>{t('nav.workshops')}</Link>
+          {features?.agenda && <Link to={l('/agenda')}>{t('nav.agenda')}</Link>}
           <Link to={l('/carte-cadeau')}>{t('nav.giftCard')}</Link>
           {quotes && <Link to={l('/devis')}>{t('footer.quote')}</Link>}
           {canInstall && <button type="button" className="link-btn" onClick={install}>{t('pwa.install')}</button>}

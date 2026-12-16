@@ -215,6 +215,13 @@ export const api = {
   },
 
   // --- Back-office « Clients » (admin, lecture seule)
+  agenda: {
+    list: () => request('/api/agenda'),                                                 // public : { enabled, data: [événements à venir] }
+    adminList: (past = false) => request('/api/admin/agenda', { query: past ? { past: 1 } : {} }),
+    create: (body) => request('/api/admin/agenda', { method: 'POST', body }),
+    update: (id, body) => request(`/api/admin/agenda/${id}`, { method: 'PUT', body }),
+    remove: (id) => request(`/api/admin/agenda/${id}`, { method: 'DELETE' }),
+  },
   activity: {
     list: (q = {}) => request('/api/admin/activity', { query: q }),               // journal : { category, q, page, perPage } -> { data, meta }
   },
