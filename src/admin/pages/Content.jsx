@@ -2,7 +2,7 @@ import { useState } from 'react';
 import Announcement, { ANNOUNCEMENT_THEMES, announcementVisible } from '../../components/ui/Announcement.jsx';
 import { api, fieldErrors } from '../../services/api.js';
 import useQuery from '../../services/useQuery.js';
-import { setContentCache } from '../../store/store.js';
+import { setContentCache, useCategories } from '../../store/store.js';
 import { zoomSettings, storyViewSettings, withContentDefaults } from '../../services/defaultContent.js';
 import { shrinkImage } from '../../services/imageResize.js';
 import { Btn, Card, ConfirmDialog, ErrorBox, Field, LinkBtn, Loading, PageHeader, inputCls } from '../ui.jsx';
@@ -29,6 +29,7 @@ function ContentEditor({ initial }) {
   const [saving, setSaving] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
 
+  const categories = useCategories(); // pour relier le bouton du message de l'accueil à une catégorie
   const update = (path, value) => { setDraft((d) => setIn(d, path, value)); setStatus({ ok: true, text: '' }); };
   // Fonction (et non composant) pour ne pas perdre le focus à chaque frappe
   const t = (label, path, { rows, hint } = {}) => {
@@ -136,7 +137,24 @@ function ContentEditor({ initial }) {
               {Object.entries(ANNOUNCEMENT_THEMES).map(([k, v]) => <option key={k} value={k}>{v.icon} {v.label}</option>)}
             </select>
           </Field>
-          {t('Lien du bouton', ['announcement', 'to'], { hint: 'Ex. /produits?categorie=galets, ou une page précise. Vide = pas de bouton.' })}
+          <Field label="Le bouton mène vers…" hint="Choisissez une catégorie ou une page : le lien se remplit tout seul.">
+            <select className={inputCls}
+              value={[['/produits', ''], ...categories.map((c) => [`/produits?categorie=${c.id}`]), ['/carte-cadeau'], ['/ateliers'], ['/devis'], ['/realisations']].some(([v]) => v === draft.announcement.to) ? draft.announcement.to : 'autre'}
+              onChange={(e) => e.target.value !== 'autre' && update(['announcement', 'to'], e.target.value)}>
+              <option value="/produits">Toute la boutique</option>
+              <optgroup label="Une catégorie">
+                {categories.map((c) => <option key={c.id} value={`/produits?categorie=${c.id}`}>{c.name}</option>)}
+              </optgroup>
+              <optgroup label="Une page">
+                <option value="/carte-cadeau">Carte cadeau</option>
+                <option value="/ateliers">Ateliers</option>
+                <option value="/devis">Demande de fresque</option>
+                <option value="/realisations">Réalisations</option>
+              </optgroup>
+              <option value="autre">Autre lien (saisi ci-dessous)</option>
+            </select>
+          </Field>
+          {t('Lien du bouton', ['announcement', 'to'], { hint: 'Rempli par le choix ci-dessus, ou à saisir (ex. la page d’un produit). Vide = pas de bouton.' })}
           {t('Titre', ['announcement', 'title'])}
           {t('Titre (anglais)', ['announcement', 'titleEn'])}
           {t('Texte (facultatif)', ['announcement', 'text'], { rows: 2 })}
