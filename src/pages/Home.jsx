@@ -7,6 +7,7 @@ import Reveal from '../components/effects/Reveal.jsx';
 import SplitWords from '../components/effects/SplitWords.jsx';
 import FeaturedReviews from '../components/FeaturedReviews.jsx';
 import Trust from '../components/ui/Trust.jsx';
+import Announcement from '../components/ui/Announcement.jsx';
 import Marquee from '../components/effects/Marquee.jsx';
 import PaintStory from '../components/effects/PaintStory.jsx';
 import WaveDivider from '../components/effects/WaveDivider.jsx';
@@ -47,6 +48,7 @@ export default function Home() {
 
   return (
     <>
+      <Announcement />
       {sliderQ.loading && !sliderQ.data && <SliderSkeleton />}
       {sliderProducts.length > 0 && <ProductSlider key={sliderProducts.map((p) => p.id).join('-')} products={sliderProducts} delay={sliderQ.data?.settings.delay ?? 5} />}
 

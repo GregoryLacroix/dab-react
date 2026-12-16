@@ -215,3 +215,26 @@
   // Paiement attendu : fond clair et bordure de couleur, texte normal (lisible en mode clair comme sombre)
   &--balance, &--sent { background: $surface; border: 2px solid $accent; color: inherit; }
   &--paid, &--deposit { background: $ok-bg; border-color: $ok-bd; } }
+
+// Message temporaire de l'accueil (Noël, Saint-Valentin…) : couleurs fixes, lisibles en mode clair comme sombre
+.announcement {
+  --ann-bg: #f4ede1; --ann-bd: #e2d3b8; --ann-ink: #2b2118;
+  background: var(--ann-bg); border-bottom: 1px solid var(--ann-bd); color: var(--ann-ink);
+  &--christmas { --ann-bg: linear-gradient(100deg, #f6e3df, #e4efe4); --ann-bd: #c9a39a; }
+  &--valentine { --ann-bg: linear-gradient(100deg, #fbe1e6, #f7eef1); --ann-bd: #e8a7b6; }
+  &--easter    { --ann-bg: linear-gradient(100deg, #eaf3dc, #fbf3d9); --ann-bd: #c7d9a4; }
+  &--mothers   { --ann-bg: linear-gradient(100deg, #f3e4f3, #fdf0e3); --ann-bd: #d9b3d9; }
+  &--summer    { --ann-bg: linear-gradient(100deg, #fdf0c9, #d9eef5); --ann-bd: #e8cf80; }
+  &--sale      { --ann-bg: linear-gradient(100deg, #fde2cf, #fff4e8); --ann-bd: #f0b085; }
+  &__inner { display: flex; align-items: center; gap: 1rem 1.25rem; padding-block: 1rem; flex-wrap: wrap; }
+  &__icon { font-size: 2rem; line-height: 1; }
+  &__text { flex: 1 1 18rem;
+    h2 { margin: 0; font-size: clamp(1.1rem, 2.4vw, 1.45rem); color: inherit; }
+    p { margin: .2rem 0 0; color: inherit; opacity: .85; } }
+  &__cta.btn { color: var(--ann-ink); border-color: var(--ann-ink); background: rgba(255, 255, 255, .55); }
+  @media (max-width: 560px) {
+    &__inner { gap: .6rem .9rem; }
+    &__icon { font-size: 1.6rem; }
+    &__text { flex-basis: calc(100% - 3rem); h2 { font-size: 1.2rem; } p { font-size: .95rem; } }
+    &__cta.btn { width: 100%; justify-content: center; text-align: center; } }
+}

@@ -18,6 +18,13 @@ export const DEFAULT_CONTENT = {
       { icon: 'pay', title: 'Paiement sécurisé', text: 'Par carte, via Stripe', titleEn: 'Secure payment', textEn: 'By card, through Stripe' },
     ],
   },
+  // Message temporaire en haut de l'accueil (Noël, Saint-Valentin…) : désactivé par défaut
+  announcement: {
+    enabled: false, theme: 'christmas',
+    title: 'Bientôt Noël !', text: 'Découvrez nos galets spéciaux fêtes : de jolis cadeaux uniques, peints à la main.',
+    titleEn: 'Christmas is coming!', textEn: 'Discover our festive pebbles: lovely unique gifts, hand-painted.',
+    ctaLabel: 'Découvrir', ctaLabelEn: 'Discover', to: '/produits', startsAt: '', endsAt: '',
+  },
   // Page « À propos » (masquée tant qu'elle n'est pas activée dans le back-office)
   about: {
     enabled: false,
@@ -147,6 +154,7 @@ export const withContentDefaults = (c) => ({
   ...c,
   trust: { ...DEFAULT_CONTENT.trust, ...c?.trust, items: DEFAULT_CONTENT.trust.items.map((d, i) => ({ ...d, ...c?.trust?.items?.[i] })) },
   about: { ...DEFAULT_CONTENT.about, ...c?.about },
+  announcement: { ...DEFAULT_CONTENT.announcement, ...c?.announcement },
   features: { ...DEFAULT_CONTENT.features, ...c?.features },
   giftWrap: { ...DEFAULT_CONTENT.giftWrap, ...c?.giftWrap },
   bundles: { ...DEFAULT_CONTENT.bundles, ...c?.bundles, tiers: c?.bundles?.tiers ?? DEFAULT_CONTENT.bundles.tiers },

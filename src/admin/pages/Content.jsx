@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Announcement, { ANNOUNCEMENT_THEMES, announcementVisible } from '../../components/ui/Announcement.jsx';
 import { api, fieldErrors } from '../../services/api.js';
 import useQuery from '../../services/useQuery.js';
 import { setContentCache } from '../../store/store.js';
@@ -120,6 +121,41 @@ function ContentEditor({ initial }) {
       </PageHeader>
 
       <div className="grid gap-6">
+        {section('Accueil : message temporaire (Noël, Saint-Valentin…)', <>
+          <label className="flex items-center gap-2 text-sm font-medium md:col-span-2">
+            <input type="checkbox" checked={draft.announcement.enabled} onChange={(e) => update(['announcement', 'enabled'], e.target.checked)} />
+            Afficher le message en haut de la page d’accueil
+          </label>
+          <p className="text-sm text-black/80 md:col-span-2">
+            {draft.announcement.enabled
+              ? (announcementVisible(draft.announcement) ? 'Le message est affiché sur le site (après enregistrement).' : 'Le message est activé, mais il n’est pas affiché aujourd’hui : vérifiez le titre et les dates.')
+              : 'Le message est masqué. Vous pouvez le préparer à l’avance et l’activer le moment venu, ou renseigner des dates pour qu’il s’affiche tout seul.'}
+          </p>
+          <Field label="Thème (couleurs et petit décor)" error={errors['announcement.theme']}>
+            <select className={inputCls} value={draft.announcement.theme} onChange={(e) => update(['announcement', 'theme'], e.target.value)}>
+              {Object.entries(ANNOUNCEMENT_THEMES).map(([k, v]) => <option key={k} value={k}>{v.icon} {v.label}</option>)}
+            </select>
+          </Field>
+          {t('Lien du bouton', ['announcement', 'to'], { hint: 'Ex. /produits?categorie=galets, ou une page précise. Vide = pas de bouton.' })}
+          {t('Titre', ['announcement', 'title'])}
+          {t('Titre (anglais)', ['announcement', 'titleEn'])}
+          {t('Texte (facultatif)', ['announcement', 'text'], { rows: 2 })}
+          {t('Texte (anglais)', ['announcement', 'textEn'], { rows: 2 })}
+          {t('Texte du bouton (vide = pas de bouton)', ['announcement', 'ctaLabel'])}
+          {t('Texte du bouton (anglais)', ['announcement', 'ctaLabelEn'])}
+          <Field label="Afficher à partir du (facultatif)" error={errors['announcement.startsAt']}>
+            <input type="date" className={inputCls} value={draft.announcement.startsAt} onChange={(e) => update(['announcement', 'startsAt'], e.target.value)} />
+          </Field>
+          <Field label="Jusqu’au (inclus, facultatif)" error={errors['announcement.endsAt']}
+            hint={draft.announcement.startsAt && draft.announcement.endsAt && draft.announcement.endsAt < draft.announcement.startsAt ? 'Attention : la date de fin est avant la date de début.' : undefined}>
+            <input type="date" className={inputCls} value={draft.announcement.endsAt} onChange={(e) => update(['announcement', 'endsAt'], e.target.value)} />
+          </Field>
+          <div className="md:col-span-2">
+            <p className="mb-2 text-sm font-medium">Aperçu</p>
+            <div className="pointer-events-none overflow-hidden rounded-xl border border-sand-200"><Announcement preview={draft.announcement} /></div>
+          </div>
+        </>)}
+
         {section('Accueil : bandeau d’introduction', <>
           <div className="md:col-span-2">{t('Titre', ['hero', 'title'], { rows: 2 })}</div>
           <div className="md:col-span-2">{t('Texte', ['hero', 'text'], { rows: 3 })}</div>
