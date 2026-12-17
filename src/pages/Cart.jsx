@@ -4,7 +4,8 @@ import Button from '../components/ui/Button.jsx';
 import FormField from '../components/ui/FormField.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useCart } from '../context/CartContext.jsx';
-import { useContent } from '../store/store.js';
+import { cover, useContent } from '../store/store.js';
+import ProductImage from '../components/ui/ProductImage.jsx';
 import { api, fieldErrors } from '../services/api.js';
 import { maxQty } from '../services/stock.js';
 import { customSummary } from '../services/custom.js';
@@ -181,9 +182,12 @@ export default function Cart() {
         <ul className="cart">
           {items.map((item) => {
             const i = loc(item); // nom traduit si l'API le fournit (le panier garde le produit d'origine)
+            const img = cover(i);
+            const href = l(`/produits/${i.id}`); // photo et nom mènent à la fiche du galet
             return (
               <li key={item.key ?? i.id} className="cart__row">
-                <span className="cart__name">{i.name}{item.custom && <small className="cart__custom">{customSummary(item, t, lang)}</small>}</span>
+                <Link to={href} className="cart__thumb" tabIndex={-1} aria-hidden="true"><ProductImage tone={img.tone} src={img.src} label="" sizes="80px" /></Link>
+                <span className="cart__name"><Link to={href}>{i.name}</Link>{item.custom && <small className="cart__custom">{customSummary(item, t, lang)}</small>}</span>
                 <input type="number" min="1" max={maxQty(i)} value={i.qty} aria-label={t('cart.qtyOf', { name: i.name })}
                   onChange={(e) => setQty(item.key, Number(e.target.value))} />
                 <span className="price">{money(i.qty * i.price)}</span>

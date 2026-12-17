@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import ProductImage from './ProductImage.jsx';
 import Button from './Button.jsx';
 import { useCart } from '../../context/CartContext.jsx';
@@ -62,9 +62,9 @@ export default function CartDrawer() {
               const img = cover(item);
               return (
                 <li key={raw.key ?? item.id} className="drawer__item">
-                  <div className="drawer__thumb"><ProductImage tone={img.tone} src={img.src} label="" sizes="80px" /></div>
+                  <Link to={l(`/produits/${item.id}`)} className="drawer__thumb" tabIndex={-1} aria-hidden="true"><ProductImage tone={img.tone} src={img.src} label="" sizes="80px" /></Link>
                   <div className="drawer__info">
-                    <strong>{item.name}</strong>
+                    <strong><Link to={l(`/produits/${item.id}`)}>{item.name}</Link></strong>
                     {raw.custom && <small>{customSummary(raw, t, lang)}</small>}
                     <span>{money(item.price)}</span>
                     <div className="drawer__qty">

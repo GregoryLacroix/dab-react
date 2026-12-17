@@ -76,6 +76,7 @@
 .cart__custom { display: block; font-size: .85rem; color: $stone-700; font-weight: 400; }
 .cart__gift { margin: 1rem 0; display: grid; gap: .7rem; }
 .drawer__info small { display: block; color: $stone-700; }
+.drawer__info strong a { color: inherit; text-decoration: none; &:hover, &:focus-visible { text-decoration: underline; } }
 .related { margin-top: 3.5rem; h2 { margin: 0 0 .3rem; } > p { margin: 0; color: $stone-700; } }
 .product-grid { display: grid; gap: 1.8rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); margin-top: 1.5rem; }
 .pcard { background: $surface-soft; border: 1px solid $sand-200; border-radius: $radius; overflow: hidden;
@@ -105,11 +106,18 @@
 
 // ---- Panier
 .cart { list-style: none; padding: 0; margin: 1.5rem 0;
-  &__row { display: grid; grid-template-columns: 1fr 80px 90px auto; gap: 1rem; align-items: center;
+  &__row { display: grid; grid-template-columns: 80px 1fr 80px 90px auto; gap: 1rem; align-items: center;
     padding: 1rem 0; border-bottom: 1px solid $sand-200;
     input { font: inherit; padding: .4rem; width: 100%; background: $sand-50; border: 1px solid $sand-400; border-radius: 6px; }
     .price { margin: 0; text-align: right; }
-    @include md { grid-template-columns: 1fr 70px; .price { text-align: left; } } }
+    // Smartphone : photo à gauche, nom et quantité sur la 1re ligne, prix et « Retirer » dessous
+    @include md { grid-template-columns: 64px 1fr 70px; row-gap: .4rem;
+      .cart__thumb { grid-row: span 2; align-self: start; }
+      .price { text-align: left; } } }
+  &__thumb { display: block; width: 100%; aspect-ratio: 1; border-radius: $radius; overflow: hidden; background: $sand-200;
+    .pimg { width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; } }
+  &__name a { color: inherit; text-decoration: none; font-weight: 600;
+    &:hover, &:focus-visible { text-decoration: underline; } }
   &__summary { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;
     p { margin: 0; font-size: 1.3rem; } strong { color: $ink; margin-left: .5rem; } } }
 
