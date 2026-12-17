@@ -4,8 +4,8 @@ import { useI18n } from '../i18n/I18nProvider.jsx';
 // Déconnexion automatique après une période d'inactivité (aucun clic, frappe, défilement ni toucher).
 // - Avertissement 30 s avant la fin, avec un bouton « Rester connecté ».
 // - L'activité est partagée entre les onglets (localStorage) ; un ordinateur mis en veille est déconnecté au réveil.
-export const IDLE_LIMIT_MS = 5 * 60 * 1000;        // clients
-export const ADMIN_IDLE_LIMIT_MS = 10 * 60 * 1000; // administrateur (formulaires plus longs)
+export const IDLE_LIMIT_MS = 30 * 60 * 1000;       // clients : 30 minutes
+export const ADMIN_IDLE_LIMIT_MS = 12 * 60 * 1000; // administrateur : 12 minutes
 const WARN_MS = 30 * 1000;
 const KEY = 'dab-last-activity';
 const EVENTS = ['mousedown', 'mousemove', 'keydown', 'scroll', 'touchstart', 'click', 'wheel'];
