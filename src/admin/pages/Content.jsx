@@ -245,6 +245,13 @@ function ContentEditor({ initial }) {
 
         {section('Fonctionnalités du site', <>
           <label className="flex items-start gap-2 text-sm font-medium md:col-span-2">
+            <input type="checkbox" className="mt-1" checked={draft.features.workshops !== false} onChange={(e) => update(['features', 'workshops'], e.target.checked)} />
+            <span>
+              Proposer les ateliers de peinture
+              <span className="block font-normal text-black/80">Décoché : la page Ateliers, son lien du pied de page et les réservations en ligne sont fermés. Les réservations déjà faites restent valables. (Même réglage que sur la page Ateliers.)</span>
+            </span>
+          </label>
+          <label className="flex items-start gap-2 text-sm font-medium md:col-span-2">
             <input type="checkbox" className="mt-1" checked={draft.features.quotes} onChange={(e) => update(['features', 'quotes'], e.target.checked)} />
             <span>
               Proposer « Demander un devis » (fresques sur mesure)

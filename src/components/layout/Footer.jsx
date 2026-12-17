@@ -51,7 +51,7 @@ export default function Footer() {
           <Link to={l('/produits')}>{t('nav.shop')}</Link>
           {about?.enabled && <Link to={l('/a-propos')}>{t('nav.about')}</Link>}
           <Link to={l('/realisations')}>{t('nav.gallery')}</Link>
-          <Link to={l('/ateliers')}>{t('nav.workshops')}</Link>
+          {features?.workshops !== false && <Link to={l('/ateliers')}>{t('nav.workshops')}</Link>}
           {features?.agenda && <Link to={l('/agenda')}>{t('nav.agenda')}</Link>}
           {features?.blog && <Link to={l('/blog')}>{t('nav.blog')}</Link>}
           {features?.customerPhotos && <Link to={l('/vos-galets')}>{t('nav.customerPhotos')}</Link>}

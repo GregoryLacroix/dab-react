@@ -9,9 +9,10 @@ import { useI18n } from '../i18n/I18nProvider.jsx';
 // Ateliers de peinture sur galets : /ateliers (anglais : /en/workshops) — sessions à venir, et lien « atelier privé ou de groupe »
 export default function Workshops() {
   const { t, l } = useI18n();
-  useSeo({ title: t('ws.seoTitle'), description: t('ws.seoDesc'), path: '/ateliers' });
   const query = useQuery(() => api.workshops.list(), []); // GET /api/workshops
   const list = query.data?.data ?? [];
+  const enabled = query.data?.enabled !== false; // ateliers désactivés dans le back-office
+  useSeo({ title: t('ws.seoTitle'), description: t('ws.seoDesc'), path: '/ateliers', noindex: !enabled });
 
   return (
     <section className="section">
@@ -21,7 +22,8 @@ export default function Workshops() {
 
         {query.loading && <PageLoader />}
         {query.error && <p className="notice notice--error" role="alert">{t('ws.loadError')}</p>}
-        {!query.loading && !query.error && list.length === 0 && <p className="notice">{t('ws.none')}</p>}
+        {query.data && !enabled && <p className="notice">{t('ws.disabled')}</p>}
+        {!query.loading && !query.error && enabled && list.length === 0 && <p className="notice">{t('ws.none')}</p>}
 
         <ul className="workshops">
           {list.map((w) => <WorkshopCard key={w.id} w={w} />)}

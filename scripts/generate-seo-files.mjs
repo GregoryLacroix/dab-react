@@ -29,8 +29,15 @@ try {
   // Sessions d'atelier à venir
   try {
     const res = await fetch(`${API}/api/workshops`);
-    if (res.ok) (await res.json()).data.forEach((w) => paths.push(`/ateliers/${w.id}`));
+    const ws = res.ok ? await res.json() : null;
+    if (ws?.enabled === false) paths.splice(paths.indexOf('/ateliers'), 1); // ateliers désactivés : pas dans le plan du site
+    else ws?.data.forEach((w) => paths.push(`/ateliers/${w.id}`));
   } catch { /* sans les sessions : la page /ateliers suffit */ }
+  // Demandes de devis désactivées dans le back-office : /devis n'est pas listé
+  try {
+    const res = await fetch(`${API}/api/content`);
+    if (res.ok && (await res.json()).features?.quotes === false && paths.includes('/devis')) paths.splice(paths.indexOf('/devis'), 1);
+  } catch { /* contenu indisponible : liste par défaut */ }
   // Blog : liste et articles publiés, si le blog est activé
   try {
     const res = await fetch(`${API}/api/blog?perPage=100`);

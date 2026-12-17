@@ -2,6 +2,7 @@ import { Fragment, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, fieldErrors } from '../../services/api.js';
 import useQuery from '../../services/useQuery.js';
+import FeatureToggle from '../FeatureToggle.jsx';
 import { Btn, Card, ConfirmDialog, ErrorBox, Field, Loading, PageHeader, StatusBadge, euro, inputCls } from '../ui.jsx';
 
 const td = 'px-4 py-3';
@@ -61,6 +62,10 @@ export default function WorkshopsAdmin() {
       <PageHeader title="Ateliers">
         <Btn onClick={() => setEditing({ form: { ...EMPTY } })}>Nouvelle session</Btn>
       </PageHeader>
+      <FeatureToggle feature="workshops" label="Proposer les ateliers sur le site" defaultOn onChanged={() => query.reload()}>
+        Activé : page « Ateliers » (lien dans le pied de page) et réservation en ligne. Désactivé : la page et les réservations sont fermées,
+        mais vous pouvez préparer vos sessions ; les clients qui ont déjà réservé gardent leur place et peuvent toujours annuler.
+      </FeatureToggle>
       <div className="mb-4 flex flex-wrap gap-2">
         {[[false, 'À venir'], [true, 'Passées']].map(([v, label]) => (
           <button key={label} type="button" aria-pressed={past === v} onClick={() => { setPast(v); setOpen(null); }}

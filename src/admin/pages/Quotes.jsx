@@ -2,6 +2,7 @@ import { Fragment, useState } from 'react';
 import { notifyQuotesChanged } from '../../store/store.js';
 import { api, fieldErrors } from '../../services/api.js';
 import { saveBlob } from '../../services/download.js';
+import FeatureToggle from '../FeatureToggle.jsx';
 import { QUOTE_STATUSES } from '../../store/store.js';
 import usePaged, { useDebounced } from '../usePaged.js';
 import { Btn, Card, ConfirmDialog, ErrorBox, Field, Loading, PageHeader, Pagination, StatusBadge, euro, formatDate, inputCls } from '../ui.jsx';
@@ -164,6 +165,11 @@ export default function Quotes() {
   return (
     <>
       <PageHeader title="Devis" />
+      <FeatureToggle feature="quotes" label="Proposer « Demander un devis » sur le site" defaultOn>
+        Activé : page « Devis » (fresques sur mesure), lien du pied de page et boutons « devis » de l’accueil, des réalisations et de la page
+        À propos. Désactivé : tout disparaît et les nouvelles demandes sont refusées ; les devis déjà envoyés restent consultables et payables
+        (acompte, solde, factures).
+      </FeatureToggle>
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {['toutes', ...QUOTE_STATUSES].map((s) => (
           <button key={s} type="button" aria-pressed={status === s} onClick={() => { setStatus(s); paged.resetPage(); }}

@@ -37,7 +37,7 @@ export const DEFAULT_CONTENT = {
   // Galet de l'accueil : 'animation' (peinture au scroll) ou 'photos' (une photo par étape)
   storyView: { mode: 'animation', images: ['', '', ''] },
   // Fonctionnalités activables depuis le back-office
-  features: { quotes: true, agenda: false, blog: false, customerPhotos: false, referral: false },
+  features: { quotes: true, workshops: true, agenda: false, blog: false, customerPhotos: false, referral: false },
   // Parrainage : remise du filleul (%), minimum de commande (€), bon offert au parrain (€)
   referral: { percent: 10, minOrder: 30, reward: 5 },
   // Emballage cadeau (option payante au panier, avec petit message)
