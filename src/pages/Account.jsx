@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import MyPhotos from '../components/MyPhotos.jsx';
 import { Navigate, useNavigate } from 'react-router-dom';
 import Button from '../components/ui/Button.jsx';
 import TwoFactorCard from '../components/ui/TwoFactorCard.jsx';
@@ -225,6 +226,7 @@ export default function Account() {
           </div>
 
           <Quotes />
+          <AccountPhotos />
 
           <div className="account__card">
             <h2>{t('account.infoTitle')}</h2>
@@ -397,6 +399,21 @@ function Quotes() {
           );
         })}
       </ul>
+    </div>
+  );
+}
+
+// Mes photos « Vos galets chez vous » : statut et suppression (carte masquée si aucune photo)
+function AccountPhotos() {
+  const { t } = useI18n();
+  const [mine, setMine] = useState(null);
+  const load = () => api.customerPhotos.mine().then((r) => setMine(r.data ?? []), () => setMine([])); // GET /api/customer-photos/mine
+  useEffect(() => { load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!mine?.length) return null;
+  return (
+    <div className="account__card">
+      <h2>{t('account.photosTitle')}</h2>
+      <MyPhotos photos={mine} onChanged={load} />
     </div>
   );
 }

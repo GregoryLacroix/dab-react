@@ -215,6 +215,22 @@ export const api = {
   },
 
   // --- Back-office « Clients » (admin, lecture seule)
+  customerPhotos: {
+    list: (q = {}) => request('/api/customer-photos', { query: q }),                     // public : { enabled, data, meta } ; q = { page, perPage, productId }
+    mine: () => request('/api/customer-photos/mine'),                                    // client : { enabled, eligible, products, data }
+    send: ({ photo, caption, productId, consent }) => {
+      const form = new FormData();
+      form.append('photo', photo);
+      form.append('caption', caption ?? '');
+      if (productId) form.append('productId', String(productId));
+      form.append('consent', consent ? '1' : '0');
+      return request('/api/customer-photos', { method: 'POST', form });
+    },
+    removeOwn: (id) => request(`/api/customer-photos/${id}`, { method: 'DELETE' }),
+    adminList: (q = {}) => request('/api/admin/customer-photos', { query: q }),
+    moderate: (id, status) => request(`/api/admin/customer-photos/${id}`, { method: 'PATCH', body: { status } }),
+    remove: (id) => request(`/api/admin/customer-photos/${id}`, { method: 'DELETE' }),
+  },
   blog: {
     list: (page = 1, perPage = 12) => request('/api/blog', { query: { page, perPage } }),  // public : { enabled, data: [résumés], meta }
     get: (slug) => request(`/api/blog/${encodeURIComponent(slug)}`),                       // public : article + « more »

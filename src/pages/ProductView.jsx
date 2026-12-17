@@ -8,6 +8,7 @@ import { NotFoundView, ServerErrorView } from '../components/ui/ErrorPages.jsx';
 import Trust from '../components/ui/Trust.jsx';
 import StockAlertForm from '../components/StockAlertForm.jsx';
 import ProductReviews from '../components/ProductReviews.jsx';
+import ProductPhotos from '../components/ProductPhotos.jsx';
 import RelatedProducts from '../components/RelatedProducts.jsx';
 import FavoriteButton from '../components/FavoriteButton.jsx';
 import CustomizeFields from '../components/CustomizeFields.jsx';
@@ -123,6 +124,7 @@ export default function ProductView() {
       <RelatedProducts productId={product.id} />
       {reviews && (
         <div className="container">
+          <ProductPhotos productId={product.id} />
           <ProductReviews productId={product.id} first={reviews} onChanged={reviewsQ.reload} />
         </div>
       )}

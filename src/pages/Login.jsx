@@ -24,6 +24,9 @@ export default function Login() {
   const [info, setInfo] = useState('');
   const [resending, setResending] = useState(false);
   useSeo({ title: t('login.title'), path: '/connexion', noindex: true });
+  // ?retour=/vos-galets : page où revenir après la connexion (adresse interne du site seulement)
+  const back = params.get('retour');
+  const next = back && /^\/(?!\/)[\w\-/?=&%.]*$/.test(back) ? l(back) : null;
   const change = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
   // Retour du lien reçu par e-mail : /connexion?verified=1 (ou verified=0&reason=expired|invalid)
@@ -52,7 +55,7 @@ export default function Login() {
       const res = await login(form.email.trim(), form.password);
       justLoggedIn.current = true; // la suite (code, puis redirection) est gérée ici, pas par le renvoi « déjà connecté »
       if (res.challenge) { setChallenge(res.challenge); return; }
-      navigate(res.isAdmin ? '/admin' : l('/'));
+      navigate(res.isAdmin ? '/admin' : (next ?? l('/')));
     } catch (error) {
       setUnverified(error.code === 'email_not_verified');
       setErrors({ form: error.message });
@@ -83,7 +86,7 @@ export default function Login() {
       <section className="section">
         <div className="auth">
           <h1>{t('twofa.title')}</h1>
-          <TwoFactorForm challenge={challenge} onDone={(u) => navigate(u.isAdmin ? '/admin' : l('/'))} />
+          <TwoFactorForm challenge={challenge} onDone={(u) => navigate(u.isAdmin ? '/admin' : (next ?? l('/')))} />
         </div>
       </section>
     );

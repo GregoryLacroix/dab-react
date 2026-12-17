@@ -9,6 +9,7 @@ import FeaturedReviews from '../components/FeaturedReviews.jsx';
 import Trust from '../components/ui/Trust.jsx';
 import Announcement from '../components/ui/Announcement.jsx';
 import NextMarket from '../components/NextMarket.jsx';
+import HomePhotos from '../components/HomePhotos.jsx';
 import Marquee from '../components/effects/Marquee.jsx';
 import PaintStory from '../components/effects/PaintStory.jsx';
 import WaveDivider from '../components/effects/WaveDivider.jsx';
@@ -86,6 +87,7 @@ export default function Home() {
       </section>
 
       <NextMarket />
+      <HomePhotos />
       <FeaturedReviews />
 
       <WaveDivider />

@@ -37,6 +37,11 @@ try {
     const list = res.ok ? await res.json() : null;
     if (list?.enabled) paths.push('/blog', ...(list.data ?? []).map((p) => `/blog/${p.slug}`));
   } catch { /* blog indisponible : non listé */ }
+  // « Vos galets chez vous » : listé si la rubrique est activée
+  try {
+    const res = await fetch(`${API}/api/customer-photos?perPage=1`);
+    if (res.ok && (await res.json()).enabled) paths.push('/vos-galets');
+  } catch { /* rubrique indisponible : non listée */ }
   // Agenda des marchés : listé seulement s'il est activé dans le back-office
   try {
     const res = await fetch(`${API}/api/agenda`);
