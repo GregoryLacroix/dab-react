@@ -19,6 +19,7 @@ const links = [
   ['/admin/agenda', 'Agenda des marchés'],
   ['/admin/blog', 'Blog'],
   ['/admin/photos-clients', 'Photos clients'],
+  ['/admin/parrainage', 'Parrainage'],
   ['/admin/devis', 'Devis'],
   ['/admin/alertes-stock', 'Alertes retour en stock'],
   ['/admin/newsletter', 'Newsletter'],

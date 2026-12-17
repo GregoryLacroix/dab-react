@@ -227,6 +227,7 @@ export default function Account() {
 
           <Quotes />
           <AccountPhotos />
+          <Referral />
 
           <div className="account__card">
             <h2>{t('account.infoTitle')}</h2>
@@ -414,6 +415,51 @@ function AccountPhotos() {
     <div className="account__card">
       <h2>{t('account.photosTitle')}</h2>
       <MyPhotos photos={mine} onChanged={load} />
+    </div>
+  );
+}
+
+// Parrainage : code personnel, lien à partager, filleuls et bons d'achat reçus (carte masquée si le parrainage est désactivé)
+function Referral() {
+  const { t, money, date } = useI18n();
+  const [data, setData] = useState(null);
+  const [copied, setCopied] = useState(null);
+  useEffect(() => { api.account.referral().then(setData, () => setData(null)); }, []); // GET /api/auth/me/referral
+  if (!data?.enabled) return null;
+
+  const link = `${window.location.origin}/?parrain=${data.code}`;
+  const message = t('referral.shareText', { percent: data.settings.percent, code: data.code, link });
+  const copy = async (what, text) => {
+    try { await navigator.clipboard.writeText(text); setCopied(what); setTimeout(() => setCopied(null), 2000); } catch { /* copie impossible : texte sélectionnable */ }
+  };
+  const share = () => navigator.share?.({ title: 'Les galets d’Ambre', text: message, url: link }).catch(() => {});
+
+  return (
+    <div className="account__card referral">
+      <h2>{t('referral.title')}</h2>
+      <p>{t('referral.explain', { percent: data.settings.percent, min: money(data.settings.minOrder), reward: money(data.settings.reward) })}</p>
+      <div className="referral__code">
+        <span>{t('referral.yourCode')}</span>
+        <strong>{data.code}</strong>
+        <button type="button" className="link-btn" onClick={() => copy('code', data.code)}>{copied === 'code' ? t('referral.copied') : t('referral.copyCode')}</button>
+      </div>
+      <div className="referral__actions">
+        <Button variant="ghost" onClick={() => copy('link', link)}>{copied === 'link' ? t('referral.copied') : t('referral.copyLink')}</Button>
+        {typeof navigator !== 'undefined' && navigator.share && <Button variant="ghost" onClick={share}>{t('referral.share')}</Button>}
+        <a className="btn btn--ghost" href={`mailto:?subject=${encodeURIComponent(t('referral.mailSubject'))}&body=${encodeURIComponent(message)}`}>{t('referral.email')}</a>
+      </div>
+      <p className="note">{data.referred > 0 ? t('referral.count', { n: data.referred }) : t('referral.none')}</p>
+      {data.rewards.length > 0 && (
+        <ul className="referral__rewards">
+          {data.rewards.map((r) => (
+            <li key={r.code}>
+              <strong>{r.code}</strong> — {money(r.amount)}
+              {r.balance < r.amount && <> ({t('referral.left', { amount: money(r.balance) })})</>}
+              {r.expiresAt && <> · {t('referral.until', { date: date(r.expiresAt) })}</>}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

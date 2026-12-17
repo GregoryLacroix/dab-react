@@ -37,7 +37,9 @@ export const DEFAULT_CONTENT = {
   // Galet de l'accueil : 'animation' (peinture au scroll) ou 'photos' (une photo par étape)
   storyView: { mode: 'animation', images: ['', '', ''] },
   // Fonctionnalités activables depuis le back-office
-  features: { quotes: true, agenda: false, blog: false, customerPhotos: false },
+  features: { quotes: true, agenda: false, blog: false, customerPhotos: false, referral: false },
+  // Parrainage : remise du filleul (%), minimum de commande (€), bon offert au parrain (€)
+  referral: { percent: 10, minOrder: 30, reward: 5 },
   // Emballage cadeau (option payante au panier, avec petit message)
   giftWrap: { enabled: false, price: 3 },
   bundles: { enabled: false, tiers: [{ minQty: 3, percent: 10 }, { minQty: 5, percent: 15 }] },
@@ -155,6 +157,7 @@ export const withContentDefaults = (c) => ({
   trust: { ...DEFAULT_CONTENT.trust, ...c?.trust, items: DEFAULT_CONTENT.trust.items.map((d, i) => ({ ...d, ...c?.trust?.items?.[i] })) },
   about: { ...DEFAULT_CONTENT.about, ...c?.about },
   announcement: { ...DEFAULT_CONTENT.announcement, ...c?.announcement },
+  referral: { ...DEFAULT_CONTENT.referral, ...c?.referral },
   features: { ...DEFAULT_CONTENT.features, ...c?.features },
   giftWrap: { ...DEFAULT_CONTENT.giftWrap, ...c?.giftWrap },
   bundles: { ...DEFAULT_CONTENT.bundles, ...c?.bundles, tiers: c?.bundles?.tiers ?? DEFAULT_CONTENT.bundles.tiers },

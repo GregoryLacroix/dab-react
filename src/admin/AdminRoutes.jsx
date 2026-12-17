@@ -19,6 +19,7 @@ import Activity from './pages/Activity.jsx';
 import AgendaAdmin from './pages/AgendaAdmin.jsx';
 import BlogAdmin from './pages/BlogAdmin.jsx';
 import CustomerPhotosAdmin from './pages/CustomerPhotosAdmin.jsx';
+import ReferralAdmin from './pages/ReferralAdmin.jsx';
 import Messages from './pages/Messages.jsx';
 import Quotes from './pages/Quotes.jsx';
 import Faq from './pages/Faq.jsx';
@@ -56,6 +57,7 @@ export default function AdminRoutes() {
           <Route path="agenda" element={<AgendaAdmin />} />
           <Route path="blog" element={<BlogAdmin />} />
           <Route path="photos-clients" element={<CustomerPhotosAdmin />} />
+          <Route path="parrainage" element={<ReferralAdmin />} />
           <Route path="retours" element={<Returns />} />
           <Route path="devis" element={<Quotes />} />
           <Route path="messages" element={<Messages />} />

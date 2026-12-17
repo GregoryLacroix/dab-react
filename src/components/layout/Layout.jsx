@@ -4,6 +4,7 @@ import Header from './Header.jsx';
 import Footer from './Footer.jsx';
 import ScrollProgress from '../effects/ScrollProgress.jsx';
 import CartDrawer from '../ui/CartDrawer.jsx';
+import { rememberReferral } from '../../services/referral.js';
 import { trackPageView } from '../../config/consent.js';
 import CookieBanner from '../ui/CookieBanner.jsx';
 import { PageLoader } from '../ui/Loaders.jsx';
@@ -12,7 +13,8 @@ import { RouteErrorBoundary } from '../ErrorBoundary.jsx';
 import { useI18n } from '../../i18n/I18nProvider.jsx';
 
 export default function Layout() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  useEffect(() => { rememberReferral(search); }, [search]); // lien de parrainage : /?parrain=CODE
   const { t } = useI18n();
   useEffect(() => {
     window.scrollTo(0, 0);

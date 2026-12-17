@@ -10,6 +10,7 @@ import { maxQty } from '../services/stock.js';
 import { customSummary } from '../services/custom.js';
 import useSeo from '../services/seo.js';
 import { bundleFor } from '../services/bundle.js';
+import { forgetReferral, storedReferral } from '../services/referral.js';
 import RelayPicker from '../components/RelayPicker.jsx';
 import { useI18n } from '../i18n/I18nProvider.jsx';
 
@@ -32,7 +33,9 @@ export default function Cart() {
   // Codes promo / carte cadeau : le serveur calcule la remise (POST /api/codes/check), le navigateur ne fait que l'afficher
   const [codes, setCodes] = useState([]);
   const [promo, setPromo] = useState(null);       // { promo, gift, discount }
-  const [codeInput, setCodeInput] = useState('');
+  // Venu par un lien de parrainage : le code est proposé (le client clique sur « Appliquer »)
+  const referralCode = storedReferral();
+  const [codeInput, setCodeInput] = useState(() => referralCode ?? '');
   const [codeError, setCodeError] = useState('');
   const [codeBusy, setCodeBusy] = useState(false);
   // Frais de port : pays choisi, tarif calculé par le serveur (poids du colis + zone)
@@ -139,6 +142,7 @@ export default function Cart() {
       }
       // Paiement en ligne désactivé côté API : commande simplement enregistrée
       setPlaced(res);
+      if (referralCode && codes.some((c) => c.toUpperCase() === referralCode)) forgetReferral(); // code de parrainage utilisé
       clear();
     } catch (error) {
       const v = fieldErrors(error, { 'customer.name': 'name', 'customer.email': 'email', acceptTerms: 'terms' });
@@ -198,6 +202,7 @@ export default function Cart() {
             <Button variant="ghost" onClick={applyCode} loading={codeBusy}>{t('promo.apply')}</Button>
           </div>
           {codeError && <p className="field__error" role="alert">{codeError}</p>}
+          {referralCode && codes.length === 0 && codeInput === referralCode && <p className="note">{t('referral.cartHint')}</p>}
           {promo?.promo && (
             <p className="cart__applied">{t('promo.promoLine', { code: promo.promo.code })} : <strong>− {money(promo.promo.amount)}</strong>{' '}
               <button type="button" className="link-btn" onClick={() => removeCode(promo.promo.code)}>{t('promo.remove')}</button></p>

@@ -145,7 +145,8 @@ export const api = {
     addFavorite: (id) => request(`/api/auth/me/favorites/${id}`, { method: 'PUT' }),
     removeFavorite: (id) => request(`/api/auth/me/favorites/${id}`, { method: 'DELETE' }),
     orders: () => request('/api/auth/me/orders'),                                            // mes commandes : { items: [commande…] }
-    quotes: () => request('/api/auth/me/quotes'),                                            // mes devis de fresque : { items: [devis… + token] }
+    quotes: () => request('/api/auth/me/quotes'),
+    referral: () => request('/api/auth/me/referral'),                                        // parrainage : { enabled, code, settings, referred, rewards }                                            // mes devis de fresque : { items: [devis… + token] }
     export: () => request('/api/auth/me/export'),                                          // copie de mes données
     remove: (credentials) => request('/api/auth/me', { method: 'DELETE', body: credentials }), // supprimer mon compte : { password } (ou { email } pour un compte Google/Facebook)
   },
@@ -215,6 +216,9 @@ export const api = {
   },
 
   // --- Back-office « Clients » (admin, lecture seule)
+  referral: {
+    admin: () => request('/api/admin/referral'),                                          // { enabled, settings, data: [commandes de filleuls] }
+  },
   customerPhotos: {
     list: (q = {}) => request('/api/customer-photos', { query: q }),                     // public : { enabled, data, meta } ; q = { page, perPage, productId }
     mine: () => request('/api/customer-photos/mine'),                                    // client : { enabled, eligible, products, data }
