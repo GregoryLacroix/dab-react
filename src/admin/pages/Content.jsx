@@ -245,6 +245,13 @@ function ContentEditor({ initial }) {
 
         {section('Fonctionnalités du site', <>
           <label className="flex items-start gap-2 text-sm font-medium md:col-span-2">
+            <input type="checkbox" className="mt-1" checked={draft.features.realisations !== false} onChange={(e) => update(['features', 'realisations'], e.target.checked)} />
+            <span>
+              Afficher la page « Réalisations »
+              <span className="block font-normal text-black/80">Décoché : la page et ses liens (menu du haut, pied de page) disparaissent. (Même réglage que sur la page Réalisations.)</span>
+            </span>
+          </label>
+          <label className="flex items-start gap-2 text-sm font-medium md:col-span-2">
             <input type="checkbox" className="mt-1" checked={draft.features.workshops !== false} onChange={(e) => update(['features', 'workshops'], e.target.checked)} />
             <span>
               Proposer les ateliers de peinture

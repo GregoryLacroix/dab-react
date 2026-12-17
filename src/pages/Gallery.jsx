@@ -16,7 +16,8 @@ export default function Gallery() {
   const { data, error, loading, reload } = useQuery(() => api.realisations.list(), []);
   const [tag, setTag] = useState('');
   const [open, setOpen] = useState(null); // réalisation ouverte
-  useSeo({ title: t('gallery.seoTitle'), description: t('gallery.seoDesc'), path: '/realisations' });
+  const enabled = data?.enabled !== false; // page désactivée dans le back-office
+  useSeo({ title: t('gallery.seoTitle'), description: t('gallery.seoDesc'), path: '/realisations', noindex: !enabled });
 
   const pick = (r, fr, en) => (lang === 'en' && r[en] ? r[en] : r[fr]);
   const works = data?.data ?? [];
@@ -37,7 +38,8 @@ export default function Gallery() {
             {tags.map((x) => <button key={x} type="button" aria-pressed={tag === x} onClick={() => setTag(x)}>{x}</button>)}
           </div>
         )}
-        {!error && works.length === 0 && <p>{t('gallery.empty')}</p>}
+        {data && !enabled && <p className="notice">{t('gallery.disabled')}</p>}
+        {!error && enabled && works.length === 0 && <p>{t('gallery.empty')}</p>}
         <ul className="gallery__grid">
           {shown.map((r) => {
             const title = pick(r, 'title', 'titleEn');

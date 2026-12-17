@@ -126,6 +126,7 @@ function writePage(page, lang) {
 const link = (path, label, lang) => `<a href="${esc(localized(path, lang))}">${esc(label)}</a>`;
 const productList = (list, lang) => `<ul>${list.map((p0) => { const p = loc(p0, lang); return `<li>${link(`/produits/${p.id}`, `${p.name} – ${money(p.price, lang)}`, lang)}</li>`; }).join('')}</ul>`;
 const menu = (lang) => `<nav>${[['/produits', t(lang, 'nav.shop')], ['/realisations', t(lang, 'nav.gallery')], ['/faq', t(lang, 'faq.seoTitle')], ['/contact', t(lang, 'contact.seoTitle')]]
+  .filter(([p]) => p !== '/realisations' || content?.features?.realisations !== false)
   .map(([p, label]) => link(p, label, lang)).join(' · ')}</nav>`;
 const home = (lang) => `${link('/', SITE_NAME, lang)}`;
 
@@ -226,8 +227,8 @@ for (const lang of ['fr', 'en']) {
     }
   }
 
-  // Réalisations
-  generate({
+  // Réalisations (sauf si la page est désactivée dans le back-office)
+  if (content?.features?.realisations !== false) generate({
     path: '/realisations',
     title: t(lang, 'gallery.seoTitle'),
     description: t(lang, 'gallery.seoDesc'),

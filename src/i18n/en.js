@@ -923,4 +923,5 @@ export default {
   'referral.until': 'valid until {date}',
   'referral.cartHint': 'Referral code received: click “Apply” to get your discount.',
   'ws.disabled': 'Workshops are not available at the moment. Come back soon!',
+  'gallery.disabled': 'This page is not available at the moment.',
 };

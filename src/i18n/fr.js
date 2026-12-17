@@ -923,4 +923,5 @@ export default {
   'referral.until': 'valable jusqu’au {date}',
   'referral.cartHint': 'Code de parrainage reçu : cliquez sur « Appliquer » pour profiter de votre réduction.',
   'ws.disabled': 'Les ateliers ne sont pas proposés pour le moment. Revenez bientôt !',
+  'gallery.disabled': 'Cette page n’est pas disponible pour le moment.',
 };

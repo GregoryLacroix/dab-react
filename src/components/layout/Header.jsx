@@ -5,11 +5,13 @@ import ThemeToggle from '../ui/ThemeToggle.jsx';
 import { useCart } from '../../context/CartContext.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useI18n } from '../../i18n/I18nProvider.jsx';
+import { useContent } from '../../store/store.js';
 
 export default function Header() {
   const { t, l, otherLang, switchPath } = useI18n();
   const { count } = useCart();
   const { user, logout } = useAuth();
+  const realisations = useContent().features?.realisations !== false; // page « Réalisations » activée dans le back-office
   const { pathname } = useLocation();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false); // menu déroulant (smartphone)
@@ -57,7 +59,7 @@ export default function Header() {
         <nav id="main-nav" className={`header__nav ${open ? 'is-open' : ''}`} aria-label={t('header.nav')}>
           <NavLink to={l('/')} end>{t('nav.home')}</NavLink>
           <NavLink to={l('/produits')}>{t('nav.shop')}</NavLink>
-          <NavLink to={l('/realisations')}>{t('nav.gallery')}</NavLink>
+          {realisations && <NavLink to={l('/realisations')}>{t('nav.gallery')}</NavLink>}
           {user ? (
             <>
               <NavLink to={l('/favoris')}>{t('fav.nav')}</NavLink>

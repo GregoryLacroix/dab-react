@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { api } from '../../services/api.js';
 import { shrinkImage } from '../../services/imageResize.js';
 import usePaged from '../usePaged.js';
+import FeatureToggle from '../FeatureToggle.jsx';
 import { Btn, Card, ConfirmDialog, ErrorBox, Field, Loading, PageHeader, inputCls } from '../ui.jsx';
 
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -83,6 +84,10 @@ export default function Realisations() {
   return (
     <>
       <PageHeader title="Réalisations" />
+      <FeatureToggle feature="realisations" label="Afficher la page « Réalisations » sur le site" defaultOn>
+        Activé : page « Réalisations » (lien dans le menu en haut et dans le pied de page). Désactivé : la page et ses liens disparaissent,
+        mais vous pouvez continuer à ajouter et préparer vos réalisations ici.
+      </FeatureToggle>
       <p className="mb-4 text-sm text-black/80">Les fresques et décors affichés sur la page « Réalisations » du site. La première photo sert de couverture ; une photo « avant » est facultative.</p>
       {!form && <div className="mb-4"><Btn onClick={() => { setErrors({}); setForm({ ...empty }); }}>Nouvelle réalisation</Btn></div>}
       {actionError && <div className="mb-4"><ErrorBox error={actionError} /></div>}

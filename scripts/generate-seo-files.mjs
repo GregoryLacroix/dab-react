@@ -36,7 +36,11 @@ try {
   // Demandes de devis désactivées dans le back-office : /devis n'est pas listé
   try {
     const res = await fetch(`${API}/api/content`);
-    if (res.ok && (await res.json()).features?.quotes === false && paths.includes('/devis')) paths.splice(paths.indexOf('/devis'), 1);
+    const features = res.ok ? (await res.json()).features ?? {} : {};
+    // Pages désactivées dans le back-office : pas dans le plan du site
+    for (const [key, path] of [['quotes', '/devis'], ['realisations', '/realisations']]) {
+      if (features[key] === false && paths.includes(path)) paths.splice(paths.indexOf(path), 1);
+    }
   } catch { /* contenu indisponible : liste par défaut */ }
   // Blog : liste et articles publiés, si le blog est activé
   try {
