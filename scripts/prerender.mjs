@@ -14,6 +14,7 @@ import { dirname, join } from 'node:path';
 import { convertPath } from '../src/i18n/routes.js';
 import fr from '../src/i18n/fr.js';
 import en from '../src/i18n/en.js';
+import { plainText, toHtml } from '../src/services/markdown.js';
 
 // --- Configuration (mêmes sources que scripts/generate-seo-files.mjs) -------------------------------------------------
 const fileEnv = {};
@@ -68,6 +69,12 @@ try {
 } catch (e) { console.warn(`Produits indisponibles (${e.message}) : pas de pré-rendu des fiches produit.`); }
 try { faq = (await getJson('/api/faq?perPage=100')).data ?? []; } catch (e) { console.warn(`FAQ indisponible (${e.message}).`); }
 try { works = (await getJson('/api/realisations?perPage=100')).data ?? []; } catch (e) { console.warn(`Réalisations indisponibles (${e.message}).`); }
+// Blog : articles publiés, si le blog est activé dans le back-office
+let posts = [];
+try {
+  const list = await getJson('/api/blog?perPage=100');
+  if (list.enabled) posts = await Promise.all((list.data ?? []).map((p) => getJson(`/api/blog/${p.slug}`)));
+} catch (e) { console.warn(`Blog indisponible (${e.message}).`); }
 
 // --- Fabrication d'une page ------------------------------------------------------------------------------------------
 // Remplace une balise existante (repérée par une expression) ou, à défaut, l'ajoute avant </head>
@@ -190,6 +197,33 @@ for (const lang of ['fr', 'en']) {
       jsonLd: { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: items.map((i) => ({ '@type': 'Question', name: i.q, acceptedAnswer: { '@type': 'Answer', text: i.a } })) },
       body: `<h1>${esc(t(lang, 'faq.seoTitle'))}</h1>${items.map((i) => `<h2>${esc(i.q)}</h2><p>${esc(i.a)}</p>`).join('')}${menu(lang)}`,
     }, lang);
+  }
+
+  // Blog : liste et articles (données structurées « BlogPosting »)
+  if (posts.length) {
+    const title = (p) => pick(p, 'title', lang);
+    generate({
+      path: '/blog',
+      title: t(lang, 'blog.seoTitle'),
+      description: t(lang, 'blog.seoDesc'),
+      body: `<h1>${esc(t(lang, 'blog.title'))}</h1><p>${esc(t(lang, 'blog.intro'))}</p><ul>${posts.map((p) => `<li>${link(`/blog/${p.slug}`, title(p), lang)}</li>`).join('')}</ul>${menu(lang)}`,
+    }, lang);
+    for (const p of posts) {
+      const body = pick(p, 'body', lang);
+      const description = pick(p, 'excerpt', lang) || truncate(plainText(body));
+      generate({
+        path: `/blog/${p.slug}`,
+        title: title(p),
+        description,
+        image: p.cover ?? undefined,
+        type: 'article',
+        jsonLd: { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: title(p), description, image: p.cover ? [p.cover] : undefined,
+          datePublished: p.publishedAt, dateModified: p.updatedAt, author: { '@type': 'Organization', name: SITE_NAME, url: SITE },
+          publisher: { '@type': 'Organization', name: SITE_NAME, logo: { '@type': 'ImageObject', url: `${SITE}/logo.png` } },
+          mainEntityOfPage: `${SITE}${localized(`/blog/${p.slug}`, lang)}` },
+        body: `<p>${link('/blog', `← ${t(lang, 'blog.back')}`, lang)}</p><h1>${esc(title(p))}</h1>${p.cover ? `<img src="${esc(p.cover)}" alt="" width="760" style="max-width:100%;height:auto" />` : ''}${toHtml(body)}`,
+      }, lang);
+    }
   }
 
   // Réalisations

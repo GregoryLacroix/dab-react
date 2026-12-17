@@ -12,6 +12,8 @@ export const ROUTES = [
   { key: 'gallery', fr: '/realisations',                  en: '/en/gallery' },        // galerie des fresques réalisées
   { key: 'workshops', fr: '/ateliers',                   en: '/en/workshops' },      // ateliers de peinture : dates et réservation
   { key: 'workshop',  fr: '/ateliers/:id',               en: '/en/workshops/:id' },  // une session : détail, réservation, liste d'attente
+  { key: 'blog',     fr: '/blog',                        en: '/en/blog' },           // blog de l'atelier (activable dans l'admin)
+  { key: 'blogPost', fr: '/blog/:slug',                  en: '/en/blog/:slug' },     // un article
   { key: 'agenda',  fr: '/agenda',                        en: '/en/events' },         // marchés et salons (activable dans l'admin)
   { key: 'about',   fr: '/a-propos',                      en: '/en/about' },          // page « À propos » (activable dans l'admin)
   { key: 'faq',     fr: '/faq',                           en: '/en/faq' },            // questions fréquentes

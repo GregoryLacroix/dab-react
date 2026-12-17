@@ -31,6 +31,12 @@ try {
     const res = await fetch(`${API}/api/workshops`);
     if (res.ok) (await res.json()).data.forEach((w) => paths.push(`/ateliers/${w.id}`));
   } catch { /* sans les sessions : la page /ateliers suffit */ }
+  // Blog : liste et articles publiés, si le blog est activé
+  try {
+    const res = await fetch(`${API}/api/blog?perPage=100`);
+    const list = res.ok ? await res.json() : null;
+    if (list?.enabled) paths.push('/blog', ...(list.data ?? []).map((p) => `/blog/${p.slug}`));
+  } catch { /* blog indisponible : non listé */ }
   // Agenda des marchés : listé seulement s'il est activé dans le back-office
   try {
     const res = await fetch(`${API}/api/agenda`);

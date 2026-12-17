@@ -215,6 +215,15 @@ export const api = {
   },
 
   // --- Back-office « Clients » (admin, lecture seule)
+  blog: {
+    list: (page = 1, perPage = 12) => request('/api/blog', { query: { page, perPage } }),  // public : { enabled, data: [résumés], meta }
+    get: (slug) => request(`/api/blog/${encodeURIComponent(slug)}`),                       // public : article + « more »
+    adminList: () => request('/api/admin/blog'),
+    adminGet: (id) => request(`/api/admin/blog/${id}`),
+    create: (body) => request('/api/admin/blog', { method: 'POST', body }),
+    update: (id, body) => request(`/api/admin/blog/${id}`, { method: 'PUT', body }),
+    remove: (id) => request(`/api/admin/blog/${id}`, { method: 'DELETE' }),
+  },
   agenda: {
     list: () => request('/api/agenda'),                                                 // public : { enabled, data: [événements à venir] }
     adminList: (past = false) => request('/api/admin/agenda', { query: past ? { past: 1 } : {} }),

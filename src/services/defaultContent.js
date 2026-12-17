@@ -37,7 +37,7 @@ export const DEFAULT_CONTENT = {
   // Galet de l'accueil : 'animation' (peinture au scroll) ou 'photos' (une photo par étape)
   storyView: { mode: 'animation', images: ['', '', ''] },
   // Fonctionnalités activables depuis le back-office
-  features: { quotes: true, agenda: false },
+  features: { quotes: true, agenda: false, blog: false },
   // Emballage cadeau (option payante au panier, avec petit message)
   giftWrap: { enabled: false, price: 3 },
   bundles: { enabled: false, tiers: [{ minQty: 3, percent: 10 }, { minQty: 5, percent: 15 }] },
