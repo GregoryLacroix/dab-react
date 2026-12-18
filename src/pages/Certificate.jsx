@@ -7,6 +7,7 @@ import { api } from '../services/api.js';
 import useQuery from '../services/useQuery.js';
 import useSeo from '../services/seo.js';
 import { useI18n } from '../i18n/I18nProvider.jsx';
+import '@fontsource/great-vibes/400.css'; // écriture manuscrite de la signature (police hébergée sur le site, pas d'appel à Google)
 
 // Certificat d'authenticité : /certificat/{code} (anglais : /en/certificate/{code}) — page du QR code de la carte du colis, imprimable
 export default function CertificatePage() {
@@ -44,7 +45,13 @@ export default function CertificatePage() {
           {c.story && <p className="certificate__story">{c.story}</p>}
           <p className="certificate__statement">{t('cert.statement')}</p>
           <div className="certificate__foot">
-            {c.signature && <p className="certificate__signature">{c.signature}<small>Les galets d’Ambre</small></p>}
+            {c.signature && (
+              <p className="certificate__signature">
+                <span className="certificate__sign">{c.signature}</span>
+                <svg className="certificate__swash" viewBox="0 0 160 18" aria-hidden="true"><path d="M4 12 C 40 2, 80 18, 118 8 S 150 4, 156 10" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
+                <small>Les galets d’Ambre</small>
+              </p>
+            )}
             {qr && <img className="certificate__qr" src={qr} alt={t('cert.qrAlt')} />}
           </div>
         </article>

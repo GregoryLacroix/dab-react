@@ -388,8 +388,11 @@
 .certificate__technique, .certificate__story { margin: .5rem 0; white-space: pre-line; }
 .certificate__statement { margin: 1.25rem auto 0; max-width: 520px; font-style: italic; font-size: .95rem; }
 .certificate__foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-top: 1.5rem; }
-.certificate__signature { margin: 0; font-family: 'Brush Script MT', 'Segoe Script', cursive; font-size: 2rem; text-align: left; line-height: 1;
-  small { display: block; margin-top: .3rem; font-family: inherit; font-size: .75rem; font-style: normal; letter-spacing: .1em; text-transform: uppercase; font-family: system-ui, sans-serif; color: #8a6d3b; } }
+.certificate__signature { margin: 0; text-align: left; color: #5a3e1b;
+  small { display: block; margin-top: .2rem; font-family: system-ui, sans-serif; font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: #8a6d3b; } }
+// Signature manuscrite (police Great Vibes) légèrement inclinée, soulignée d'un trait de plume
+.certificate__sign { display: inline-block; padding: 0 .3rem; font-family: 'Great Vibes', 'Segoe Script', cursive; font-size: clamp(2.6rem, 7vw, 3.4rem); line-height: 1; transform: rotate(-4deg); transform-origin: left bottom; }
+.certificate__swash { display: block; width: 9rem; height: 1rem; margin: -.35rem 0 0 .6rem; color: #b08a4a; }
 .certificate__qr { width: 96px; height: 96px; margin-left: auto; }
 .certificate__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: 1.25rem; }
 .cert-list { margin: 0; padding-left: 1.2rem; li { margin-bottom: .35rem; } }

@@ -5,6 +5,7 @@ import { setContentCache, useContent } from '../../store/store.js';
 import { useDebounced } from '../usePaged.js';
 import { printCertificateCards, certificateUrl } from '../../services/certificateCard.js';
 import FeatureToggle from '../FeatureToggle.jsx';
+import '@fontsource/great-vibes/400.css'; // aperçu de la signature manuscrite
 import { Btn, Card, ErrorBox, Field, Loading, PageHeader, Pagination, inputCls } from '../ui.jsx';
 
 const when = (iso) => new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeZone: 'Europe/Paris' }).format(new Date(iso));
@@ -78,6 +79,7 @@ export default function CertificatesAdmin() {
           </Field>
           <Field label="Signature" hint="Votre prénom, affiché comme une signature" error={errors.signature}>
             <input className={inputCls} maxLength={60} value={settings.signature} onChange={(e) => setSettings({ ...settings, signature: e.target.value })} />
+            {settings.signature && <span className="mt-2 block -rotate-3 text-4xl leading-none text-amber-900" style={{ fontFamily: "'Great Vibes', cursive" }} aria-hidden="true">{settings.signature}</span>}
           </Field>
           <div className="sm:col-span-3"><Btn onClick={saveSettings} loading={busy === 'settings'}>Enregistrer les réglages</Btn></div>
         </Card>
