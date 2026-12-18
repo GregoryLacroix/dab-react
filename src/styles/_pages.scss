@@ -343,3 +343,31 @@
   strong { font-size: 1.35rem; letter-spacing: .08em; } }
 .referral__actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem; }
 .referral__rewards { margin: .5rem 0 0; padding-left: 1.2rem; li { margin-bottom: .25rem; } }
+
+// Galets voyageurs : règle du jeu, carte, liste, page d'un galet, carnet de voyage
+.travel-rules { list-style: none; margin: 1.5rem 0; padding: 0; display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  li { padding: 1rem; border: 1px solid $sand-200; border-radius: 14px; background: $surface; }
+  span { display: block; font-size: 1.6rem; margin-bottom: .3rem; } }
+.travel-stats { font-weight: 600; margin: .5rem 0 1rem; }
+.travel-map { width: 100%; border-radius: 16px; overflow: hidden; border: 1px solid $sand-200; margin: 1rem 0 1.5rem; z-index: 0; position: relative; }
+.travel-list { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.travel-card { display: flex; gap: .9rem; align-items: center; padding: .8rem; border: 1px solid $sand-200; border-radius: 14px; background: $surface; color: inherit; text-decoration: none;
+  &:hover { box-shadow: 0 6px 18px rgba(0, 0, 0, .07); }
+  img, &__noimg { flex: none; width: 76px; height: 76px; border-radius: 12px; object-fit: cover; }
+  &__noimg { display: grid; place-items: center; font-size: 2rem; background: $sand-200; }
+  &__body { display: grid; gap: .15rem; small { opacity: .8; } } }
+.traveler__head { display: grid; gap: 1.25rem; align-items: start; @media (min-width: 720px) { grid-template-columns: 260px 1fr; } }
+.traveler__img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 16px; }
+.traveler__code { margin: 0; font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; opacity: .75; }
+.traveler__story { white-space: pre-line; }
+.traveler__found { margin: 1.5rem 0 2rem; padding: 1.25rem; border: 2px dashed $accent; border-radius: 16px; background: $surface;
+  > p { margin: 0 0 .75rem; }
+  &--done { border-style: solid; } }
+.traveler__geo { display: grid; gap: .35rem; justify-items: start; small { opacity: .75; } }
+.travel-log { list-style: none; margin: 0; padding: 0 0 0 1.25rem; border-left: 3px dashed $sand-400; display: grid; gap: 1.1rem; }
+.travel-log__item { position: relative;
+  &::before { content: ''; position: absolute; left: calc(-1.25rem - 9px); top: .35rem; width: 14px; height: 14px; border-radius: 50%; background: $accent; border: 2px solid $surface; }
+  &--start::before { background: $sand-400; }
+  p { margin: .25rem 0 0; }
+  img { display: block; margin-top: .5rem; max-width: min(100%, 320px); border-radius: 12px; } }
+.travel-log__date { display: block; font-size: .85rem; opacity: .7; }

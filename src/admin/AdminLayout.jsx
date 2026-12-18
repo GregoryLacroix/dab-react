@@ -20,6 +20,7 @@ const links = [
   ['/admin/blog', 'Blog'],
   ['/admin/photos-clients', 'Photos clients'],
   ['/admin/parrainage', 'Parrainage'],
+  ['/admin/galets-voyageurs', 'Galets voyageurs'],
   ['/admin/devis', 'Devis'],
   ['/admin/alertes-stock', 'Alertes retour en stock'],
   ['/admin/newsletter', 'Newsletter'],
@@ -43,6 +44,7 @@ const BADGES = {
   '/admin/avis': ['reviews', 'Avis à modérer'],
   '/admin/alertes-stock': ['stockAlerts', 'Produits attendus par des clients'],
   '/admin/photos-clients': ['customerPhotos', 'Photos de clients à valider'],
+  '/admin/galets-voyageurs': ['travelers', 'Photos de galets voyageurs à valider'],
 };
 
 export default function AdminLayout() {

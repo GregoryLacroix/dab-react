@@ -55,6 +55,7 @@ export default function Footer() {
           {features?.agenda && <Link to={l('/agenda')}>{t('nav.agenda')}</Link>}
           {features?.blog && <Link to={l('/blog')}>{t('nav.blog')}</Link>}
           {features?.customerPhotos && <Link to={l('/vos-galets')}>{t('nav.customerPhotos')}</Link>}
+          {features?.travelers && <Link to={l('/galets-voyageurs')}>{t('nav.travelers')}</Link>}
           <Link to={l('/carte-cadeau')}>{t('nav.giftCard')}</Link>
           {quotes && <Link to={l('/devis')}>{t('footer.quote')}</Link>}
           {canInstall && <button type="button" className="link-btn" onClick={install}>{t('pwa.install')}</button>}

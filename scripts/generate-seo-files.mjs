@@ -48,6 +48,12 @@ try {
     const list = res.ok ? await res.json() : null;
     if (list?.enabled) paths.push('/blog', ...(list.data ?? []).map((p) => `/blog/${p.slug}`));
   } catch { /* blog indisponible : non listé */ }
+  // Galets voyageurs : la page et celle de chaque galet, si la rubrique est activée
+  try {
+    const res = await fetch(`${API}/api/travelers`);
+    const list = res.ok ? await res.json() : null;
+    if (list?.enabled) paths.push('/galets-voyageurs', ...(list.data ?? []).map((p) => `/galet-voyageur/${p.code}`));
+  } catch { /* rubrique indisponible : non listée */ }
   // « Vos galets chez vous » : listé si la rubrique est activée
   try {
     const res = await fetch(`${API}/api/customer-photos?perPage=1`);

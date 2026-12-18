@@ -29,6 +29,8 @@ const Workshops = lazy(() => import('./pages/Workshops.jsx'));
 const Agenda = lazy(() => import('./pages/Agenda.jsx'));
 const Blog = lazy(() => import('./pages/Blog.jsx'));
 const CustomerPhotos = lazy(() => import('./pages/CustomerPhotos.jsx'));
+const Travelers = lazy(() => import('./pages/Travelers.jsx'));
+const Traveler = lazy(() => import('./pages/Traveler.jsx'));
 const BlogPost = lazy(() => import('./pages/BlogPost.jsx'));
 const WorkshopView = lazy(() => import('./pages/WorkshopView.jsx'));
 const Contact = lazy(() => import('./pages/Contact.jsx'));
@@ -47,7 +49,7 @@ const AdminRoutes = lazy(() => import('./admin/AdminRoutes.jsx'));
 
 // Chaque page existe en français (/produits) et en anglais (/en/shop) : les adresses viennent de i18n/routes.js
 const PAGES = {
-  home: <Home />, shop: <Products />, product: <ProductView />, cart: <Cart />, gallery: <Gallery />, tracking: <Tracking />, faq: <Faq />, about: <About />, giftCard: <GiftCard />, workshops: <Workshops />, workshop: <WorkshopView />, agenda: <Agenda />, blog: <Blog />, blogPost: <BlogPost />, customerPhotos: <CustomerPhotos />, order: <OrderResult />, contact: <Contact />,
+  home: <Home />, shop: <Products />, product: <ProductView />, cart: <Cart />, gallery: <Gallery />, tracking: <Tracking />, faq: <Faq />, about: <About />, giftCard: <GiftCard />, workshops: <Workshops />, workshop: <WorkshopView />, agenda: <Agenda />, blog: <Blog />, blogPost: <BlogPost />, customerPhotos: <CustomerPhotos />, travelers: <Travelers />, traveler: <Traveler />, order: <OrderResult />, contact: <Contact />,
   login: <Login />, oauth: <OAuthReturn />, twofactor: <TwoFactorVerify />, quote: <QuoteRequest />, quotePay: <QuotePay />, forgot: <ForgotPassword />, reset: <ResetPassword />, register: <Register />, account: <Account />, favorites: <Favorites />,
   legal: <LegalNotice />, privacy: <Privacy />, terms: <Terms />, error: <ServerError />,
 };

@@ -216,6 +216,22 @@ export const api = {
   },
 
   // --- Back-office « Clients » (admin, lecture seule)
+  travelers: {
+    list: () => request('/api/travelers'),                                             // public : { enabled, data: [galets + points] }
+    get: (code) => request(`/api/travelers/${encodeURIComponent(code)}`),              // public : galet + découvertes
+    found: (code, d) => {                                                              // public : « J'ai trouvé ce galet » (multipart)
+      const form = new FormData();
+      for (const [k, v] of Object.entries(d)) if (v !== null && v !== undefined && v !== '') form.append(k, v instanceof File ? v : String(v));
+      return request(`/api/travelers/${encodeURIComponent(code)}/sightings`, { method: 'POST', form });
+    },
+    adminList: () => request('/api/admin/travelers'),
+    create: (body) => request('/api/admin/travelers', { method: 'POST', body }),
+    update: (id, body) => request(`/api/admin/travelers/${id}`, { method: 'PUT', body }),
+    remove: (id) => request(`/api/admin/travelers/${id}`, { method: 'DELETE' }),
+    sightings: (pending = false) => request('/api/admin/travelers/sightings', { query: pending ? { pending: 1 } : {} }),
+    moderate: (id, body) => request(`/api/admin/travelers/sightings/${id}`, { method: 'PATCH', body }),
+    removeSighting: (id) => request(`/api/admin/travelers/sightings/${id}`, { method: 'DELETE' }),
+  },
   referral: {
     admin: () => request('/api/admin/referral'),                                          // { enabled, settings, data: [commandes de filleuls] }
   },

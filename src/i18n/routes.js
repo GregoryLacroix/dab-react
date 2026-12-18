@@ -12,6 +12,8 @@ export const ROUTES = [
   { key: 'gallery', fr: '/realisations',                  en: '/en/gallery' },        // galerie des fresques réalisées
   { key: 'workshops', fr: '/ateliers',                   en: '/en/workshops' },      // ateliers de peinture : dates et réservation
   { key: 'workshop',  fr: '/ateliers/:id',               en: '/en/workshops/:id' },  // une session : détail, réservation, liste d'attente
+  { key: 'travelers', fr: '/galets-voyageurs',            en: '/en/travelling-pebbles' },        // galets voyageurs (activable)
+  { key: 'traveler',  fr: '/galet-voyageur/:code',         en: '/en/travelling-pebble/:code' },   // page du QR code d'un galet
   { key: 'customerPhotos', fr: '/vos-galets',             en: '/en/your-pebbles' },   // photos des clients (activable dans l'admin)
   { key: 'blog',     fr: '/blog',                        en: '/en/blog' },           // blog de l'atelier (activable dans l'admin)
   { key: 'blogPost', fr: '/blog/:slug',                  en: '/en/blog/:slug' },     // un article
