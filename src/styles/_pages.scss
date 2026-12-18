@@ -403,7 +403,7 @@
 
 // Trouveur de cadeau : encart d'accueil, questions une à une (grandes cartes), résultats
 .gift-teaser { padding-block: 1.5rem; }
-.gift-teaser__inner { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; padding: 1.25rem 1.5rem; border-radius: 18px; background: $surface; border: 1px solid $sand-200; border-left: 6px solid $accent; }
+.gift-teaser__inner { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; padding: 1.25rem 1.5rem; border-radius: 18px; background: $surface; border: 1px solid $sand-200; }
 .gift-teaser__icon { font-size: 2.4rem; line-height: 1; }
 .gift-teaser__text { flex: 1 1 18rem; h2 { margin: 0 0 .25rem; font-size: 1.35rem; } p { margin: 0; } }
 
