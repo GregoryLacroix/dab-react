@@ -371,3 +371,29 @@
   p { margin: .25rem 0 0; }
   img { display: block; margin-top: .5rem; max-width: min(100%, 320px); border-radius: 12px; } }
 .travel-log__date { display: block; font-size: .85rem; opacity: .7; }
+
+// Certificat d'authenticité (/certificat/{code}) : fond clair et couleurs fixes, imprimable
+.certificate { max-width: 720px; margin: 0 auto; padding: clamp(1.5rem, 5vw, 3rem); text-align: center; background: #fffdf8; color: #2b2118;
+  border: 2px solid #c9a96e; border-radius: 18px; box-shadow: inset 0 0 0 8px #fffdf8, inset 0 0 0 9px #e6d4ae;
+  h1 { margin: .4rem 0; color: #2b2118; font-size: clamp(1.6rem, 4vw, 2.2rem); }
+  &--revoked { opacity: .75; } }
+.certificate__kicker { margin: 0; font-size: .8rem; letter-spacing: .25em; text-transform: uppercase; color: #8a6d3b; }
+.certificate__seal { display: inline-block; margin: .8rem 0 .2rem; padding: .3rem .9rem; border-radius: 999px; background: #f3e7cf; color: #6b4e1d; font-weight: 600; font-size: .9rem;
+  &--off { background: #f8d7da; color: #842029; } }
+.certificate__custom { margin: 0; font-style: italic; }
+.certificate__img { display: block; width: min(100%, 300px); aspect-ratio: 1; object-fit: cover; margin: 1.25rem auto; border-radius: 50%; border: 4px solid #f3e7cf; }
+.certificate__facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: .75rem; margin: 1.25rem 0; padding: 1rem 0; border-block: 1px solid #e6d4ae;
+  dt { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: #8a6d3b; } dd { margin: .15rem 0 0; font-weight: 600; } }
+.certificate__mono { font-family: ui-monospace, monospace; letter-spacing: .1em; }
+.certificate__technique, .certificate__story { margin: .5rem 0; white-space: pre-line; }
+.certificate__statement { margin: 1.25rem auto 0; max-width: 520px; font-style: italic; font-size: .95rem; }
+.certificate__foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-top: 1.5rem; }
+.certificate__signature { margin: 0; font-family: 'Brush Script MT', 'Segoe Script', cursive; font-size: 2rem; text-align: left; line-height: 1;
+  small { display: block; margin-top: .3rem; font-family: inherit; font-size: .75rem; font-style: normal; letter-spacing: .1em; text-transform: uppercase; font-family: system-ui, sans-serif; color: #8a6d3b; } }
+.certificate__qr { width: 96px; height: 96px; margin-left: auto; }
+.certificate__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: 1.25rem; }
+.cert-list { margin: 0; padding-left: 1.2rem; li { margin-bottom: .35rem; } }
+@media print {
+  .header, .footer, .certificate__actions, .cookie-banner, .announcement { display: none !important; }
+  .certificate { box-shadow: none; margin: 0 auto; }
+}

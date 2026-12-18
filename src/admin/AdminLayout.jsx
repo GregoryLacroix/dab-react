@@ -21,6 +21,7 @@ const links = [
   ['/admin/photos-clients', 'Photos clients'],
   ['/admin/parrainage', 'Parrainage'],
   ['/admin/galets-voyageurs', 'Galets voyageurs'],
+  ['/admin/certificats', 'Certificats'],
   ['/admin/devis', 'Devis'],
   ['/admin/alertes-stock', 'Alertes retour en stock'],
   ['/admin/newsletter', 'Newsletter'],

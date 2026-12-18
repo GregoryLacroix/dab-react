@@ -146,7 +146,8 @@ export const api = {
     removeFavorite: (id) => request(`/api/auth/me/favorites/${id}`, { method: 'DELETE' }),
     orders: () => request('/api/auth/me/orders'),                                            // mes commandes : { items: [commande…] }
     quotes: () => request('/api/auth/me/quotes'),
-    referral: () => request('/api/auth/me/referral'),                                        // parrainage : { enabled, code, settings, referred, rewards }                                            // mes devis de fresque : { items: [devis… + token] }
+    referral: () => request('/api/auth/me/referral'),
+    certificates: () => request('/api/auth/me/certificates'),                                // certificats d'authenticité : { enabled, data }                                        // parrainage : { enabled, code, settings, referred, rewards }                                            // mes devis de fresque : { items: [devis… + token] }
     export: () => request('/api/auth/me/export'),                                          // copie de mes données
     remove: (credentials) => request('/api/auth/me', { method: 'DELETE', body: credentials }), // supprimer mon compte : { password } (ou { email } pour un compte Google/Facebook)
   },
@@ -216,6 +217,12 @@ export const api = {
   },
 
   // --- Back-office « Clients » (admin, lecture seule)
+  certificates: {
+    get: (code) => request(`/api/certificates/${encodeURIComponent(code)}`),          // public : page du certificat
+    adminList: (q = {}) => request('/api/admin/certificates', { query: q }),            // { enabled, settings, data, meta }
+    update: (id, body) => request(`/api/admin/certificates/${id}`, { method: 'PUT', body }),
+    issue: (order) => request('/api/admin/certificates/issue', { method: 'POST', body: { order } }),
+  },
   travelers: {
     list: () => request('/api/travelers'),                                             // public : { enabled, data: [galets + points] }
     get: (code) => request(`/api/travelers/${encodeURIComponent(code)}`),              // public : galet + découvertes

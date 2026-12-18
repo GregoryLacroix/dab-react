@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import MyPhotos from '../components/MyPhotos.jsx';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import Button from '../components/ui/Button.jsx';
 import TwoFactorCard from '../components/ui/TwoFactorCard.jsx';
 import FormField from '../components/ui/FormField.jsx';
@@ -228,6 +228,7 @@ export default function Account() {
           <Quotes />
           <AccountPhotos />
           <Referral />
+          <Certificates />
 
           <div className="account__card">
             <h2>{t('account.infoTitle')}</h2>
@@ -460,6 +461,26 @@ function Referral() {
           ))}
         </ul>
       )}
+    </div>
+  );
+}
+
+// Certificats d'authenticité des pièces achetées (carte masquée si l'option est désactivée ou s'il n'y en a pas)
+function Certificates() {
+  const { t, l } = useI18n();
+  const [list, setList] = useState(null);
+  useEffect(() => { api.account.certificates().then((r) => setList(r.data ?? []), () => setList([])); }, []); // GET /api/auth/me/certificates
+  if (!list?.length) return null;
+  return (
+    <div className="account__card">
+      <h2>{t('cert.accountTitle')}</h2>
+      <ul className="cert-list">
+        {list.map((c) => (
+          <li key={c.code}>
+            <Link to={l(`/certificat/${c.code}`)}>{c.piece}</Link> <small>— n° {c.number} · {c.order}</small>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
