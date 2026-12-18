@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import Button from '../components/ui/Button.jsx';
+import WaveDivider from '../components/effects/WaveDivider.jsx';
 import { PageLoader } from '../components/ui/Loaders.jsx';
 import { useCart } from '../context/CartContext.jsx';
 import { api } from '../services/api.js';
@@ -68,12 +69,17 @@ export default function OrderResult() {
     );
   }
   if (result.paid) {
+    // Moment de joie : les vagues de couleurs encadrent le message (en haut à l'envers, en bas celles du pied de page)
     return (
-      <section className="section container empty">
-        <h1>{t('cart.thanksTitle')}</h1>
-        <p>{t('order.paidText', { id: result.id, total: money(result.total), email: result.customer.email })}</p>
-        {shop}
-      </section>
+      <>
+        <WaveDivider flip />
+        <section className="section container empty order-thanks">
+          <p className="order-thanks__icon" aria-hidden="true">🎉</p>
+          <h1>{t('cart.thanksTitle')}</h1>
+          <p>{t('order.paidText', { id: result.id, total: money(result.total), email: result.customer.email })}</p>
+          {shop}
+        </section>
+      </>
     );
   }
   if (result.status === 'annulée') {

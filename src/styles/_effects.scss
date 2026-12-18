@@ -127,6 +127,8 @@ main { flex: 1; }
   &__c { fill: $sand-100; transform: translateX(calc((var(--p, .5) - .5) * 24%)); } }
 // Pas de trait gris entre la vague et ce qui suit (footer, bande de l'accueil) : la vague s'y fond
 .waves + .footer, .waves + .section--band { border-top: 0; }
+// Vagues à l'envers sous le menu : la bande pleine prend la couleur du menu, les couleurs pendent vers le message
+.waves--flip { transform: scaleY(-1); margin: -1px 0 0; .waves__c { fill: $sand-50; } }
 
 // ===== Cartes : inclinaison 3D + zoom image
 .pcard { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
