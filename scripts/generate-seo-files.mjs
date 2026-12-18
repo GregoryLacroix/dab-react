@@ -41,6 +41,7 @@ try {
     for (const [key, path] of [['quotes', '/devis'], ['realisations', '/realisations']]) {
       if (features[key] === false && paths.includes(path)) paths.splice(paths.indexOf(path), 1);
     }
+    if (features.giftFinder) paths.push('/trouver-un-cadeau'); // trouveur de cadeau activé
   } catch { /* contenu indisponible : liste par défaut */ }
   // Blog : liste et articles publiés, si le blog est activé
   try {

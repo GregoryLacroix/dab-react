@@ -217,6 +217,9 @@ export const api = {
   },
 
   // --- Back-office « Clients » (admin, lecture seule)
+  giftFinder: {
+    suggest: (body) => request('/api/gift-finder', { method: 'POST', body }), // { picks, budget, personalized } -> { enabled, fallback, data }
+  },
   certificates: {
     get: (code) => request(`/api/certificates/${encodeURIComponent(code)}`),          // public : page du certificat
     adminList: (q = {}) => request('/api/admin/certificates', { query: q }),            // { enabled, settings, data, meta }

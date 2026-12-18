@@ -22,6 +22,7 @@ const links = [
   ['/admin/parrainage', 'Parrainage'],
   ['/admin/galets-voyageurs', 'Galets voyageurs'],
   ['/admin/certificats', 'Certificats'],
+  ['/admin/trouveur-cadeau', 'Trouveur de cadeau'],
   ['/admin/devis', 'Devis'],
   ['/admin/alertes-stock', 'Alertes retour en stock'],
   ['/admin/newsletter', 'Newsletter'],

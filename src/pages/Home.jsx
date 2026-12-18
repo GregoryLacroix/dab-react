@@ -9,6 +9,7 @@ import FeaturedReviews from '../components/FeaturedReviews.jsx';
 import Trust from '../components/ui/Trust.jsx';
 import Announcement from '../components/ui/Announcement.jsx';
 import NextMarket from '../components/NextMarket.jsx';
+import GiftFinderTeaser from '../components/GiftFinderTeaser.jsx';
 import HomePhotos from '../components/HomePhotos.jsx';
 import Marquee from '../components/effects/Marquee.jsx';
 import PaintStory from '../components/effects/PaintStory.jsx';
@@ -87,6 +88,7 @@ export default function Home() {
       </section>
 
       <NextMarket />
+      <GiftFinderTeaser />
       <HomePhotos />
       <FeaturedReviews />
 

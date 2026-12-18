@@ -37,7 +37,9 @@ export const DEFAULT_CONTENT = {
   // Galet de l'accueil : 'animation' (peinture au scroll) ou 'photos' (une photo par étape)
   storyView: { mode: 'animation', images: ['', '', ''] },
   // Fonctionnalités activables depuis le back-office
-  features: { quotes: true, workshops: true, realisations: true, agenda: false, blog: false, customerPhotos: false, referral: false, travelers: false, certificates: false },
+  features: { quotes: true, workshops: true, realisations: true, agenda: false, blog: false, customerPhotos: false, referral: false, travelers: false, certificates: false, giftFinder: false },
+  // Trouveur de cadeau : les questions par défaut viennent de l'API (SiteContent)
+  giftFinder: { title: 'Trouver le cadeau idéal', titleEn: 'Find the perfect gift', intro: '', introEn: '', askBudget: true, askPersonalized: true, questions: [] },
   // Certificats d'authenticité : technique par défaut et signature
   certificate: { technique: 'Peint à la main à l’acrylique, détails au feutre Posca, vernis de protection.', signature: 'Ambre' },
   // Parrainage : remise du filleul (%), minimum de commande (€), bon offert au parrain (€)
@@ -161,6 +163,7 @@ export const withContentDefaults = (c) => ({
   announcement: { ...DEFAULT_CONTENT.announcement, ...c?.announcement },
   referral: { ...DEFAULT_CONTENT.referral, ...c?.referral },
   certificate: { ...DEFAULT_CONTENT.certificate, ...c?.certificate },
+  giftFinder: { ...DEFAULT_CONTENT.giftFinder, ...c?.giftFinder },
   features: { ...DEFAULT_CONTENT.features, ...c?.features },
   giftWrap: { ...DEFAULT_CONTENT.giftWrap, ...c?.giftWrap },
   bundles: { ...DEFAULT_CONTENT.bundles, ...c?.bundles, tiers: c?.bundles?.tiers ?? DEFAULT_CONTENT.bundles.tiers },
