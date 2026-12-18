@@ -125,6 +125,8 @@ main { flex: 1; }
   &__a { transform: translateX(calc((var(--p, .5) - .5) * 14%)); }
   &__b { opacity: .8; transform: translateX(calc((.5 - var(--p, .5)) * 18%)); }
   &__c { fill: $sand-100; transform: translateX(calc((var(--p, .5) - .5) * 24%)); } }
+// Pas de trait gris entre la vague et ce qui suit (footer, bande de l'accueil) : la vague s'y fond
+.waves + .footer, .waves + .section--band { border-top: 0; }
 
 // ===== Cartes : inclinaison 3D + zoom image
 .pcard { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
