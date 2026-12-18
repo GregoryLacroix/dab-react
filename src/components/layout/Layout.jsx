@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import Header from './Header.jsx';
 import Footer from './Footer.jsx';
 import ScrollProgress from '../effects/ScrollProgress.jsx';
+import WaveDivider from '../effects/WaveDivider.jsx';
 import CartDrawer from '../ui/CartDrawer.jsx';
 import { rememberReferral } from '../../services/referral.js';
 import { trackPageView } from '../../config/consent.js';
@@ -16,6 +17,7 @@ export default function Layout() {
   const { pathname, search } = useLocation();
   useEffect(() => { rememberReferral(search); }, [search]); // lien de parrainage : /?parrain=CODE
   const { t } = useI18n();
+  const isHome = /^\/(en\/?)?$/.test(pathname); // l'accueil a déjà ses vagues (avant la dernière bande)
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
@@ -34,6 +36,7 @@ export default function Layout() {
           <Suspense fallback={<PageLoader />}><Outlet /></Suspense>
         </RouteErrorBoundary>
       </main>
+      {!isHome && <WaveDivider />}
       <Footer />
       <CartDrawer />
       <CookieBanner />
