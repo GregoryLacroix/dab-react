@@ -37,7 +37,7 @@ export const DEFAULT_CONTENT = {
   // Galet de l'accueil : 'animation' (peinture au scroll) ou 'photos' (une photo par étape)
   storyView: { mode: 'animation', images: ['', '', ''] },
   // Fonctionnalités activables depuis le back-office
-  features: { quotes: true, workshops: true, realisations: true, agenda: false, blog: false, customerPhotos: false, referral: false, travelers: false, certificates: false, giftFinder: false },
+  features: { quotes: true, workshops: true, realisations: true, agenda: false, blog: false, customerPhotos: false, referral: false, travelers: false, certificates: false, giftFinder: false, progress: false },
   // Trouveur de cadeau : les questions par défaut viennent de l'API (SiteContent)
   giftFinder: { title: 'Trouver le cadeau idéal', titleEn: 'Find the perfect gift', intro: '', introEn: '', askBudget: true, askPersonalized: true, questions: [] },
   // Certificats d'authenticité : technique par défaut et signature

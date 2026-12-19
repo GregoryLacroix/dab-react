@@ -228,6 +228,7 @@ export default function Account() {
           <Quotes />
           <AccountPhotos />
           <Referral />
+          <ProgressBooks />
           <Certificates />
 
           <div className="account__card">
@@ -478,6 +479,28 @@ function Certificates() {
         {list.map((c) => (
           <li key={c.code}>
             <Link to={l(`/certificat/${c.code}`)}>{c.piece}</Link> <small>— n° {c.number} · {c.order}</small>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+// Carnets de suivi : la fabrication de ses créations, étape par étape (carte masquée si l'option est désactivée ou s'il n'y en a pas)
+function ProgressBooks() {
+  const { t, l, date } = useI18n();
+  const [list, setList] = useState(null);
+  useEffect(() => { api.account.progress().then((r) => setList(r.data ?? []), () => setList([])); }, []); // GET /api/auth/me/progress
+  if (!list?.length) return null;
+  return (
+    <div className="account__card">
+      <h2>📖 {t('progress.accountTitle')}</h2>
+      <p>{t('progress.accountText')}</p>
+      <ul className="cert-list">
+        {list.map((b) => (
+          <li key={b.token}>
+            <Link to={l(`/carnet/${b.token}`)}>{b.title}</Link>{' '}
+            <small>— {b.reference} · {t('progress.accountMeta', { n: b.entries.length, date: date(b.updatedAt) })}</small>
           </li>
         ))}
       </ul>

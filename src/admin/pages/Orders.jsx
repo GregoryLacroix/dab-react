@@ -1,5 +1,5 @@
 import { Fragment, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { api, fieldErrors } from '../../services/api.js';
 import { ORDER_STATUSES } from '../../store/store.js';
 import usePaged, { useDebounced } from '../usePaged.js';
@@ -197,6 +197,7 @@ export default function Orders() {
                               {o.invoice?.available && <Btn variant="ghost" onClick={() => downloadDoc(o, 'invoice')}>Facture PDF</Btn>}
                               {o.creditNote?.available && <Btn variant="ghost" onClick={() => downloadDoc(o, 'creditNote')}>Avoir PDF</Btn>}
                               {o.payment?.paidAt && o.payment.refundable > 0 && <Btn variant="danger" onClick={() => setRefunding(o)}>Rembourser…</Btn>}
+                              {o.payment?.paidAt && <Link className="self-center text-sm underline" to={`/admin/carnets?ref=${o.id}`}>Carnet de suivi</Link>}
                             </div>
                           </div>
                           <div>

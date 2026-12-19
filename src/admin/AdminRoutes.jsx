@@ -23,6 +23,7 @@ import ReferralAdmin from './pages/ReferralAdmin.jsx';
 import TravelersAdmin from './pages/TravelersAdmin.jsx';
 import CertificatesAdmin from './pages/CertificatesAdmin.jsx';
 import GiftFinderAdmin from './pages/GiftFinderAdmin.jsx';
+import ProgressAdmin from './pages/ProgressAdmin.jsx';
 import Messages from './pages/Messages.jsx';
 import Quotes from './pages/Quotes.jsx';
 import Faq from './pages/Faq.jsx';
@@ -64,6 +65,7 @@ export default function AdminRoutes() {
           <Route path="galets-voyageurs" element={<TravelersAdmin />} />
           <Route path="certificats" element={<CertificatesAdmin />} />
           <Route path="trouveur-cadeau" element={<GiftFinderAdmin />} />
+          <Route path="carnets" element={<ProgressAdmin />} />
           <Route path="retours" element={<Returns />} />
           <Route path="devis" element={<Quotes />} />
           <Route path="messages" element={<Messages />} />

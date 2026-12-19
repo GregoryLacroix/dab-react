@@ -147,7 +147,8 @@ export const api = {
     orders: () => request('/api/auth/me/orders'),                                            // mes commandes : { items: [commande…] }
     quotes: () => request('/api/auth/me/quotes'),
     referral: () => request('/api/auth/me/referral'),
-    certificates: () => request('/api/auth/me/certificates'),                                // certificats d'authenticité : { enabled, data }                                        // parrainage : { enabled, code, settings, referred, rewards }                                            // mes devis de fresque : { items: [devis… + token] }
+    certificates: () => request('/api/auth/me/certificates'),
+    progress: () => request('/api/auth/me/progress'),                                        // carnets de suivi : { enabled, data }                                // certificats d'authenticité : { enabled, data }                                        // parrainage : { enabled, code, settings, referred, rewards }                                            // mes devis de fresque : { items: [devis… + token] }
     export: () => request('/api/auth/me/export'),                                          // copie de mes données
     remove: (credentials) => request('/api/auth/me', { method: 'DELETE', body: credentials }), // supprimer mon compte : { password } (ou { email } pour un compte Google/Facebook)
   },
@@ -217,6 +218,20 @@ export const api = {
   },
 
   // --- Back-office « Clients » (admin, lecture seule)
+  progress: {
+    get: (token) => request(`/api/progress/${encodeURIComponent(token)}`),             // public : carnet (lien secret)
+    adminList: (q = {}) => request('/api/admin/progress', { query: q }),                // { enabled, data, meta }
+    lookup: (ref) => request('/api/admin/progress/lookup', { query: { ref } }),         // { reference, kind, title, customer, book }
+    add: (d) => {                                                                       // { ref, step, message, notify, photo } -> carnet
+      const form = new FormData();
+      for (const [k, v] of Object.entries(d)) if (v !== null && v !== undefined && v !== '') form.append(k, v instanceof File ? v : String(v));
+      return request('/api/admin/progress/entries', { method: 'POST', form });
+    },
+    update: (id, body) => request(`/api/admin/progress/entries/${id}`, { method: 'PUT', body }),
+    remove: (id) => request(`/api/admin/progress/entries/${id}`, { method: 'DELETE' }),
+    notify: (id) => request(`/api/admin/progress/entries/${id}/notify`, { method: 'POST' }),
+    rename: (id, title) => request(`/api/admin/progress/${id}`, { method: 'PUT', body: { title } }),
+  },
   giftFinder: {
     suggest: (body) => request('/api/gift-finder', { method: 'POST', body }), // { picks, budget, personalized } -> { enabled, fallback, data }
   },

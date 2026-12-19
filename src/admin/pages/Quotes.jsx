@@ -1,4 +1,5 @@
 import { Fragment, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { notifyQuotesChanged } from '../../store/store.js';
 import { api, fieldErrors } from '../../services/api.js';
 import { saveBlob } from '../../services/download.js';
@@ -108,6 +109,7 @@ function QuoteDetail({ q, onChanged, onDeleted }) {
               Enregistrer le nouveau prix
             </Btn>
           )}
+          {q.depositPaidAt && <Link className="self-center text-sm underline" to={`/admin/carnets?ref=${q.id}`}>Carnet de suivi</Link>}
           {q.depositPaidAt && (
             <Btn variant="ghost" loading={busy === 'inv-deposit'} onClick={() => getInvoice('deposit')}>Facture d’acompte{q.depositInvoice ? ` ${q.depositInvoice}` : ''}</Btn>
           )}
