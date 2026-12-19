@@ -1034,4 +1034,7 @@ export default {
   'progress.accountTitle': 'Mes carnets de suivi',
   'progress.accountText': 'Suivez la fabrication de vos créations, étape par étape.',
   'progress.accountMeta': '{n} étape(s), mis à jour le {date}',
+  'cert.makingTitle': 'La naissance de la pièce',
+  'cert.makingText': 'Les étapes de sa création dans l’atelier, de l’esquisse au vernis.',
+  'cert.makingAlt': 'Étape « {step} » de la création',
 };

@@ -7,12 +7,13 @@ import { api } from '../services/api.js';
 import useQuery from '../services/useQuery.js';
 import useSeo from '../services/seo.js';
 import { useI18n } from '../i18n/I18nProvider.jsx';
+import { stepOf } from '../services/progressSteps.js';
 import '@fontsource/great-vibes/400.css'; // écriture manuscrite de la signature (police hébergée sur le site, pas d'appel à Google)
 
 // Certificat d'authenticité : /certificat/{code} (anglais : /en/certificate/{code}) — page du QR code de la carte du colis, imprimable
 export default function CertificatePage() {
   const { code } = useParams();
-  const { t, l, date } = useI18n();
+  const { t, l, date, lang } = useI18n();
   const query = useQuery(() => api.certificates.get(code), [code]); // GET /api/certificates/{code}
   const c = query.data;
   const [qr, setQr] = useState(null);
@@ -55,6 +56,25 @@ export default function CertificatePage() {
             {qr && <img className="certificate__qr" src={qr} alt={t('cert.qrAlt')} />}
           </div>
         </article>
+        {/* Making-of : les photos du carnet de suivi de la commande, de l'esquisse au vernis */}
+        {c.makingOf?.length > 0 && (
+          <section className="certificate-making" aria-labelledby="making-title">
+            <h2 id="making-title">{t('cert.makingTitle')}</h2>
+            <p>{t('cert.makingText')}</p>
+            <ol className="certificate-making__list">
+              {c.makingOf.map((m, i) => {
+                const s = stepOf(m.step);
+                return (
+                  <li key={`${m.image}-${i}`}>
+                    <a href={m.image} target="_blank" rel="noreferrer"><img src={m.image} alt={t('cert.makingAlt', { step: s[lang] ?? s.fr })} loading="lazy" /></a>
+                    <span className="certificate-making__step">{s.emoji} {s[lang] ?? s.fr}</span>
+                    <time dateTime={m.createdAt}>{date(m.createdAt)}</time>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+        )}
         <div className="certificate__actions">
           <Button variant="ghost" onClick={() => window.print()}>{t('cert.print')}</Button>
           {c.productId && <Link className="btn btn--ghost" to={l(`/produits/${c.productId}`)}>{t('cert.seePiece')}</Link>}

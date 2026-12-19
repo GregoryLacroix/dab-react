@@ -1034,4 +1034,7 @@ export default {
   'progress.accountTitle': 'My progress books',
   'progress.accountText': 'Follow the making of your creations, step by step.',
   'progress.accountMeta': '{n} step(s), updated on {date}',
+  'cert.makingTitle': 'The making of this piece',
+  'cert.makingText': 'The steps of its creation in the workshop, from sketch to varnish.',
+  'cert.makingAlt': '“{step}” step of the creation',
 };

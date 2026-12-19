@@ -397,7 +397,7 @@
 .certificate__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: 1.25rem; }
 .cert-list { margin: 0; padding-left: 1.2rem; li { margin-bottom: .35rem; } }
 @media print {
-  .header, .footer, .waves, .certificate__actions, .cookie-banner, .announcement { display: none !important; }
+  .header, .footer, .waves, .certificate__actions, .certificate-making, .cookie-banner, .announcement { display: none !important; }
   .certificate { box-shadow: none; margin: 0 auto; }
 }
 
@@ -458,3 +458,13 @@
   &__photo img { display: block; width: 100%; max-height: 460px; object-fit: cover; border-radius: 12px; }
   &__msg { margin: .6rem 0 0; white-space: pre-line; } }
 @media (max-width: 560px) { .progress-steps li { font-size: .7rem; } .progress-steps__dot { width: 2rem; height: 2rem; font-size: 1rem; } .progress-steps li:not(:last-child)::after { top: 1rem; left: calc(50% + 1.15rem); right: calc(-50% + 1.15rem); } }
+
+// Certificat : making-of (photos du carnet de suivi), sous le certificat ; pas imprimé
+.certificate-making { max-width: 720px; margin: 2rem auto 0; text-align: center;
+  h2 { margin: 0 0 .25rem; font-size: 1.4rem; } > p { margin: 0 0 1rem; color: $ink-soft; } }
+.certificate-making__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .75rem; margin: 0; padding: 0; list-style: none;
+  li { display: flex; flex-direction: column; gap: .2rem; font-size: .85rem; }
+  img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; border: 3px solid $surface; box-shadow: 0 2px 8px rgba(0, 0, 0, .08); transition: transform .2s ease; }
+  a:hover img { transform: rotate(-1.5deg) scale(1.02); }
+  time { color: $ink-soft; font-size: .8rem; } }
+.certificate-making__step { font-weight: 600; }

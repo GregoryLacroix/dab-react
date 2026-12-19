@@ -21,7 +21,7 @@ export default function ProgressAdmin() {
       <PageHeader title="Carnets de suivi" />
       <FeatureToggle feature="progress" label="Proposer des carnets de suivi" onChanged={() => list.reload()}>
         Activé : vous publiez les étapes de fabrication d’une commande ou d’une fresque (photo + petit mot). Le client les suit dans « Mon compte » ou par le lien reçu par e-mail,
-        et il est prévenu à chaque nouvelle étape si vous le souhaitez. Désactivé : les carnets ne sont plus visibles par les clients (rien n’est supprimé).
+        et il est prévenu à chaque nouvelle étape si vous le souhaitez. Si les certificats d’authenticité sont activés, les photos (sans les petits mots) apparaissent aussi en « making-of » sur la page du certificat. Désactivé : les carnets ne sont plus visibles par les clients (rien n’est supprimé).
       </FeatureToggle>
 
       <Card className="mb-6 p-5">
