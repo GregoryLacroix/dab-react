@@ -1037,4 +1037,9 @@ export default {
   'cert.makingTitle': 'La naissance de la pièce',
   'cert.makingText': 'Les étapes de sa création dans l’atelier, de l’esquisse au vernis.',
   'cert.makingAlt': 'Étape « {step} » de la création',
+  'account.hello': 'Bonjour {name}, bienvenue dans votre espace !',
+  'account.tabPurchases': 'Mes achats',
+  'account.tabCommunity': 'Communauté',
+  'account.tabProfile': 'Mon profil',
+  'account.communityHint': 'Partagez vos galets chez vous et faites découvrir l’atelier à vos proches : merci de faire vivre la communauté !',
 };

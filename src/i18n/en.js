@@ -1037,4 +1037,9 @@ export default {
   'cert.makingTitle': 'The making of this piece',
   'cert.makingText': 'The steps of its creation in the workshop, from sketch to varnish.',
   'cert.makingAlt': '“{step}” step of the creation',
+  'account.hello': 'Hello {name}, welcome to your space!',
+  'account.tabPurchases': 'My purchases',
+  'account.tabCommunity': 'Community',
+  'account.tabProfile': 'My profile',
+  'account.communityHint': 'Share your pebbles at home and introduce the workshop to your loved ones: thank you for bringing the community to life!',
 };

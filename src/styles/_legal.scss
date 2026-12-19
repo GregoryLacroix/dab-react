@@ -61,3 +61,13 @@ main:focus { outline: none; }
     address span { display: block; } }
   &__invoice { display: grid; gap: .6rem; justify-items: start; p { margin: 0; } }
   @media (max-width: 560px) { > summary { grid-template-columns: 1fr auto; .order__date { grid-column: 1; } .order__status { grid-column: 1; justify-self: start; } .order__total { grid-row: 1; grid-column: 2; } &::after { display: none; } } } }
+
+// « Mon compte » : onglets Mes achats / Communauté / Mon profil
+.account__hello { margin: -.25rem 0 1.25rem; color: $ink-soft; }
+.account-tabs { display: flex; gap: .4rem; max-width: 860px; overflow-x: auto; border-bottom: 1px solid $sand-200; scrollbar-width: none; }
+.account-tabs__tab { flex: 0 0 auto; padding: .7rem 1.1rem; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; background: none;
+  color: $ink-soft; font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; border-radius: 10px 10px 0 0;
+  &:hover { color: $ink; background: $surface; }
+  &:focus-visible { outline: 3px solid $blue-600; outline-offset: -3px; }
+  &.is-active { color: $ink; border-bottom-color: $accent; } }
+.account__empty { margin: 0; color: $ink-soft; font-size: .9rem; }

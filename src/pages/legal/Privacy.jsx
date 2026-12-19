@@ -42,7 +42,7 @@ export default function Privacy() {
       <h2>{t('pp.h.rights')}</h2>
       <p>{t('pp.rights')}</p>
       <ul>
-        <li>{t('pp.rights.account', {}, [(c) => <Link to={path('/mon-compte')}>{c}</Link>])}</li>
+        <li>{t('pp.rights.account', {}, [(c) => <Link to={`${path('/mon-compte')}?onglet=profil`}>{c}</Link>])}</li>
         <li>{t('pp.rights.mail', { mail })}</li>
         <li>{t('pp.rights.cnil', {}, [() => <a href="https://www.cnil.fr/fr/plaintes" target="_blank" rel="noreferrer">cnil.fr/fr/plaintes</a>])}</li>
       </ul>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import MyPhotos from '../components/MyPhotos.jsx';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import Button from '../components/ui/Button.jsx';
 import TwoFactorCard from '../components/ui/TwoFactorCard.jsx';
 import FormField from '../components/ui/FormField.jsx';
@@ -10,6 +10,7 @@ import { api, fieldErrors } from '../services/api.js';
 import { saveBlob } from '../services/download.js';
 import useSeo from '../services/seo.js';
 import { useI18n } from '../i18n/I18nProvider.jsx';
+import { useContent } from '../store/store.js';
 
 // Statut de l'API (français) -> clé de traduction
 const STATUS = { 'en attente': 'pending', 'payée': 'paid', 'expédiée': 'shipped', 'livrée': 'delivered', 'annulée': 'cancelled' };
@@ -28,6 +29,21 @@ export default function Account() {
   const [orders, setOrders] = useState(null);       // null = chargement ; [] = aucune commande
   const [ordersError, setOrdersError] = useState('');
   const [invoiceBusy, setInvoiceBusy] = useState(''); // référence de la commande dont la facture se télécharge
+  // Onglets : mes achats / ma communauté (photos, parrainage) / mon profil ; l'onglet est dans l'adresse (?onglet=…)
+  const { features } = useContent();
+  const [params, setParams] = useSearchParams();
+  const tabs = [
+    { id: 'achats', icon: '🛍️', label: t('account.tabPurchases') },
+    ...(features?.customerPhotos || features?.referral ? [{ id: 'communaute', icon: '💛', label: t('account.tabCommunity') }] : []),
+    { id: 'profil', icon: '👤', label: t('account.tabProfile') },
+  ];
+  const tab = tabs.some((x) => x.id === params.get('onglet')) ? params.get('onglet') : 'achats';
+  const selectTab = (id) => setParams(id === 'achats' ? {} : { onglet: id }, { replace: true });
+  const onTabKey = (e) => { // flèches gauche / droite entre les onglets
+    const i = tabs.findIndex((x) => x.id === tab);
+    const next = e.key === 'ArrowRight' ? tabs[(i + 1) % tabs.length] : e.key === 'ArrowLeft' ? tabs[(i - 1 + tabs.length) % tabs.length] : null;
+    if (next) { e.preventDefault(); selectTab(next.id); document.getElementById(`account-tab-${next.id}`)?.focus(); }
+  };
   const [wsCancel, setWsCancel] = useState({ ref: null, busy: false, error: '' }); // annulation d'une réservation d'atelier (confirmation en 2 temps)
   const [invoiceError, setInvoiceError] = useState('');
   useSeo({ title: t('account.title'), path: '/mon-compte', noindex: true });
@@ -117,7 +133,17 @@ export default function Account() {
     <section className="section">
       <div className="container">
         <h1>{t('account.title')}</h1>
-        <div className="account">
+        <p className="account__hello">{t('account.hello', { name: (user.name ?? '').split(' ')[0] })}</p>
+        <div className="account-tabs" role="tablist" aria-label={t('account.title')} onKeyDown={onTabKey}>
+          {tabs.map((x) => (
+            <button key={x.id} type="button" role="tab" id={`account-tab-${x.id}`} aria-selected={tab === x.id} aria-controls="account-panel"
+              tabIndex={tab === x.id ? 0 : -1} className={`account-tabs__tab${tab === x.id ? ' is-active' : ''}`} onClick={() => selectTab(x.id)}>
+              <span aria-hidden="true">{x.icon}</span> {x.label}
+            </button>
+          ))}
+        </div>
+        <div className="account" id="account-panel" role="tabpanel" aria-labelledby={`account-tab-${tab}`}>
+          {tab === 'achats' && (<>
           <div className="account__card account__card--orders">
             <h2>{t('account.ordersTitle')}</h2>
             {orders === null && <p role="status">{t('account.ordersLoading')}</p>}
@@ -226,11 +252,17 @@ export default function Account() {
           </div>
 
           <Quotes />
-          <AccountPhotos />
-          <Referral />
           <ProgressBooks />
           <Certificates />
+          </>)}
 
+          {tab === 'communaute' && (<>
+            <Referral />
+            <AccountPhotos />
+            <p className="account__empty">{t('account.communityHint')}</p>
+          </>)}
+
+          {tab === 'profil' && (<>
           <div className="account__card">
             <h2>{t('account.infoTitle')}</h2>
             <p><strong>{t('account.nameLabel')}</strong> {user.name}</p>
@@ -267,6 +299,7 @@ export default function Account() {
               </form>
             )}
           </div>
+          </>)}
         </div>
       </div>
     </section>

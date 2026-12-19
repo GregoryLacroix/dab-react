@@ -76,7 +76,7 @@ export default function Dashboard() {
       {!user?.twoFactor && (
         <p className="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm" role="note">
           <strong>Sécurité :</strong> la double authentification n’est pas activée sur votre compte. Elle protège l’administration même si votre mot de passe est volé.{' '}
-          <Link to="/mon-compte" className="font-semibold underline">Activer maintenant</Link>
+          <Link to="/mon-compte?onglet=profil" className="font-semibold underline">Activer maintenant</Link>
         </p>
       )}
 
