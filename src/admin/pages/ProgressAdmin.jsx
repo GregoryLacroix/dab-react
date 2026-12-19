@@ -25,12 +25,15 @@ export default function ProgressAdmin() {
       </FeatureToggle>
 
       <Card className="mb-6 p-5">
-        <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); open(input); }}>
+        <form className="flex flex-wrap items-start gap-3" onSubmit={(e) => { e.preventDefault(); open(input); }}>
           <Field label="Ouvrir le carnet d’une commande ou d’un devis" hint="Ou cliquez sur « Carnet de suivi » dans le détail d’une commande payée ou d’un devis accepté.">
             <input className={`${inputCls} w-52`} value={input} onChange={(e) => setInput(e.target.value)} placeholder="CMD-1042 ou DEV-1007" />
           </Field>
-          <Btn type="submit" disabled={!input.trim()}>Ouvrir</Btn>
-          {ref && <Btn variant="ghost" onClick={() => open('')}>Fermer</Btn>}
+          {/* pt-6 : hauteur du libellé, pour que les boutons soient à hauteur du champ (le texte d'aide est en dessous) */}
+          <div className="flex gap-3 sm:pt-6">
+            <Btn type="submit" disabled={!input.trim()}>Ouvrir</Btn>
+            {ref && <Btn variant="ghost" onClick={() => open('')}>Fermer</Btn>}
+          </div>
         </form>
       </Card>
 
@@ -140,18 +143,18 @@ function BookEditor({ reference, onChanged }) {
       </div>
 
       {book && (
-        <form className="mb-5 flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); run('title', async () => setBook(await api.progress.rename(book.id, title)), 'Titre enregistré.'); }}>
+        <form className="mb-5 flex flex-wrap items-start gap-2" onSubmit={(e) => { e.preventDefault(); run('title', async () => setBook(await api.progress.rename(book.id, title)), 'Titre enregistré.'); }}>
           <Field label="Titre du carnet (facultatif)" hint={`Par défaut : ${info.kind === 'order' ? 'les pièces de la commande' : '« Votre fresque »'}`} error={errors.title}>
             <input className={`${inputCls} w-72`} maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Fresque de la chambre de Léo" />
           </Field>
-          <Btn type="submit" variant="ghost" loading={busy === 'title'}>Enregistrer le titre</Btn>
+          <div className="sm:pt-6"><Btn type="submit" variant="ghost" loading={busy === 'title'}>Enregistrer le titre</Btn></div>
         </form>
       )}
 
       <form onSubmit={add} noValidate className="mb-6 grid gap-4 rounded-xl border border-dashed border-sand-400 bg-sand-50 p-4">
         <h3 className="font-semibold">{book ? 'Ajouter une étape' : 'Première étape : le carnet sera créé'}</h3>
-        <fieldset>
-          <legend className="mb-2 text-sm font-medium">Étape</legend>
+        <div role="radiogroup" aria-labelledby="progress-step-label">
+          <p id="progress-step-label" className="mb-2 text-sm font-medium">Étape</p>
           <div className="flex flex-wrap gap-2">
             {PROGRESS_STEPS.map((s) => (
               <label key={s.key} className={`cursor-pointer rounded-full border px-3 py-1.5 text-sm ${form.step === s.key ? 'border-black bg-black text-white' : 'border-sand-200 bg-white hover:bg-sand-100'}`}>
@@ -161,17 +164,32 @@ function BookEditor({ reference, onChanged }) {
             ))}
           </div>
           {errors.step && <p role="alert" className="mt-1 text-sm text-red-700">{errors.step}</p>}
-        </fieldset>
-        <div className="grid gap-4 sm:grid-cols-[1fr_200px]">
-          <Field label="Petit mot pour le client" hint="Facultatif si vous ajoutez une photo" error={errors.message}>
-            <textarea className={inputCls} rows={3} maxLength={1000} value={form.message} onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
-              placeholder="Les couleurs de fond sont posées, j’attaque le renard demain !" />
-          </Field>
-          <Field label="Photo" hint="Depuis votre téléphone : appareil photo ou galerie" error={errors.photo}>
-            <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="text-sm" onChange={(e) => pickPhoto(e.target.files?.[0])} />
-            {preview && <img src={preview} alt="Aperçu" className="mt-2 h-28 w-full rounded-lg object-cover" />}
-          </Field>
         </div>
+
+        {/* Photo : un vrai bouton (le champ fichier du navigateur est caché), puis l'aperçu */}
+        <div>
+          <p className="mb-2 text-sm font-medium">Photo <span className="font-normal text-black/60">— depuis votre téléphone : appareil photo ou galerie</span></p>
+          <input ref={fileRef} id="progress-photo" type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => pickPhoto(e.target.files?.[0])} />
+          {preview ? (
+            <div className="flex flex-wrap items-center gap-3">
+              <img src={preview} alt="Aperçu de la photo" className="h-28 w-40 rounded-lg object-cover" />
+              <div className="flex flex-wrap gap-2">
+                <label htmlFor="progress-photo" className="cursor-pointer rounded-lg border border-sand-200 bg-white px-3 py-2 text-sm font-medium hover:bg-sand-100">Changer</label>
+                <Btn variant="ghost" onClick={() => { pickPhoto(null); if (fileRef.current) fileRef.current.value = ''; }}>Retirer</Btn>
+              </div>
+            </div>
+          ) : (
+            <label htmlFor="progress-photo" className="inline-flex cursor-pointer items-center gap-2 rounded-lg border-2 border-dashed border-sand-400 bg-white px-4 py-3 text-sm font-medium hover:bg-sand-100">
+              📷 Ajouter une photo
+            </label>
+          )}
+          {errors.photo && <p role="alert" className="mt-1 text-sm text-red-700">{errors.photo}</p>}
+        </div>
+
+        <Field label="Petit mot pour le client" hint="Facultatif si vous ajoutez une photo" error={errors.message}>
+          <textarea className={inputCls} rows={3} maxLength={1000} value={form.message} onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
+            placeholder="Les couleurs de fond sont posées, j’attaque le renard demain !" />
+        </Field>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.notify} onChange={(e) => setForm((f) => ({ ...f, notify: e.target.checked }))} /> Prévenir le client par e-mail</label>
         <div><Btn type="submit" loading={busy === 'add'}>Publier l’étape</Btn></div>
       </form>

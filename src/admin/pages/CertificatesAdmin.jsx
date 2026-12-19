@@ -86,11 +86,11 @@ export default function CertificatesAdmin() {
       )}
 
       <Card className="mb-6 p-5">
-        <form className="flex flex-wrap items-end gap-3" onSubmit={issue} noValidate>
+        <form className="flex flex-wrap items-start gap-3" onSubmit={issue} noValidate>
           <Field label="Créer les certificats d’une commande déjà payée" hint="Pour une commande passée avant l’activation. Sans doublon si elle en a déjà." error={errors.order}>
             <input className={`${inputCls} w-48`} value={orderRef} onChange={(e) => setOrderRef(e.target.value)} placeholder="CMD-1042" />
           </Field>
-          <Btn type="submit" loading={busy === 'issue'} disabled={!orderRef.trim()}>Créer</Btn>
+          <div className="sm:pt-6"><Btn type="submit" loading={busy === 'issue'} disabled={!orderRef.trim()}>Créer</Btn></div>
         </form>
       </Card>
 
