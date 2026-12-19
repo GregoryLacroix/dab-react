@@ -256,3 +256,14 @@
 .fav--inline { position: static; flex: none; border: 1px solid $sand-200; box-shadow: none; background: $surface; color: $ink; }
 .cart__bundle { margin: .6rem 0 0; }
 .cart__bundle-hint { margin: .3rem 0 0; font-weight: 600; }
+
+// Galet mystère : pastille sur la carte produit, thèmes au choix sur la fiche
+.mystery-badge { background: $accent; color: $surface; }
+.field__label { font-weight: 500; font-size: .95rem; }
+.mystery-intro { margin: 0 0 .75rem; padding: .75rem 1rem; border-radius: 12px; background: $surface; border: 1px dashed $sand-400; font-size: .95rem; }
+.mystery-themes { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .35rem; }
+.mystery-theme { display: inline-flex; align-items: center; gap: .35rem; padding: .45rem .9rem; border: 2px solid $sand-200; border-radius: 999px; background: $surface; cursor: pointer; font-weight: 500;
+  transition: border-color .15s ease, transform .15s ease;
+  &:hover { transform: translateY(-1px); border-color: $sand-400; }
+  &:has(input:focus-visible) { outline: 3px solid $blue-600; outline-offset: 2px; }
+  &.is-selected { border-color: $accent; font-weight: 700; } }

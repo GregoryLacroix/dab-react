@@ -36,7 +36,7 @@ export default function ProductView() {
   const { id } = useParams();
   const { t, l, loc, money, lang } = useI18n();
   const { add } = useCart();
-  const [custom, setCustom] = useState({ name: '', color: '' }); // options choisies pour une pièce personnalisable
+  const [custom, setCustom] = useState({ name: '', color: '', theme: '', note: '' }); // options choisies pour une pièce personnalisable
   const [customErrors, setCustomErrors] = useState({});
   useEffect(() => { setCustom({ name: '', color: '' }); setCustomErrors({}); }, [id]); // autre produit : on repart de zéro
   const { data: raw, error, loading, reload } = useQuery(() => api.products.get(id), [id]);
@@ -81,9 +81,13 @@ export default function ProductView() {
     const name = custom.name.trim();
     if (raw.customName && !name) errs.name = t('custom.errName');
     if (raw.customColors?.length > 0 && !custom.color) errs.color = t('custom.errColor');
+    if (raw.mystery && !custom.theme) errs.theme = t('mystery.errTheme');
     setCustomErrors(errs);
     if (Object.keys(errs).length) return undefined;
-    return add(raw, { name: raw.customName ? name : null, color: raw.customColors?.length > 0 ? custom.color : null });
+    return add(raw, {
+      name: raw.customName ? name : null, color: raw.customColors?.length > 0 ? custom.color : null,
+      ...(raw.mystery ? { theme: custom.theme, note: custom.note.trim() || null } : {}),
+    });
   };
 
   if (loading && !product) return <ProductViewSkeleton />;

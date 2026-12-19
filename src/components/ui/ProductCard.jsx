@@ -38,6 +38,7 @@ export default function ProductCard({ product: raw }) {
         <ProductImage tone={img.tone} src={img.src} label={product.name} />
         {peek && second && <span className="pcard__alt" aria-hidden="true"><ProductImage src={second} label="" /></span>}
         {soldOut(product) && <span className="sold-badge">{t('product.soldOut')}</span>}
+        {!soldOut(product) && raw.mystery && <span className="sold-badge mystery-badge">🎁 {t('mystery.badge')}</span>}
       </Link>
       <FavoriteButton productId={product.id} name={product.name} />
       <div className="pcard__body">
@@ -46,7 +47,7 @@ export default function ProductCard({ product: raw }) {
         {soldOut(product)
           ? <Button variant="ghost" disabled>{t('product.soldOut')}</Button>
           : isCustomizable(raw)
-            ? <Button variant="ghost" to={l(`/produits/${product.id}`)}>{t('custom.cta')}</Button>
+            ? <Button variant="ghost" to={l(`/produits/${product.id}`)}>{raw.mystery ? t('mystery.cta') : t('custom.cta')}</Button>
             : <Button variant="ghost" onClick={() => add(raw)}>{t('product.add')}</Button>}
       </div>
     </article>

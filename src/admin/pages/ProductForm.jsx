@@ -76,6 +76,7 @@ const textToColors = (text) => text.split('\n').map((line) => line.trim()).filte
 });
 const customToForm = (p) => ({
   customName: !!p.customName,
+  mystery: !!p.mystery,
   customColorsText: colorsToText(p.customColors),
   customSurcharge: p.customSurcharge ? String(p.customSurcharge).replace('.', ',') : '',
 });
@@ -171,7 +172,7 @@ function ProductEditor({ initial }) {
     if (Object.keys(err).length) return;
 
     const payload = {
-      customName: !!form.customName, customColors: colors, customSurcharge: surcharge,
+      customName: !!form.customName, customColors: colors, customSurcharge: surcharge, mystery: !!form.mystery,
       name: form.name.trim(), categoryId: form.categoryId, price, stock, ...specs,
       translations: { en: { name: form.nameEn.trim(), description: form.descriptionEn.trim() } },
       description: form.description.trim(), published: form.published,
@@ -302,6 +303,11 @@ function ProductEditor({ initial }) {
             <Field label="Couleurs au choix" hint="Une couleur par ligne ; ajoutez la version anglaise après une barre oblique : « Bleu / Blue ». Vide = pas de choix de couleur." error={errors.customColorsText}>
               <textarea className={inputCls} rows={4} value={form.customColorsText} onChange={set('customColorsText')} />
             </Field>
+            <label className="flex items-start gap-3 text-sm">
+              <input type="checkbox" className="mt-1 h-4 w-4 accent-black" checked={!!form.mystery}
+                onChange={(e) => setForm((f) => ({ ...f, mystery: e.target.checked }))} />
+              <span><strong>🎁 Galet mystère</strong><span className="mt-0.5 block text-black/80">Le client choisit un thème (liste dans « Galet mystère » du back-office) et découvre le motif à l’ouverture du colis. Pensez à un stock suffisant et à une photo « surprise » (papier cadeau, point d’interrogation…).</span></span>
+            </label>
             <Field label="Supplément de personnalisation (€)" hint="Ajouté au prix de chaque pièce personnalisée. Laissez vide pour aucun supplément." error={errors.customSurcharge}>
               <input className={inputCls} inputMode="decimal" value={form.customSurcharge} onChange={set('customSurcharge')} />
             </Field>

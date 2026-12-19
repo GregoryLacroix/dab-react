@@ -19,7 +19,7 @@ export default function Cart() {
   const { t, l, loc, money, lang } = useI18n();
   const { items, total, setQty, remove, clear } = useCart();
   const { user } = useAuth();
-  const { legal, giftWrap: giftCfg, bundles } = useContent();
+  const { legal, giftWrap: giftCfg, bundles, mystery } = useContent();
   const [accept, setAccept] = useState(false);
   const [giftOn, setGiftOn] = useState(false);      // emballage cadeau (option payante)
   const [giftMessage, setGiftMessage] = useState('');
@@ -187,7 +187,7 @@ export default function Cart() {
             return (
               <li key={item.key ?? i.id} className="cart__row">
                 <Link to={href} className="cart__thumb" tabIndex={-1} aria-hidden="true"><ProductImage tone={img.tone} src={img.src} label="" sizes="80px" /></Link>
-                <span className="cart__name"><Link to={href}>{i.name}</Link>{item.custom && <small className="cart__custom">{customSummary(item, t, lang)}</small>}</span>
+                <span className="cart__name"><Link to={href}>{i.name}</Link>{item.custom && <small className="cart__custom">{customSummary(item, t, lang, mystery?.themes)}</small>}</span>
                 <input type="number" min="1" max={maxQty(i)} value={i.qty} aria-label={t('cart.qtyOf', { name: i.name })}
                   onChange={(e) => setQty(item.key, Number(e.target.value))} />
                 <span className="price">{money(i.qty * i.price)}</span>

@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import ProductImage from './ProductImage.jsx';
 import Button from './Button.jsx';
 import { useCart } from '../../context/CartContext.jsx';
-import { cover } from '../../store/store.js';
+import { cover, useContent } from '../../store/store.js';
 import { maxQty } from '../../services/stock.js';
 import { customSummary } from '../../services/custom.js';
 import { useI18n } from '../../i18n/I18nProvider.jsx';
@@ -11,6 +11,7 @@ import { useI18n } from '../../i18n/I18nProvider.jsx';
 // Mini-panier latéral : s'ouvre après « Ajouter au panier » (sauf sur la page du panier), se ferme avec Échap, un clic à côté ou un changement de page.
 export default function CartDrawer() {
   const { t, l, loc, money, lang } = useI18n();
+  const themes = useContent().mystery?.themes; // libellés des thèmes « galet mystère »
   const { items, total, count, drawer, closeDrawer, setQty, remove } = useCart();
   const { pathname } = useLocation();
   const panelRef = useRef(null);
@@ -65,7 +66,7 @@ export default function CartDrawer() {
                   <Link to={l(`/produits/${item.id}`)} className="drawer__thumb" tabIndex={-1} aria-hidden="true"><ProductImage tone={img.tone} src={img.src} label="" sizes="80px" /></Link>
                   <div className="drawer__info">
                     <strong><Link to={l(`/produits/${item.id}`)}>{item.name}</Link></strong>
-                    {raw.custom && <small>{customSummary(raw, t, lang)}</small>}
+                    {raw.custom && <small>{customSummary(raw, t, lang, themes)}</small>}
                     <span>{money(item.price)}</span>
                     <div className="drawer__qty">
                       <button type="button" onClick={() => setQty(raw.key, item.qty - 1)} disabled={item.qty <= 1} aria-label={`− ${item.name}`}>−</button>
