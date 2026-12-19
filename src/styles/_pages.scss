@@ -377,7 +377,10 @@
   border: 2px solid #c9a96e; border-radius: 18px; box-shadow: inset 0 0 0 8px #fffdf8, inset 0 0 0 9px #e6d4ae;
   h1 { margin: .4rem 0; color: #2b2118; font-size: clamp(1.6rem, 4vw, 2.2rem); }
   &--revoked { opacity: .75; } }
-.certificate__kicker { margin: 0; font-size: .8rem; letter-spacing: .25em; text-transform: uppercase; color: #8a6d3b; }
+// Les paragraphes du site sont limités à 62ch et calés à gauche : dans le certificat, ils prennent toute la largeur pour être bien centrés
+.certificate p:not(.certificate__statement) { max-width: none; }
+// padding-left : compense l'espacement après la dernière lettre, pour un centrage exact
+.certificate__kicker { margin: 0; padding-left: .25em; font-size: .8rem; letter-spacing: .25em; text-transform: uppercase; color: #8a6d3b; }
 .certificate__seal { display: inline-block; margin: .8rem 0 .2rem; padding: .3rem .9rem; border-radius: 999px; background: #f3e7cf; color: #6b4e1d; font-weight: 600; font-size: .9rem;
   &--off { background: #f8d7da; color: #842029; } }
 .certificate__custom { margin: 0; font-style: italic; }
@@ -396,9 +399,26 @@
 .certificate__qr { width: 96px; height: 96px; margin-left: auto; }
 .certificate__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: 1.25rem; }
 .cert-list { margin: 0; padding-left: 1.2rem; li { margin-bottom: .35rem; } }
+// Impression du certificat : tout tient sur une seule page A4 (le reste du site est masqué, tailles resserrées)
 @media print {
-  .header, .footer, .waves, .certificate__actions, .certificate-making, .cookie-banner, .announcement { display: none !important; }
-  .certificate { box-shadow: none; margin: 0 auto; }
+  @page { size: A4 portrait; margin: 10mm; }
+  .header, .footer, .waves, .certificate__actions, .certificate-making, .cookie-banner, .announcement, .skip-link, .progress { display: none !important; }
+  body:has(.certificate) {
+    background: #fff;
+    main > .section, .section:has(> .container > .certificate) { padding: 0; }
+    .container { max-width: none; padding: 0; }
+  }
+  .certificate { box-shadow: none; max-width: 100%; margin: 0 auto; padding: 9mm 12mm; break-inside: avoid; page-break-inside: avoid;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    h1 { margin: 2mm 0; font-size: 22pt; } }
+  .certificate__seal { margin: 3mm 0 1mm; }
+  .certificate__img { width: 66mm; margin: 4mm auto; }
+  .certificate__facts { grid-template-columns: repeat(4, 1fr); gap: 2mm; margin: 4mm 0; padding: 3mm 0; font-size: 10pt; }
+  .certificate__technique, .certificate__story { margin: 1.5mm 0; font-size: 10.5pt; }
+  .certificate__statement { margin-top: 4mm; font-size: 10pt; }
+  .certificate__foot { margin-top: 5mm; }
+  .certificate__sign { font-size: 30pt; }
+  .certificate__qr { width: 24mm; height: 24mm; }
 }
 
 // Trouveur de cadeau : encart d'accueil, questions une à une (grandes cartes), résultats
@@ -461,7 +481,7 @@
 
 // Certificat : making-of (photos du carnet de suivi), sous le certificat ; pas imprimé
 .certificate-making { max-width: 720px; margin: 2rem auto 0; text-align: center;
-  h2 { margin: 0 0 .25rem; font-size: 1.4rem; } > p { margin: 0 0 1rem; color: $ink-soft; } }
+  h2 { margin: 0 0 .25rem; font-size: 1.4rem; } > p { margin: 0 auto 1rem; color: $ink-soft; } }
 .certificate-making__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .75rem; margin: 0; padding: 0; list-style: none;
   li { display: flex; flex-direction: column; gap: .2rem; font-size: .85rem; }
   img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; border: 3px solid $surface; box-shadow: 0 2px 8px rgba(0, 0, 0, .08); transition: transform .2s ease; }
