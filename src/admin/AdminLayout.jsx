@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, Navigate, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { LogoMark } from '../components/ui/Logo.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../services/api.js';
@@ -8,35 +8,29 @@ import { AdminCrash } from './AdminErrors.jsx';
 import { useSiteMode } from '../store/store.js';
 import { Btn, Loading } from './ui.jsx';
 
-const links = [
-  ['/admin', 'Tableau de bord', true],
-  ['/admin/produits', 'Produits'],
-  ['/admin/categories', 'Catégories'],
-  ['/admin/commandes', 'Commandes'],
-  ['/admin/clients', 'Clients'],
-  ['/admin/retours', 'Retours'],
-  ['/admin/ateliers', 'Ateliers'],
-  ['/admin/agenda', 'Agenda des marchés'],
-  ['/admin/blog', 'Blog'],
-  ['/admin/photos-clients', 'Photos clients'],
-  ['/admin/parrainage', 'Parrainage'],
-  ['/admin/galets-voyageurs', 'Galets voyageurs'],
-  ['/admin/certificats', 'Certificats'],
-  ['/admin/trouveur-cadeau', 'Trouveur de cadeau'],
-  ['/admin/devis', 'Devis'],
-  ['/admin/alertes-stock', 'Alertes retour en stock'],
-  ['/admin/newsletter', 'Newsletter'],
-  ['/admin/faq', 'FAQ'],
-  ['/admin/livraison', 'Frais de port'],
-  ['/admin/promos', 'Codes promo & cartes cadeau'],
-  ['/admin/realisations', 'Réalisations'],
-  ['/admin/messages', 'Messages'],
-  ['/admin/avis', 'Avis clients'],
-  ['/admin/slider', 'Slider d’accueil'],
-  ['/admin/contenu', 'Contenu du site'],
-  ['/admin/bientot', 'Bientôt disponible'],
-  ['/admin/journal', 'Journal d’activité'],
+// Menu par thèmes ; chaque groupe se replie (l'état est mémorisé dans ce navigateur)
+const GROUPS = [
+  { id: 'home', links: [['/admin', 'Tableau de bord', true]] },
+  { id: 'sales', title: 'Ventes', links: [
+    ['/admin/commandes', 'Commandes'], ['/admin/devis', 'Devis'], ['/admin/retours', 'Retours'], ['/admin/clients', 'Clients'], ['/admin/messages', 'Messages'],
+  ] },
+  { id: 'shop', title: 'Boutique', links: [
+    ['/admin/produits', 'Produits'], ['/admin/categories', 'Catégories'], ['/admin/promos', 'Codes promo & cartes cadeau'], ['/admin/livraison', 'Frais de port'],
+    ['/admin/alertes-stock', 'Alertes retour en stock'], ['/admin/bientot', 'Bientôt disponible'], ['/admin/certificats', 'Certificats'], ['/admin/trouveur-cadeau', 'Trouveur de cadeau'],
+  ] },
+  { id: 'workshop', title: 'Atelier', links: [
+    ['/admin/ateliers', 'Ateliers'], ['/admin/agenda', 'Agenda des marchés'], ['/admin/realisations', 'Réalisations'],
+  ] },
+  { id: 'community', title: 'Communauté', links: [
+    ['/admin/avis', 'Avis clients'], ['/admin/photos-clients', 'Photos clients'], ['/admin/galets-voyageurs', 'Galets voyageurs'], ['/admin/parrainage', 'Parrainage'], ['/admin/newsletter', 'Newsletter'],
+  ] },
+  { id: 'site', title: 'Site', links: [
+    ['/admin/contenu', 'Contenu du site'], ['/admin/slider', 'Slider d’accueil'], ['/admin/blog', 'Blog'], ['/admin/faq', 'FAQ'], ['/admin/journal', 'Journal d’activité'],
+  ] },
 ];
+const NAV_KEY = 'dab-admin-nav';
+const isCurrent = (pathname, [to, , end]) => (end ? pathname === to : pathname === to || pathname.startsWith(`${to}/`));
+const readOpen = () => { try { return JSON.parse(window.localStorage.getItem(NAV_KEY)) ?? { sales: true }; } catch { return { sales: true }; } };
 
 // Lien -> [clé renvoyée par GET /api/admin/badges, info-bulle]
 const BADGES = {
@@ -54,6 +48,18 @@ export default function AdminLayout() {
   const { user, loading, logout } = useAuth();
   const [badges, setBadges] = useState({});
   const { active: soonActive } = useSiteMode();
+  const { pathname } = useLocation();
+  const [open, setOpen] = useState(readOpen);      // groupes dépliés
+  const [menuOpen, setMenuOpen] = useState(false); // téléphone : menu déroulé
+
+  // Le groupe de la page affichée est toujours déplié ; sur téléphone, le menu se referme après un clic
+  useEffect(() => {
+    const g = GROUPS.find((x) => x.title && x.links.some((link) => isCurrent(pathname, link)));
+    if (g) setOpen((o) => (o[g.id] ? o : { ...o, [g.id]: true }));
+    setMenuOpen(false);
+  }, [pathname]);
+  useEffect(() => { try { window.localStorage.setItem(NAV_KEY, JSON.stringify(open)); } catch { /* navigation privée */ } }, [open]);
+  const count = (to) => (BADGES[to] ? badges[BADGES[to][0]] ?? 0 : 0);
 
   // Pastilles du menu (messages non lus, devis, retours, avis, alertes stock) : GET /api/admin/badges,
   // au chargement, toutes les 2 minutes, et dès qu'une page signale un changement (événements dab:*)
@@ -88,25 +94,60 @@ export default function AdminLayout() {
             <Btn variant="ghost" className="whitespace-nowrap" onClick={handleLogout}>Se déconnecter</Btn>
           </div>
         </div>
-        <nav className="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-col md:pb-0" aria-label="Administration">
-          {links.map(([to, label, end]) => (
-            <NavLink key={to} to={to} end={end}
-              className={({ isActive }) =>
-                `whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition ${isActive ? 'bg-black text-white' : 'hover:bg-sand-200'}`}>
-              {({ isActive }) => (
-                <>
-                  {label}
-                  {BADGES[to] && badges[BADGES[to][0]] > 0 && (
-                    <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-bold ${isActive ? 'bg-white text-black' : 'bg-black text-white'}`}
-                      title={BADGES[to][1]}>{badges[BADGES[to][0]]}</span>
-                  )}
-                  {to === '/admin/bientot' && soonActive && (
-                    <span className="ml-2 rounded-full bg-amber-500 px-2 py-0.5 text-xs font-bold text-black">actif</span>
-                  )}
-                </>
-              )}
-            </NavLink>
-          ))}
+        {/* Téléphone : bouton pour dérouler le menu (sur ordinateur, il est toujours visible) */}
+        <button type="button" className="mx-3 mb-3 flex w-[calc(100%-1.5rem)] items-center justify-between rounded-lg bg-sand-200 px-3 py-2 text-sm font-semibold md:hidden"
+          aria-expanded={menuOpen} aria-controls="admin-nav" onClick={() => setMenuOpen((v) => !v)}>
+          <span>Menu</span>
+          <span className="flex items-center gap-2">
+            {Object.keys(BADGES).reduce((n, to) => n + count(to), 0) > 0 && (
+              <span className="rounded-full bg-black px-2 py-0.5 text-xs font-bold text-white">{Object.keys(BADGES).reduce((n, to) => n + count(to), 0)}</span>
+            )}
+            <span aria-hidden="true">{menuOpen ? '▴' : '▾'}</span>
+          </span>
+        </button>
+        <nav id="admin-nav" className={`${menuOpen ? 'flex' : 'hidden'} flex-col gap-1 px-3 pb-3 md:flex md:min-h-0 md:flex-1 md:overflow-y-auto`} aria-label="Administration">
+          {GROUPS.map((g) => {
+            const expanded = !g.title || !!open[g.id];
+            const pending = g.links.reduce((n, [to]) => n + count(to), 0);
+            const soon = soonActive && g.links.some(([to]) => to === '/admin/bientot');
+            return (
+              <div key={g.id} className={g.title ? 'mt-2' : ''}>
+                {g.title && (
+                  <button type="button" onClick={() => setOpen((o) => ({ ...o, [g.id]: !expanded }))} aria-expanded={expanded} aria-controls={`admin-nav-${g.id}`}
+                    className="flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-black/70 hover:bg-sand-200">
+                    <span>{g.title}</span>
+                    <span className="flex items-center gap-2">
+                      {!expanded && pending > 0 && <span className="rounded-full bg-black px-2 py-0.5 text-xs font-bold normal-case tracking-normal text-white" title="Nouveautés dans ce groupe">{pending}</span>}
+                      {!expanded && soon && <span className="h-2.5 w-2.5 rounded-full bg-amber-500" title="Mode « Bientôt disponible » actif" />}
+                      <span aria-hidden="true" className={`transition-transform ${expanded ? 'rotate-90' : ''}`}>›</span>
+                    </span>
+                  </button>
+                )}
+                {expanded && (
+                  <div id={`admin-nav-${g.id}`} className="flex flex-col gap-1">
+                    {g.links.map(([to, label, end]) => (
+                      <NavLink key={to} to={to} end={end}
+                        className={({ isActive }) =>
+                          `rounded-lg px-3 py-2 text-sm font-medium transition ${g.title ? 'md:pl-5' : ''} ${isActive ? 'bg-black text-white' : 'hover:bg-sand-200'}`}>
+                        {({ isActive }) => (
+                          <>
+                            {label}
+                            {count(to) > 0 && (
+                              <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-bold ${isActive ? 'bg-white text-black' : 'bg-black text-white'}`}
+                                title={BADGES[to][1]}>{count(to)}</span>
+                            )}
+                            {to === '/admin/bientot' && soonActive && (
+                              <span className="ml-2 rounded-full bg-amber-500 px-2 py-0.5 text-xs font-bold text-black">actif</span>
+                            )}
+                          </>
+                        )}
+                      </NavLink>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </nav>
         <div className="hidden flex-col gap-1 border-t border-sand-200 p-3 md:mt-auto md:flex">
           <p className="truncate px-3 py-1 text-xs text-black/70">{user.email}</p>
