@@ -117,7 +117,7 @@ function BookingForm({ w, user }) {
       {w.childPrice !== null && (
         <FormField as="select" label={t('ws.children', { price: money(w.childPrice) })} name="children" value={form.children} onChange={change} error={errors.children}>{options(0)}</FormField>
       )}
-      <FormField label={t('gift.yourName')} name="name" autoComplete="name" value={form.name} onChange={change} error={errors.name} />
+      <FormField label={t('gift.yourName')} name="name" autoComplete="name" placeholder={t('field.namePlaceholder')} value={form.name} onChange={change} error={errors.name} />
       <FormField label={t('gift.yourEmail')} name="email" type="email" autoComplete="email" value={form.email} onChange={change} error={errors.email} />
       <FormField label={t('ws.phone')} name="phone" type="tel" autoComplete="tel" value={form.phone} onChange={change} error={errors.phone} maxLength={30} />
       <label className="check">
@@ -159,7 +159,7 @@ function Waitlist({ w, user }) {
     <form className="gift__form" onSubmit={submit} noValidate>
       <h2>{t('ws.waitlistTitle')}</h2>
       <p>{t('ws.waitlistText')}</p>
-      <FormField label={t('gift.yourName')} name="name" autoComplete="name" value={form.name} onChange={change} error={errors.name} />
+      <FormField label={t('gift.yourName')} name="name" autoComplete="name" placeholder={t('field.namePlaceholder')} value={form.name} onChange={change} error={errors.name} />
       <FormField label={t('gift.yourEmail')} name="email" type="email" autoComplete="email" value={form.email} onChange={change} error={errors.email} />
       <FormField as="select" label={t('ws.seatsWanted')} name="seats" value={form.seats} onChange={change} error={errors.seats}>
         {Array.from({ length: MAX_SEATS }, (_, n) => n + 1).map((n) => <option key={n} value={n}>{n}</option>)}

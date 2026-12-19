@@ -84,7 +84,7 @@ function Form({ user, cancelled, t, l, money }) {
               ))}
             </fieldset>
             <FormField label={t('gift.amountOther')} name="custom" inputMode="decimal" value={custom} onChange={(e) => setCustom(e.target.value)} error={errors.amount} />
-            <FormField label={t('gift.yourName')} name="name" autoComplete="name" value={form.name} onChange={change} error={errors.name} />
+            <FormField label={t('gift.yourName')} name="name" autoComplete="name" placeholder={t('field.namePlaceholder')} value={form.name} onChange={change} error={errors.name} />
             <FormField label={t('gift.yourEmail')} name="email" type="email" autoComplete="email" value={form.email} onChange={change} error={errors.email} />
             <FormField label={t('gift.recipientName')} name="rName" value={form.rName} onChange={change} maxLength={120} />
             <FormField label={t('gift.recipientEmail')} name="rEmail" type="email" value={form.rEmail} onChange={change} error={errors.rEmail} />

@@ -261,7 +261,7 @@ export default function Cart() {
           </div>
         )}
         <div className="cart__checkout">
-          <FormField label={t('field.name')} name="name" autoComplete="name" value={form.name} onChange={change} error={errors.name} />
+          <FormField label={t('field.name')} name="name" autoComplete="name" placeholder={t('field.namePlaceholder')} value={form.name} onChange={change} error={errors.name} />
           <FormField label={t('field.email')} name="email" type="email" autoComplete="email" value={form.email} onChange={change} error={errors.email} />
         </div>
         <p className="note">{t('cart.privacyNote', { vat: legal?.vatNote }, [(c) => <Link to={l('/politique-de-confidentialite')}>{c}</Link>])}</p>

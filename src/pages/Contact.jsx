@@ -80,7 +80,7 @@ export default function Contact() {
             </div>
           ) : (
             <form className="contact__form" onSubmit={submit} noValidate>
-              <FormField label={t('field.name')} name="name" autoComplete="name" value={form.name} onChange={change} error={errors.name} />
+              <FormField label={t('field.name')} name="name" autoComplete="name" placeholder={t('field.namePlaceholder')} value={form.name} onChange={change} error={errors.name} />
               <FormField label={t('field.email')} name="email" type="email" autoComplete="email" value={form.email} onChange={change} error={errors.email} />
               <FormField label={t('contact.subject')} name="subject" as="select" value={form.subject} onChange={change}>
                 {Object.entries(SUBJECTS).map(([key, label]) => <option key={key} value={key}>{lang === 'fr' ? label : t(`contact.subject.${key}`)}</option>)}

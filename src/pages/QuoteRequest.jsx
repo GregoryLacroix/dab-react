@@ -103,7 +103,7 @@ function QuoteForm() {
           </ul>
         </div>
         <form onSubmit={submit} noValidate className="contact__form">
-          <FormField label={t('field.name')} name="name" autoComplete="name" value={form.name} onChange={change} error={errors.name} />
+          <FormField label={t('field.name')} name="name" autoComplete="name" placeholder={t('field.namePlaceholder')} value={form.name} onChange={change} error={errors.name} />
           <FormField label={t('field.email')} name="email" type="email" autoComplete="email" value={form.email} onChange={change} error={errors.email} />
           <FormField label={t('quote.phone')} name="phone" type="tel" autoComplete="tel" value={form.phone} onChange={change} error={errors.phone} />
 
