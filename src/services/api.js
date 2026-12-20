@@ -264,6 +264,7 @@ export const api = {
   },
   travelers: {
     list: () => request('/api/travelers'),                                             // public : { enabled, data: [galets + points] }
+    summary: () => request('/api/travelers/summary'),                                  // accueil : { enabled, pebbles, km, cities, sightings, latest }
     get: (code) => request(`/api/travelers/${encodeURIComponent(code)}`),              // public : galet + découvertes
     found: (code, d) => {                                                              // public : « J'ai trouvé ce galet » (multipart)
       const form = new FormData();

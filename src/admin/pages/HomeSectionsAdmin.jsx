@@ -12,6 +12,7 @@ const INFO = {
   paintStory: ['🎨 Comment je peins un galet', 'Les étapes de création (Contenu du site).'],
   photos: ['📸 Vos galets chez vous', 'Si l’option est activée et qu’il y a au moins 3 photos en ligne.'],
   reviews: ['⭐ Avis clients', 'Les avis mis en avant.'],
+  travelers: ['🌍 Galets voyageurs', 'Si l’option est activée et qu’au moins un passage a été déclaré : chiffres du voyage et dernière découverte.'],
   trust: ['✅ Réassurance', 'Livraison, paiement sécurisé, fait main…'],
   nextMarket: ['📍 Prochain marché', 'Si l’agenda est activé et qu’un marché a lieu dans les 30 jours.'],
   band: ['🌊 Vagues et bande du bas', 'Les deux blocs de texte avec bouton, sur fond sable.'],

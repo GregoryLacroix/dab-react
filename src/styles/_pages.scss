@@ -516,3 +516,21 @@
   p { margin: 0; } }
 .pom-badge__title { font-weight: 700; }
 .pom-badge__story { margin-top: .35rem !important; font-size: .95rem; white-space: pre-line; }
+
+// Accueil : galets voyageurs (chiffres + dernière découverte)
+.trav-teaser__inner { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(1.25rem, 4vw, 3rem); align-items: center; }
+.trav-teaser__kicker { margin: 0; font-size: .85rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: $ink-soft; }
+.trav-teaser__text h2 { margin: .35rem 0 1rem; }
+.trav-teaser__stats { display: flex; flex-wrap: wrap; gap: .75rem; margin: 0 0 1.5rem; padding: 0; list-style: none;
+  li { flex: 1 1 8rem; padding: .8rem 1rem; border-radius: 14px; background: $surface; border: 1px solid $sand-200; font-size: .9rem; color: $ink-soft; }
+  strong { display: block; font-size: 1.7rem; line-height: 1.1; color: $ink; } }
+.trav-teaser__latest { position: relative; display: block; border-radius: 20px; overflow: hidden; color: #fff; text-decoration: none; background: $sand-200; transform: rotate(1.5deg);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .12); transition: transform .3s ease;
+  &:hover { transform: rotate(0) scale(1.01); }
+  img, .trav-teaser__ph { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .trav-teaser__ph { display: grid; place-items: center; font-size: 4rem; } }
+.trav-teaser__caption { position: absolute; inset: auto 0 0; display: grid; gap: .1rem; padding: 2.5rem 1rem .9rem; background: linear-gradient(transparent, rgba(0, 0, 0, .7));
+  small { font-size: .8rem; opacity: .9; } strong { font-size: 1.05rem; } }
+@media (max-width: 760px) { .trav-teaser__inner { grid-template-columns: 1fr; } .trav-teaser__latest { transform: none; } }
+@media (max-width: 480px) { .trav-teaser__stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem;
+  li { padding: .6rem .5rem; font-size: .75rem; text-align: center; } strong { font-size: 1.3rem; } } }

@@ -1,7 +1,7 @@
 // Textes affichés tant que l'API n'a pas répondu (ou si elle est injoignable).
 // Les vrais textes viennent de GET /api/content et se modifient dans le back-office.
 /** Blocs de la page d'accueil, dans l'ordre par défaut */
-export const HOME_SECTION_IDS = ['pebbleOfMonth', 'latest', 'giftFinder', 'paintStory', 'photos', 'reviews', 'trust', 'nextMarket', 'band'];
+export const HOME_SECTION_IDS = ['pebbleOfMonth', 'latest', 'giftFinder', 'paintStory', 'photos', 'reviews', 'travelers', 'trust', 'nextMarket', 'band'];
 
 export const DEFAULT_CONTENT = {
   hero: {
@@ -184,5 +184,13 @@ export const withContentDefaults = (c) => ({
 export function homeSections(saved) {
   const list = Array.isArray(saved) ? saved.filter((x) => HOME_SECTION_IDS.includes(x?.id)) : [];
   const seen = new Set(list.map((x) => x.id));
-  return [...list.map((x) => ({ id: x.id, visible: x.visible !== false })), ...HOME_SECTION_IDS.filter((id) => !seen.has(id)).map((id) => ({ id, visible: true }))];
+  const out = list.map((x) => ({ id: x.id, visible: x.visible !== false }));
+  // Nouveau bloc : placé juste après celui qui le précède dans l'ordre par défaut (sinon en tête)
+  HOME_SECTION_IDS.forEach((id, i) => {
+    if (seen.has(id)) return;
+    const after = out.findIndex((x) => x.id === HOME_SECTION_IDS[i - 1]);
+    out.splice(after + 1, 0, { id, visible: true });
+    seen.add(id);
+  });
+  return out;
 }

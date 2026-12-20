@@ -11,6 +11,7 @@ import Announcement from '../components/ui/Announcement.jsx';
 import NextMarket from '../components/NextMarket.jsx';
 import GiftFinderTeaser from '../components/GiftFinderTeaser.jsx';
 import PebbleOfMonth from '../components/PebbleOfMonth.jsx';
+import TravelersTeaser from '../components/TravelersTeaser.jsx';
 import HomePhotos from '../components/HomePhotos.jsx';
 import Marquee from '../components/effects/Marquee.jsx';
 import PaintStory from '../components/effects/PaintStory.jsx';
@@ -71,6 +72,7 @@ export default function Home() {
     paintStory: <PaintStory steps={story} view={storyView} />,
     photos: <HomePhotos />,
     reviews: <FeaturedReviews />,
+    travelers: <TravelersTeaser />,
     trust: <Trust />,
     nextMarket: <NextMarket />,
     band: (
