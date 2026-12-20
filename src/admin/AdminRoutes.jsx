@@ -26,6 +26,7 @@ import GiftFinderAdmin from './pages/GiftFinderAdmin.jsx';
 import ProgressAdmin from './pages/ProgressAdmin.jsx';
 import MysteryAdmin from './pages/MysteryAdmin.jsx';
 import RemindersAdmin from './pages/RemindersAdmin.jsx';
+import WithdrawalsAdmin from './pages/WithdrawalsAdmin.jsx';
 import Messages from './pages/Messages.jsx';
 import Quotes from './pages/Quotes.jsx';
 import Faq from './pages/Faq.jsx';
@@ -70,6 +71,7 @@ export default function AdminRoutes() {
           <Route path="carnets" element={<ProgressAdmin />} />
           <Route path="galet-mystere" element={<MysteryAdmin />} />
           <Route path="rappels" element={<RemindersAdmin />} />
+          <Route path="retractations" element={<WithdrawalsAdmin />} />
           <Route path="retours" element={<Returns />} />
           <Route path="devis" element={<Quotes />} />
           <Route path="messages" element={<Messages />} />

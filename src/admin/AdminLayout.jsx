@@ -12,7 +12,7 @@ import { Btn, Loading } from './ui.jsx';
 const GROUPS = [
   { id: 'home', links: [['/admin', 'Tableau de bord', true]] },
   { id: 'sales', title: 'Ventes', links: [
-    ['/admin/commandes', 'Commandes'], ['/admin/devis', 'Devis'], ['/admin/retours', 'Retours'], ['/admin/clients', 'Clients'], ['/admin/messages', 'Messages'], ['/admin/carnets', 'Carnets de suivi'],
+    ['/admin/commandes', 'Commandes'], ['/admin/devis', 'Devis'], ['/admin/retours', 'Retours'], ['/admin/retractations', 'Rétractations'], ['/admin/clients', 'Clients'], ['/admin/messages', 'Messages'], ['/admin/carnets', 'Carnets de suivi'],
   ] },
   { id: 'shop', title: 'Boutique', links: [
     ['/admin/produits', 'Produits'], ['/admin/categories', 'Catégories'], ['/admin/promos', 'Codes promo & cartes cadeau'], ['/admin/livraison', 'Frais de port'],
@@ -37,6 +37,7 @@ const BADGES = {
   '/admin/messages': ['messages', 'Messages non lus'],
   '/admin/devis': ['quotes', 'Nouvelles demandes de devis'],
   '/admin/retours': ['returns', 'Demandes de retour en attente de décision'],
+  '/admin/retractations': ['withdrawals', 'Rétractations en ligne à traiter'],
   '/admin/avis': ['reviews', 'Avis à modérer'],
   '/admin/alertes-stock': ['stockAlerts', 'Produits attendus par des clients'],
   '/admin/photos-clients': ['customerPhotos', 'Photos de clients à valider'],

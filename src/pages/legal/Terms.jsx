@@ -33,7 +33,7 @@ export default function Terms() {
     { id: 'withdrawal', body: (
       <>
         <p>{t('tc.withdrawal.p1')}</p>
-        <p>{t('tc.withdrawal.p2', { mail }, [account])}</p>
+        <p>{t('tc.withdrawal.p2', { mail }, [(c) => <Link to={path('/retractation')}>{c}</Link>])}</p>
         <p>{t('tc.withdrawal.p3')}</p>
         <p>{t('tc.withdrawal.p4', {}, [(c) => <strong>{c}</strong>])}</p>
         <div className="legal__form">

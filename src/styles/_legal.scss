@@ -90,3 +90,14 @@ main:focus { outline: none; }
 // CGV : formulaire type de rétractation, dans un cadre (lignes conservées)
 .legal__form { margin: 1rem 0 1.5rem; padding: 1rem 1.25rem; border: 1px dashed $sand-400; border-radius: $radius; background: $surface-soft;
   p { margin: 0 0 .5rem; white-space: pre-line; } p:last-child { margin-bottom: 0; } }
+
+// « Renoncer au contrat ici » : formulaire, récapitulatif à vérifier, accusé de réception
+.withdrawal { max-width: 720px; }
+.withdrawal__form { display: grid; gap: .25rem; margin-top: 1.5rem; }
+.withdrawal__row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+@media (max-width: 520px) { .withdrawal__row { grid-template-columns: 1fr; } }
+.withdrawal__summary { display: grid; margin: 1rem 0 1.5rem; border: 1px solid $sand-200; border-radius: $radius; background: $surface-soft; overflow: hidden;
+  div { display: grid; grid-template-columns: minmax(9rem, 30%) 1fr; gap: 1rem; padding: .7rem 1rem; border-top: 1px solid $sand-200; &:first-child { border-top: 0; } }
+  dt { color: $ink-soft; } dd { margin: 0; white-space: pre-line; overflow-wrap: anywhere; } }
+@media (max-width: 520px) { .withdrawal__summary div { grid-template-columns: 1fr; gap: .15rem; } }
+.withdrawal__ok { font-size: 1.25rem; font-weight: 700; }

@@ -13,6 +13,7 @@ export const ROUTES = [
   { key: 'workshops', fr: '/ateliers',                   en: '/en/workshops' },      // ateliers de peinture : dates et réservation
   { key: 'workshop',  fr: '/ateliers/:id',               en: '/en/workshops/:id' },  // une session : détail, réservation, liste d'attente
   { key: 'giftFinder', fr: '/trouver-un-cadeau',            en: '/en/gift-finder' },             // trouveur de cadeau (activable)
+  { key: 'withdrawal', fr: '/retractation',               en: '/en/withdrawal' },              // « Renoncer au contrat ici » (obligatoire, sans compte)
   { key: 'progress',  fr: '/carnet/:token',               en: '/en/progress/:token' },         // carnet de suivi d'une création (lien secret)
   { key: 'certificate', fr: '/certificat/:code',             en: '/en/certificate/:code' },      // certificat d'authenticité (QR code)
   { key: 'travelers', fr: '/galets-voyageurs',            en: '/en/travelling-pebbles' },        // galets voyageurs (activable)

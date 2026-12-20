@@ -237,6 +237,11 @@ export const api = {
     notify: (id) => request(`/api/admin/progress/entries/${id}/notify`, { method: 'POST' }),
     rename: (id, title) => request(`/api/admin/progress/${id}`, { method: 'PUT', body: { title } }),
   },
+  withdrawals: {
+    send: (body) => request('/api/withdrawals', { method: 'POST', body }),                  // « Renoncer au contrat ici » -> déclaration enregistrée
+    adminList: (q = {}) => request('/api/admin/withdrawals', { query: q }),                 // { data, meta } ; q = { status: new|handled, page }
+    setHandled: (id, handled) => request(`/api/admin/withdrawals/${id}`, { method: 'PATCH', body: { handled } }),
+  },
   reminders: {
     stats: () => request('/api/admin/reminders'),                        // { enabled, total, users, soon }
     test: () => request('/api/admin/reminders/test', { method: 'POST' }), // e-mail de test à l'admin

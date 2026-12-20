@@ -76,6 +76,7 @@ export default function Footer() {
           <Link to={l('/mentions-legales')}>{t('footer.legal')}</Link>
           <Link to={l('/politique-de-confidentialite')}>{t('footer.privacy')}</Link>
           <Link to={l('/conditions-generales-de-vente')}>{t('footer.terms')}</Link>
+          <Link to={l('/retractation')}>{t('footer.withdrawal')}</Link>
           {services.length > 0 && <button type="button" className="link-btn" onClick={openSettings}>{t('footer.cookies')}</button>}
         </nav>
       </div>
