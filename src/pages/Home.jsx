@@ -72,9 +72,9 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Ordre de l'accueil : qui je suis → la pièce du mois → nouveautés → aide au choix → savoir-faire → ils en parlent → réassurance → me rencontrer */}
       <Marquee words={marquee} />
-      <Trust />
-      <PaintStory steps={story} view={storyView} />
+      <PebbleOfMonth />
 
       <section className="section">
         <div className="container">
@@ -88,11 +88,12 @@ export default function Home() {
         </div>
       </section>
 
-      <PebbleOfMonth />
-      <NextMarket />
       <GiftFinderTeaser />
+      <PaintStory steps={story} view={storyView} />
       <HomePhotos />
       <FeaturedReviews />
+      <Trust />
+      <NextMarket />
 
       <WaveDivider />
       <section className="section section--band">
