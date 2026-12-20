@@ -7,9 +7,13 @@ import { OPTIONAL_SERVICES } from '../../config/consent.js';
 export default function Privacy() {
   const { t, l: path, pick } = useI18n();
   const { l, val } = useLegal();
-  const { contact } = useContent();
+  const { contact, features = {} } = useContent();
   const mail = val(l.email || contact.email, 'email');
-  const rows = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+  // Lignes du tableau : les traitements des services optionnels n'apparaissent que s'ils sont activés
+  const rows = [1, 2, 3, 4, 12, 5, 6, 7, 8, 9, 10, 11,
+    ...(features.workshops !== false ? [13] : []), ...(features.customerPhotos ? [14] : []), ...(features.travelers ? [15] : []),
+    ...(features.referral ? [16] : []), ...(features.progress ? [17] : []), ...(features.certificates ? [18] : []),
+    ...(features.reminders ? [19] : []), ...(OPTIONAL_SERVICES.length > 0 ? [20] : [])];
   return (
     <LegalPage title={t('pp.title')} path="/politique-de-confidentialite" description={t('pp.desc')}>
       <h2>{t('pp.h.controller')}</h2>
@@ -34,10 +38,12 @@ export default function Privacy() {
           </tbody>
         </table>
       </div>
+      {features.giftFinder && <p>{t('pp.giftFinder')}</p>}
       <p>{t('pp.noSale')}</p>
 
       <h2>{t('pp.h.recipients')}</h2>
       <p>{t('pp.recipients', { host: val(l.host, 'host') })}</p>
+      <p>{t('pp.recipients2')}</p>
 
       <h2>{t('pp.h.rights')}</h2>
       <p>{t('pp.rights')}</p>

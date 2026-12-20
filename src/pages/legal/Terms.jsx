@@ -3,55 +3,63 @@ import { LegalPage, useLegal } from './LegalKit.jsx';
 import { useContent } from '../../store/store.js';
 import { useI18n } from '../../i18n/I18nProvider.jsx';
 
+// Conditions générales de vente : sections numérotées automatiquement ; celles des services optionnels
+// (galet mystère, parrainage, ateliers, fresques) n'apparaissent que si le service est activé dans le back-office.
 export default function Terms() {
-  const { t, l: path } = useI18n();
+  const { t, l: path, money } = useI18n();
   const { l, val } = useLegal();
-  const { contact } = useContent();
+  const { contact, features = {}, referral = {} } = useContent();
   const mail = val(l.email || contact.email, 'email');
   const mediator = val(l.mediator, 'mediator');
+  const company = val(l.company, 'company');
+  const address = val(l.address, 'address');
+  const account = (c) => <Link to={path('/mon-compte')}>{c}</Link>;
+
+  const sections = [
+    { id: 'seller', body: <p>{t('tc.seller.p', { company, status: val(l.status, 'status'), siret: val(l.siret, 'siret'), address, mail }, [(c) => <Link to={path('/mentions-legales')}>{c}</Link>])}</p> },
+    { id: 'object', body: <p>{t('tc.object.p')}</p> },
+    { id: 'products', body: <><p>{t('tc.products.p')}</p>{features.mystery && <p>{t('tc.products.mystery')}</p>}</> },
+    { id: 'price', body: <p>{t('tc.price.p', { vat: val(l.vatNote, 'vat') })}</p> },
+    { id: 'order', body: <p>{t('tc.order.p')}</p> },
+    { id: 'payment', body: <p>{t('tc.payment.p')}</p> },
+    { id: 'delivery', body: (
+      <>
+        <p>{t('tc.delivery.p1', { delay: val(l.deliveryDelay, 'delivery'), shipping: val(l.shippingTerms, 'shipping') })}</p>
+        <p>{t('tc.delivery.p2')}</p>
+        <p>{t('tc.delivery.p3')}</p>
+        <p>{t('tc.delivery.p4', { mail }, [account])}</p>
+      </>
+    ) },
+    { id: 'withdrawal', body: (
+      <>
+        <p>{t('tc.withdrawal.p1')}</p>
+        <p>{t('tc.withdrawal.p2', { mail }, [account])}</p>
+        <p>{t('tc.withdrawal.p3')}</p>
+        <p>{t('tc.withdrawal.p4', {}, [(c) => <strong>{c}</strong>])}</p>
+        <div className="legal__form">
+          <p><strong>{t('tc.withdrawal.formTitle')}</strong></p>
+          <p>{t('tc.withdrawal.form', { company, address, mail })}</p>
+        </div>
+      </>
+    ) },
+    { id: 'warranty', body: <><p>{t('tc.warranty.p1')}</p><p>{t('tc.warranty.p2', { mail })}</p></> },
+    { id: 'complaints', body: <p>{t('tc.complaints.p', { mail, mediator })}</p> },
+    { id: 'promo', body: <><p>{t('tc.promo.p1')}</p><p>{t('tc.promo.p2')}</p></> },
+    features.referral && { id: 'referral', body: <p>{t('tc.referral.p', { percent: referral.percent ?? 10, min: money(referral.minOrder ?? 30), reward: money(referral.reward ?? 5) })}</p> },
+    features.workshops !== false && { id: 'workshops', body: <p>{t('tc.workshops.p', {}, [account])}</p> },
+    features.quotes !== false && { id: 'murals', body: <><p>{t('tc.murals.p1')}</p><p>{t('tc.murals.p2')}</p></> },
+    { id: 'privacy', body: <p>{t('tc.privacy.p', {}, [(c) => <Link to={path('/politique-de-confidentialite')}>{c}</Link>])}</p> },
+    { id: 'law', body: <p>{t('tc.law.p')}</p> },
+  ].filter(Boolean);
+
   return (
     <LegalPage title={t('tc.title')} path="/conditions-generales-de-vente" description={t('tc.desc')}>
-      <h2>{t('tc.h1')}</h2>
-      <p>{t('tc.p1', { company: val(l.company, 'company'), status: val(l.status, 'status'), siret: val(l.siret, 'siret'), address: val(l.address, 'address'), mail },
-        [(c) => <Link to={path('/mentions-legales')}>{c}</Link>])}</p>
-
-      <h2>{t('tc.h2')}</h2>
-      <p>{t('tc.p2')}</p>
-
-      <h2>{t('tc.h3')}</h2>
-      <p>{t('tc.p3')}</p>
-
-      <h2>{t('tc.h4')}</h2>
-      <p>{t('tc.p4', { vat: val(l.vatNote, 'vat') })}</p>
-
-      <h2>{t('tc.h5')}</h2>
-      <p>{t('tc.p5')}</p>
-
-      <h2>{t('tc.h6')}</h2>
-      <p>{t('tc.p6')}</p>
-
-      <h2>{t('tc.h7')}</h2>
-      <p>{t('tc.p7', { delay: val(l.deliveryDelay, 'delivery'), shipping: val(l.shippingTerms, 'shipping') })}</p>
-
-      <h2>{t('tc.h8')}</h2>
-      <p>{t('tc.p8a', { mail })}</p>
-      <p>{t('tc.p8b', {}, [(c) => <strong>{c}</strong>])}</p>
-
-      <h2>{t('tc.h9')}</h2>
-      <p>{t('tc.p9', { mail })}</p>
-
-      <h2>{t('tc.h10')}</h2>
-      <p>{t('tc.p10', { mail, mediator }, [() => <a href="https://ec.europa.eu/consumers/odr" target="_blank" rel="noreferrer">ec.europa.eu/consumers/odr</a>])}</p>
-
-      <h2>{t('tc.h11')}</h2>
-      <p>{t('tc.p11', {}, [(c) => <Link to={path('/politique-de-confidentialite')}>{c}</Link>])}</p>
-
-      <h2>{t('tc.h12')}</h2>
-      <p>{t('tc.p12')}</p>
-
-      <h2>{t('tc.h13')}</h2>
-      <p>{t('tc.p13a')}</p>
-      <p>{t('tc.p13b')}</p>
+      {sections.map((s, i) => (
+        <section key={s.id} id={s.id} aria-labelledby={`tc-${s.id}`}>
+          <h2 id={`tc-${s.id}`}>{i + 1}. {t(`tc.${s.id}.h`)}</h2>
+          {s.body}
+        </section>
+      ))}
     </LegalPage>
   );
 }

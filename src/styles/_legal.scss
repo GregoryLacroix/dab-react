@@ -86,3 +86,7 @@ main:focus { outline: none; }
 .account__card .dates-form { width: min(100%, 560px); }
 .dates-form__row { display: grid; grid-template-columns: 90px 1fr 1fr; gap: .75rem; }
 @media (max-width: 520px) { .dates-form__row { grid-template-columns: 1fr 1fr; } .dates-list li { grid-template-columns: auto 1fr; } .dates-list__actions { grid-column: 1 / -1; justify-content: flex-start; } }
+
+// CGV : formulaire type de rétractation, dans un cadre (lignes conservées)
+.legal__form { margin: 1rem 0 1.5rem; padding: 1rem 1.25rem; border: 1px dashed $sand-400; border-radius: $radius; background: $surface-soft;
+  p { margin: 0 0 .5rem; white-space: pre-line; } p:last-child { margin-bottom: 0; } }
