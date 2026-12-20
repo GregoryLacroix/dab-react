@@ -937,7 +937,7 @@ export default {
   'travel.fCityPh': 'e.g. Hyde Park, London',
   'travel.geo': 'Add my location to the map',
   'travel.geoOk': 'Location added ✓',
-  'travel.geoHint': 'Optional. Rounded to about 1 km: we show the pebble’s journey, never your address.',
+  'travel.geoHint': 'Optional: otherwise the pebble is placed on the map from the town you entered. Always rounded to about 1 km: we show the pebble’s journey, never your address.',
   'travel.noGeo': 'Location is not available on this device.',
   'travel.geoDenied': 'Location not shared: no problem, the town is enough.',
   'travel.fMessage': 'A few words (optional)',

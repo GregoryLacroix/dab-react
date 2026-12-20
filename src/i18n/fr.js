@@ -937,7 +937,7 @@ export default {
   'travel.fCityPh': 'Ex. Parc de la Tête d’Or, Lyon',
   'travel.geo': 'Ajouter ma position sur la carte',
   'travel.geoOk': 'Position ajoutée ✓',
-  'travel.geoHint': 'Facultatif. Arrondie à environ 1 km : on montre le voyage du galet, jamais votre adresse.',
+  'travel.geoHint': 'Facultatif : sinon, le galet est placé sur la carte d’après la ville indiquée. Toujours arrondie à environ 1 km : on montre le voyage du galet, jamais votre adresse.',
   'travel.noGeo': 'La position n’est pas disponible sur cet appareil.',
   'travel.geoDenied': 'Position non partagée : ce n’est pas grave, la ville suffit.',
   'travel.fMessage': 'Un petit mot (facultatif)',
