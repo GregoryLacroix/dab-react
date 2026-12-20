@@ -336,7 +336,18 @@
 .my-photos__status--approved { background: $ok-bg; border-color: $ok-bd; }
 .my-photos__product { font-size: .9rem; opacity: .8; }
 .product-photos { margin: 2.5rem 0; h2 { margin: 0; } }
-.home-photos__more { text-align: center; margin-top: 1.25rem; }
+.home-photos__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: .5rem 1.5rem;
+  h2 { margin-bottom: .35rem; } .lead { margin: 0; } }
+.home-photos__more { flex: 0 0 auto; }
+// Ordinateur : toutes les photos sur une ligne (--n = nombre de photos, 6 au plus) ; tablette 3 colonnes ; téléphone 2
+.home-photos .photo-grid { grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); }
+@media (max-width: 900px) { .home-photos .photo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.home-photos__foot { display: none; margin-top: 1.25rem; text-align: center; }
+@media (max-width: 640px) {
+  .home-photos .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-photos__more { display: none; }
+  .home-photos__foot { display: block; .btn { width: 100%; justify-content: center; } }
+}
 
 // Parrainage (« Mon compte »)
 .referral__code { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin: 1rem 0; padding: .9rem 1rem; border: 2px dashed $accent; border-radius: 14px;

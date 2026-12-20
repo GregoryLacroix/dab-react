@@ -18,12 +18,18 @@ function Inner() {
   const photos = query.data?.data ?? [];
   if (photos.length < 3) return null;
   return (
-    <section className="section home-photos" aria-labelledby="home-photos-title">
+    <section className="section home-photos" aria-labelledby="home-photos-title" style={{ '--n': photos.length }}>
       <div className="container">
-        <h2 id="home-photos-title">{t('photos.title')}</h2>
-        <p className="lead">{t('photos.homeIntro')}</p>
+        {/* Titre et bouton sur la même ligne (ordinateur) ; sur téléphone, le bouton passe sous les photos */}
+        <div className="home-photos__head">
+          <div>
+            <h2 id="home-photos-title">{t('photos.title')}</h2>
+            <p className="lead">{t('photos.homeIntro')}</p>
+          </div>
+          <Link className="btn btn--ghost home-photos__more" to={l('/vos-galets')}>{t('photos.seeAll')} →</Link>
+        </div>
         <PhotoGallery photos={photos} />
-        <p className="home-photos__more"><Link className="btn btn--ghost" to={l('/vos-galets')}>{t('photos.seeAll')}</Link></p>
+        <div className="home-photos__foot"><Link className="btn btn--ghost" to={l('/vos-galets')}>{t('photos.seeAll')} →</Link></div>
       </div>
     </section>
   );
