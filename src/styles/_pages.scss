@@ -529,6 +529,9 @@
   &:hover { transform: rotate(0) scale(1.01); }
   img, .trav-teaser__ph { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
   .trav-teaser__ph { display: grid; place-items: center; font-size: 4rem; } }
+// Texte toujours blanc sur la photo, même au survol (la couleur des liens au survol ne s'applique pas ici)
+.trav-teaser__latest, .trav-teaser__latest:hover, .trav-teaser__latest:focus-visible { color: #fff; text-decoration: none; }
+.trav-teaser__latest .trav-teaser__caption, .trav-teaser__latest:hover .trav-teaser__caption { color: #fff; }
 .trav-teaser__caption { position: absolute; inset: auto 0 0; display: grid; gap: .1rem; padding: 2.5rem 1rem .9rem; background: linear-gradient(transparent, rgba(0, 0, 0, .7));
   small { font-size: .8rem; opacity: .9; } strong { font-size: 1.05rem; } }
 @media (max-width: 760px) { .trav-teaser__inner { grid-template-columns: 1fr; } .trav-teaser__latest { transform: none; } }
