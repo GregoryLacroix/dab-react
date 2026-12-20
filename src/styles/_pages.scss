@@ -488,3 +488,20 @@
   a:hover img { transform: rotate(-1.5deg) scale(1.02); }
   time { color: $ink-soft; font-size: .8rem; } }
 .certificate-making__step { font-weight: 600; }
+
+// Galet du mois : grande carte sur l'accueil, bandeau sur la fiche produit
+.pom__inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(1.25rem, 4vw, 3rem); align-items: center;
+  padding: clamp(1rem, 3vw, 2rem); border-radius: 24px; background: $surface; border: 1px solid $sand-200; }
+.pom__img { display: block; border-radius: 18px; overflow: hidden; transform: rotate(-1.5deg); box-shadow: 0 10px 30px rgba(0, 0, 0, .1); transition: transform .3s ease;
+  &:hover { transform: rotate(0) scale(1.01); } }
+.pom__kicker { margin: 0; font-size: .85rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: $ink-soft; }
+.pom__text h2 { margin: .35rem 0 .75rem; font-size: clamp(1.6rem, 4vw, 2.4rem); }
+.pom__story { margin: 0 0 1rem; white-space: pre-line; }
+.pom__meta { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin: 0 0 1.25rem; .price { font-size: 1.3rem; } }
+.pom__left { padding: .25rem .75rem; border-radius: 999px; background: $accent; color: $surface; font-size: .85rem; font-weight: 700;
+  &.is-sold { background: $sand-200; color: $ink; } }
+@media (max-width: 760px) { .pom__inner { grid-template-columns: 1fr; } .pom__img { transform: none; } }
+.pom-badge { margin: .75rem 0 1rem; padding: .75rem 1rem; border-radius: 14px; border: 2px solid $accent; background: $surface;
+  p { margin: 0; } }
+.pom-badge__title { font-weight: 700; }
+.pom-badge__story { margin-top: .35rem !important; font-size: .95rem; white-space: pre-line; }

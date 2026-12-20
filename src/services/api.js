@@ -237,6 +237,13 @@ export const api = {
     notify: (id) => request(`/api/admin/progress/entries/${id}/notify`, { method: 'POST' }),
     rename: (id, title) => request(`/api/admin/progress/${id}`, { method: 'PUT', body: { title } }),
   },
+  pebbleOfMonth: {
+    current: () => request('/api/pebble-of-the-month'),                                    // public : { enabled, data: galet du mois en cours | null }
+    adminList: () => request('/api/admin/pebble-of-the-month'),                             // { enabled, currentMonth, data }
+    create: (body) => request('/api/admin/pebble-of-the-month', { method: 'POST', body }),  // { month, productId, title, titleEn, story, storyEn }
+    update: (id, body) => request(`/api/admin/pebble-of-the-month/${id}`, { method: 'PUT', body }),
+    remove: (id) => request(`/api/admin/pebble-of-the-month/${id}`, { method: 'DELETE' }),
+  },
   withdrawals: {
     send: (body) => request('/api/withdrawals', { method: 'POST', body }),                  // « Renoncer au contrat ici » -> déclaration enregistrée
     adminList: (q = {}) => request('/api/admin/withdrawals', { query: q }),                 // { data, meta } ; q = { status: new|handled, page }

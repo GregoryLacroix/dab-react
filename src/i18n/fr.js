@@ -1180,4 +1180,10 @@ export default {
   'wd.errLastName': 'Saisissez votre nom.',
   'wd.errEmail': 'Saisissez une adresse e-mail valide.',
   'wd.errOrder': 'Indiquez le numéro de la commande.',
+  'pom.kicker': 'Le galet du mois de {month}',
+  'pom.badge': 'Galet du mois de {month}',
+  'pom.daysLeft': 'plus que {n} jours',
+  'pom.lastDay': 'dernier jour !',
+  'pom.adopted': 'déjà adopté !',
+  'pom.cta': 'Le découvrir',
 };

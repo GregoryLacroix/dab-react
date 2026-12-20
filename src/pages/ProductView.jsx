@@ -11,6 +11,7 @@ import ProductReviews from '../components/ProductReviews.jsx';
 import ProductPhotos from '../components/ProductPhotos.jsx';
 import RelatedProducts from '../components/RelatedProducts.jsx';
 import FavoriteButton from '../components/FavoriteButton.jsx';
+import { PebbleOfMonthBadge } from '../components/PebbleOfMonth.jsx';
 import CustomizeFields from '../components/CustomizeFields.jsx';
 import { isCustomizable } from '../services/custom.js';
 import { api } from '../services/api.js';
@@ -107,6 +108,7 @@ export default function ProductView() {
           <Link to={l('/produits')} className="back">{t('pview.back')}</Link>
           <div className="pview__title"><h1>{product.name}</h1><FavoriteButton productId={product.id} name={product.name} className="fav--inline" /></div>
           <p className="price price--lg">{money(product.price)}</p>
+          <PebbleOfMonthBadge productId={product.id} />
           <p>{product.description}</p>
           {specs.length > 0 && (
             <dl className="specs" aria-label={t('pview.specs')}>

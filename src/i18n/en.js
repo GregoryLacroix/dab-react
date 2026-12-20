@@ -1180,4 +1180,10 @@ export default {
   'wd.errLastName': 'Please enter your last name.',
   'wd.errEmail': 'Please enter a valid e-mail address.',
   'wd.errOrder': 'Please enter the order number.',
+  'pom.kicker': 'Pebble of the month: {month}',
+  'pom.badge': 'Pebble of the month: {month}',
+  'pom.daysLeft': '{n} days left',
+  'pom.lastDay': 'last day!',
+  'pom.adopted': 'already adopted!',
+  'pom.cta': 'Discover it',
 };
