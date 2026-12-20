@@ -23,6 +23,7 @@ export default function MyPhotos({ photos, onChanged }) {
           <div>
             <span className={`order__status my-photos__status my-photos__status--${p.status}`}>{t(`photos.status.${p.status}`)}</span>
             {p.product && <span className="my-photos__product">{p.product.name}</span>}
+            {p.reply && <span className="photo-reply photo-reply--small"><strong>💬</strong> {p.reply}</span>}
             <button type="button" className="link-btn" disabled={busy === p.id} onClick={() => remove(p.id)}>{t('photos.delete')}</button>
           </div>
         </li>

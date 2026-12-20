@@ -283,6 +283,7 @@ export const api = {
     removeOwn: (id) => request(`/api/customer-photos/${id}`, { method: 'DELETE' }),
     adminList: (q = {}) => request('/api/admin/customer-photos', { query: q }),
     moderate: (id, status) => request(`/api/admin/customer-photos/${id}`, { method: 'PATCH', body: { status } }),
+    reply: (id, reply) => request(`/api/admin/customer-photos/${id}/reply`, { method: 'PUT', body: { reply } }), // réponse de l'artiste (vide = effacée)
     remove: (id) => request(`/api/admin/customer-photos/${id}`, { method: 'DELETE' }),
   },
   blog: {

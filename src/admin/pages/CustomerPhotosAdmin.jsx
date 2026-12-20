@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { api } from '../../services/api.js';
 import useQuery from '../../services/useQuery.js';
 import { setContentCache, useContent } from '../../store/store.js';
-import { Btn, Card, ConfirmDialog, ErrorBox, Loading, PageHeader, Pagination } from '../ui.jsx';
+import { Btn, Card, ConfirmDialog, ErrorBox, Loading, PageHeader, Pagination, inputCls } from '../ui.jsx';
 
 const TABS = [['pending', 'À valider'], ['approved', 'En ligne'], ['rejected', 'Refusées']];
 const when = (iso) => new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeZone: 'Europe/Paris' }).format(new Date(iso));
@@ -100,6 +100,7 @@ export default function CustomerPhotosAdmin() {
               <p><strong>{p.name}</strong>{p.email && <span className="block text-xs text-black/70">{p.email}</span>}</p>
               {p.product && <p>Galet : <strong>{p.product.name}</strong></p>}
               {p.caption && <p className="italic">« {p.caption} »</p>}
+              <ReplyField photo={p} onSaved={(msg) => { setMessage(msg); query.reload(); }} onError={setError} />
               <p className="text-xs text-black/70">Envoyée le {when(p.createdAt)}</p>
               <div className="flex flex-wrap gap-2">
                 {p.status !== 'approved' && <Btn onClick={() => moderate(p, 'approved')} loading={busy === p.id}>Valider</Btn>}
@@ -112,5 +113,45 @@ export default function CustomerPhotosAdmin() {
       </div>
       {meta && meta.pageCount > 1 && <div className="mt-4"><Pagination page={meta.page} pageCount={meta.pageCount} size={meta.perPage} total={meta.total} onPage={setPage} onSize={() => setPage(1)} /></div>}
     </>
+  );
+}
+
+// Réponse de l'artiste, affichée sous la photo dans la galerie ; le client est prévenu par e-mail à la première réponse (photo en ligne)
+function ReplyField({ photo, onSaved, onError }) {
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState(photo.reply ?? '');
+  const [busy, setBusy] = useState(false);
+  const save = async (value) => {
+    setBusy(true);
+    try {
+      await api.customerPhotos.reply(photo.id, value); // PUT /api/admin/customer-photos/{id}/reply
+      setOpen(false);
+      onSaved(value.trim() === '' ? 'Réponse supprimée.' : photo.reply ? 'Réponse modifiée.' : photo.status === 'approved'
+        ? 'Réponse publiée : le client a été prévenu par e-mail.' : 'Réponse enregistrée : elle s’affichera quand la photo sera en ligne.');
+    } catch (e) { onError(e); }
+    setBusy(false);
+  };
+  if (!open) {
+    return photo.reply ? (
+      <div className="rounded-lg bg-sand-100 p-2">
+        <p className="text-xs font-semibold">💬 Votre réponse</p>
+        <p className="whitespace-pre-line">{photo.reply}</p>
+        <button type="button" className="mt-1 text-xs underline" onClick={() => setOpen(true)}>Modifier</button>
+      </div>
+    ) : (
+      <div><button type="button" className="text-sm underline" onClick={() => setOpen(true)}>💬 Répondre</button></div>
+    );
+  }
+  return (
+    <div className="grid gap-2">
+      <label className="text-xs font-semibold" htmlFor={`reply-${photo.id}`}>Votre réponse (visible sous la photo)</label>
+      <textarea id={`reply-${photo.id}`} className={inputCls} rows={3} maxLength={500} value={text} onChange={(e) => setText(e.target.value)}
+        placeholder="Merci Marie ! Il a trouvé un joli coin, ce petit renard 🦊" />
+      <div className="flex flex-wrap gap-2">
+        <Btn loading={busy} onClick={() => save(text)} disabled={!text.trim() && !photo.reply}>Enregistrer</Btn>
+        {photo.reply && <Btn variant="ghost" disabled={busy} onClick={() => { setText(''); save(''); }}>Supprimer la réponse</Btn>}
+        <Btn variant="ghost" disabled={busy} onClick={() => { setText(photo.reply ?? ''); setOpen(false); }}>Annuler</Btn>
+      </div>
+    </div>
   );
 }

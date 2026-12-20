@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useContent } from '../store/store.js';
 import { useI18n } from '../i18n/I18nProvider.jsx';
 
 // Grille de photos de clients, avec agrandissement au clic (flèches du clavier, Échap pour fermer)
 export default function PhotoGallery({ photos, showProduct = true }) {
   const { t, l } = useI18n();
+  const signature = useContent().certificate?.signature || 'Ambre'; // prénom de l'artiste (réglage des certificats)
   const [open, setOpen] = useState(null); // index de la photo agrandie
   const current = open === null ? null : photos[open];
 
@@ -26,7 +28,7 @@ export default function PhotoGallery({ photos, showProduct = true }) {
           <li key={p.id}>
             <button type="button" className="photo-grid__item" onClick={() => setOpen(i)} aria-label={t('photos.enlarge', { name: p.name })}>
               <img src={p.image} alt={p.caption || t('photos.alt', { name: p.name })} loading="lazy" decoding="async" />
-              <span className="photo-grid__name">{p.name}</span>
+              <span className="photo-grid__name">{p.name}{p.reply && <span aria-label={t('photos.hasReply')}> 💬</span>}</span>
             </button>
           </li>
         ))}
@@ -39,6 +41,7 @@ export default function PhotoGallery({ photos, showProduct = true }) {
               <strong>{current.name}</strong>
               {current.caption && <span> — « {current.caption} »</span>}
               {showProduct && current.product && <> · <Link to={l(`/produits/${current.product.id}`)} onClick={() => setOpen(null)}>{current.product.name}</Link></>}
+              {current.reply && <span className="photo-reply"><strong>💬 {t('photos.replyFrom', { name: signature })}</strong> {current.reply}</span>}
             </figcaption>
           </figure>
           {photos.length > 1 && (
