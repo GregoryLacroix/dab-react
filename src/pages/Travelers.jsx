@@ -20,6 +20,7 @@ export default function Travelers() {
     id: p.id, name: travelerName(p, lang),
     points: [...(p.start.lat != null ? [{ lat: p.start.lat, lng: p.start.lng, label: `${t('travel.start')} : ${p.start.place}` }] : []),
       ...p.points.map((x) => ({ lat: x.lat, lng: x.lng, label: x.city }))],
+    ...(p.nextStop?.lat != null ? { next: { lat: p.nextStop.lat, lng: p.nextStop.lng, label: t('travel.nextLabel', { place: p.nextStop.place }) } } : {}),
   }));
   const totalKm = list.reduce((n, p) => n + p.km, 0);
   const totalFinds = list.reduce((n, p) => n + p.sightingsCount, 0);

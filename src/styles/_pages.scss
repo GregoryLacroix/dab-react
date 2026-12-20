@@ -325,6 +325,7 @@
   > p { margin: 0 0 .75rem; } }
 .photo-share__form { display: grid; gap: 1rem; max-width: 560px;
   label { display: grid; gap: .35rem; }
+  label small { color: $ink-soft; font-size: .85rem; }
   select, textarea { width: 100%; } }
 .photo-share__preview { max-width: 220px; border-radius: 12px; margin-top: .4rem; }
 .photo-share__actions { display: flex; flex-wrap: wrap; gap: .5rem; }
@@ -537,3 +538,7 @@
 @media (max-width: 760px) { .trav-teaser__inner { grid-template-columns: 1fr; } .trav-teaser__latest { transform: none; } }
 @media (max-width: 480px) { .trav-teaser__stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem;
   li { padding: .6rem .5rem; font-size: .75rem; text-align: center; } strong { font-size: 1.3rem; } } }
+
+// Galets voyageurs : prochaine étape annoncée
+.travel-next { margin: 0 0 .75rem; padding: .6rem .9rem; border-radius: 12px; border: 1px dashed $sand-400; background: $surface; }
+.travel-log__next { margin: .25rem 0 0; color: $ink-soft; font-size: .9rem; }

@@ -1197,4 +1197,10 @@ export default {
   'travTeaser.today': 'aujourd’hui',
   'travTeaser.yesterday': 'hier',
   'travTeaser.daysAgo': 'il y a {n} jours',
+  'travel.fNext': 'Où allez-vous le redéposer ? (facultatif)',
+  'travel.fNextPh': 'Ex. : en vacances à Biarritz, sur la plage',
+  'travel.fNextHint': 'La prochaine étape s’affichera en pointillés sur la carte : les curieux pourront partir à sa recherche !',
+  'travel.nextTitle': 'Prochaine étape annoncée :',
+  'travel.nextLabel': 'Prochaine étape annoncée : {place}',
+  'travel.nextFrom': 'Prochaine étape annoncée : {place}',
 };

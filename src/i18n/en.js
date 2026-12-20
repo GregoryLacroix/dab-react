@@ -1197,4 +1197,10 @@ export default {
   'travTeaser.today': 'today',
   'travTeaser.yesterday': 'yesterday',
   'travTeaser.daysAgo': '{n} days ago',
+  'travel.fNext': 'Where will you leave it next? (optional)',
+  'travel.fNextPh': 'E.g. on holiday in Biarritz, on the beach',
+  'travel.fNextHint': 'The next stop will be shown as a dotted line on the map: curious people can go looking for it!',
+  'travel.nextTitle': 'Announced next stop:',
+  'travel.nextLabel': 'Announced next stop: {place}',
+  'travel.nextFrom': 'Announced next stop: {place}',
 };

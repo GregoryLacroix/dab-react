@@ -43,7 +43,8 @@ export default function Traveler() {
         <Found code={p.code} onDone={query.reload} />
 
         <h2>{t('travel.journey')}</h2>
-        <TravelMap journeys={[{ id: p.id, name: travelerName(p, lang), points }]} />
+        {p.nextStop && <p className="travel-next">🧭 <strong>{t('travel.nextTitle')}</strong> {p.nextStop.place}</p>}
+        <TravelMap journeys={[{ id: p.id, name: travelerName(p, lang), points, ...(p.nextStop?.lat != null ? { next: { lat: p.nextStop.lat, lng: p.nextStop.lng, label: t('travel.nextLabel', { place: p.nextStop.place }) } } : {}) }]} />
         <ol className="travel-log">
           <li className="travel-log__item travel-log__item--start">
             <span className="travel-log__date">{date(p.start.date)}</span>
@@ -54,6 +55,7 @@ export default function Traveler() {
               <span className="travel-log__date">{date(s.date)}</span>
               <strong>{t('travel.foundBy', { name: s.name, city: s.city })}</strong>
               {s.message && <p>« {s.message} »</p>}
+              {s.nextPlace && <p className="travel-log__next">🧭 {t('travel.nextFrom', { place: s.nextPlace })}</p>}
               {s.photo && <img src={s.photo} alt={t('travel.photoAlt', { city: s.city })} loading="lazy" />}
             </li>
           ))}
@@ -67,7 +69,7 @@ export default function Traveler() {
 function Found({ code, onDone }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ name: '', city: '', message: '', lat: null, lng: null, photo: null, consent: false, website: '' });
+  const [form, setForm] = useState({ name: '', city: '', nextPlace: '', message: '', lat: null, lng: null, photo: null, consent: false, website: '' });
   const [locating, setLocating] = useState(false);
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
@@ -127,6 +129,9 @@ function Found({ code, onDone }) {
             <small>{t('travel.geoHint')}</small>
             {errors.lat && <span className="field__error" role="alert">{errors.lat}</span>}
           </div>
+          <label><span>{t('travel.fNext')}</span><input value={form.nextPlace} onChange={set('nextPlace')} maxLength={120} placeholder={t('travel.fNextPh')} />
+            <small>{t('travel.fNextHint')}</small>
+            {errors.nextPlace && <span className="field__error" role="alert">{errors.nextPlace}</span>}</label>
           <label><span>{t('travel.fMessage')}</span><textarea rows={3} value={form.message} onChange={set('message')} maxLength={500} placeholder={t('travel.fMessagePh')} />
             {errors.message && <span className="field__error" role="alert">{errors.message}</span>}</label>
           <label><span>{t('travel.fPhoto')}</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setForm((f) => ({ ...f, photo: e.target.files?.[0] ?? null }))} />
