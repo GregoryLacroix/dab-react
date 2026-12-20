@@ -11,6 +11,7 @@ import Announcement from '../components/ui/Announcement.jsx';
 import NextMarket from '../components/NextMarket.jsx';
 import GiftFinderTeaser from '../components/GiftFinderTeaser.jsx';
 import PebbleOfMonth from '../components/PebbleOfMonth.jsx';
+import { homeSections } from '../services/defaultContent.js';
 import TravelersTeaser from '../components/TravelersTeaser.jsx';
 import HomePhotos from '../components/HomePhotos.jsx';
 import Marquee from '../components/effects/Marquee.jsx';
@@ -26,7 +27,7 @@ import { useI18n } from '../i18n/I18nProvider.jsx';
 
 export default function Home() {
   const { t, l, lang } = useI18n();
-  const { hero, marquee, story, storyView, latest, blocks: allBlocks, contact, features, homeSections } = useContent();
+  const { hero, marquee, story, storyView, latest, blocks: allBlocks, contact, features, homeSections: savedSections } = useContent();
   // Demandes de devis désactivées dans le back-office : on retire les boutons qui mènent à /devis
   const quotesOff = features?.quotes === false;
   const toQuote = (to) => /^\/devis\/?$/.test(to ?? '');
@@ -51,7 +52,8 @@ export default function Home() {
   const heroRef = useRef(null);
   useScrollVar(heroRef, 'leave'); // le logo tourne et s'éloigne, le texte s'efface
 
-  const shown = homeSections.filter((x) => x.visible);
+  // Ordre enregistré complété des blocs ajoutés depuis (ex. galets voyageurs), à leur place par défaut
+  const shown = homeSections(savedSections).filter((x) => x.visible);
   // Les blocs de l'accueil, par identifiant (même liste que HOME_SECTION_IDS)
   const sections = {
     pebbleOfMonth: <PebbleOfMonth />,
