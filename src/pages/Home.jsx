@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { Fragment, useRef } from 'react';
 import Button from '../components/ui/Button.jsx';
 import ProductCard from '../components/ui/ProductCard.jsx';
 import { ProductSkeleton, SliderSkeleton } from '../components/ui/Loaders.jsx';
@@ -25,7 +25,7 @@ import { useI18n } from '../i18n/I18nProvider.jsx';
 
 export default function Home() {
   const { t, l, lang } = useI18n();
-  const { hero, marquee, story, storyView, latest, blocks: allBlocks, contact, features } = useContent();
+  const { hero, marquee, story, storyView, latest, blocks: allBlocks, contact, features, homeSections } = useContent();
   // Demandes de devis désactivées dans le back-office : on retire les boutons qui mènent à /devis
   const quotesOff = features?.quotes === false;
   const toQuote = (to) => /^\/devis\/?$/.test(to ?? '');
@@ -50,6 +50,47 @@ export default function Home() {
   const heroRef = useRef(null);
   useScrollVar(heroRef, 'leave'); // le logo tourne et s'éloigne, le texte s'efface
 
+  const shown = homeSections.filter((x) => x.visible);
+  // Les blocs de l'accueil, par identifiant (même liste que HOME_SECTION_IDS)
+  const sections = {
+    pebbleOfMonth: <PebbleOfMonth />,
+    latest: (
+      <section className="section">
+        <div className="container">
+          <Reveal as="h2">{latest.title}</Reveal>
+          <div className="product-grid" aria-busy={latestQ.loading}>
+            {latestQ.loading && !latestQ.data && <ProductSkeleton count={latest.count} />}
+            {products.map((p, i) => (
+              <Reveal key={p.id} delay={i * 120}><ProductCard product={p} /></Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+    ),
+    giftFinder: <GiftFinderTeaser />,
+    paintStory: <PaintStory steps={story} view={storyView} />,
+    photos: <HomePhotos />,
+    reviews: <FeaturedReviews />,
+    trust: <Trust />,
+    nextMarket: <NextMarket />,
+    band: (
+      <>
+        <WaveDivider />
+        <section className="section section--band">
+          <div className="container two-col">
+            {blocks.map((b, i) => (
+              <Reveal key={i} delay={i * 150}>
+                <h2>{b.title}</h2>
+                <p>{b.text}</p>
+                <Button to={l(b.to)} variant="ghost">{b.cta}</Button>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+      </>
+    ),
+  };
+
   return (
     <>
       <Announcement />
@@ -72,41 +113,12 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Ordre de l'accueil : qui je suis → la pièce du mois → nouveautés → aide au choix → savoir-faire → ils en parlent → réassurance → me rencontrer */}
       <Marquee words={marquee} />
-      <PebbleOfMonth />
 
-      <section className="section">
-        <div className="container">
-          <Reveal as="h2">{latest.title}</Reveal>
-          <div className="product-grid" aria-busy={latestQ.loading}>
-            {latestQ.loading && !latestQ.data && <ProductSkeleton count={latest.count} />}
-            {products.map((p, i) => (
-              <Reveal key={p.id} delay={i * 120}><ProductCard product={p} /></Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <GiftFinderTeaser />
-      <PaintStory steps={story} view={storyView} />
-      <HomePhotos />
-      <FeaturedReviews />
-      <Trust />
-      <NextMarket />
-
-      <WaveDivider />
-      <section className="section section--band">
-        <div className="container two-col">
-          {blocks.map((b, i) => (
-            <Reveal key={i} delay={i * 150}>
-              <h2>{b.title}</h2>
-              <p>{b.text}</p>
-              <Button to={l(b.to)} variant="ghost">{b.cta}</Button>
-            </Reveal>
-          ))}
-        </div>
-      </section>
+      {/* Blocs suivants : ordre et affichage réglables dans le back-office (Site → Page d'accueil) */}
+      {shown.map(({ id }) => <Fragment key={id}>{sections[id] ?? null}</Fragment>)}
+      {/* La bande du bas apporte ses vagues ; si elle n'est pas en dernier (ou masquée), les vagues restent au-dessus du pied de page */}
+      {shown[shown.length - 1]?.id !== 'band' && <WaveDivider />}
     </>
   );
 }

@@ -25,7 +25,7 @@ const GROUPS = [
     ['/admin/avis', 'Avis clients'], ['/admin/photos-clients', 'Photos clients'], ['/admin/galets-voyageurs', 'Galets voyageurs'], ['/admin/parrainage', 'Parrainage'], ['/admin/rappels', 'Rappel des dates'], ['/admin/newsletter', 'Newsletter'],
   ] },
   { id: 'site', title: 'Site', links: [
-    ['/admin/contenu', 'Contenu du site'], ['/admin/slider', 'Slider d’accueil'], ['/admin/blog', 'Blog'], ['/admin/faq', 'FAQ'], ['/admin/journal', 'Journal d’activité'],
+    ['/admin/contenu', 'Contenu du site'], ['/admin/accueil', 'Page d’accueil'], ['/admin/slider', 'Slider d’accueil'], ['/admin/blog', 'Blog'], ['/admin/faq', 'FAQ'], ['/admin/journal', 'Journal d’activité'],
   ] },
 ];
 const NAV_KEY = 'dab-admin-nav';

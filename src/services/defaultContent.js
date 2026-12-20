@@ -1,5 +1,8 @@
 // Textes affichés tant que l'API n'a pas répondu (ou si elle est injoignable).
 // Les vrais textes viennent de GET /api/content et se modifient dans le back-office.
+/** Blocs de la page d'accueil, dans l'ordre par défaut */
+export const HOME_SECTION_IDS = ['pebbleOfMonth', 'latest', 'giftFinder', 'paintStory', 'photos', 'reviews', 'trust', 'nextMarket', 'band'];
+
 export const DEFAULT_CONTENT = {
   hero: {
     title: 'Des galets peints à la main, des murs qui prennent vie.',
@@ -39,6 +42,8 @@ export const DEFAULT_CONTENT = {
   // Fonctionnalités activables depuis le back-office
   features: { quotes: true, workshops: true, realisations: true, agenda: false, blog: false, customerPhotos: false, referral: false, travelers: false, certificates: false, giftFinder: false, progress: false, mystery: false, reminders: false, monthlyPebble: false },
   reminders: { intro: '', introEn: '' },
+  // Page d'accueil : ordre et affichage des blocs (réglables dans le back-office → Page d'accueil)
+  homeSections: HOME_SECTION_IDS.map((id) => ({ id, visible: true })),
   // Galet mystère : thèmes et textes viennent de l'API (SiteContent)
   mystery: { intro: '', introEn: '', askNote: true, themes: [] },
   // Trouveur de cadeau : les questions par défaut viennent de l'API (SiteContent)
@@ -169,7 +174,15 @@ export const withContentDefaults = (c) => ({
   giftFinder: { ...DEFAULT_CONTENT.giftFinder, ...c?.giftFinder },
   mystery: { ...DEFAULT_CONTENT.mystery, ...c?.mystery },
   reminders: { ...DEFAULT_CONTENT.reminders, ...c?.reminders },
+  homeSections: homeSections(c?.homeSections),
   features: { ...DEFAULT_CONTENT.features, ...c?.features },
   giftWrap: { ...DEFAULT_CONTENT.giftWrap, ...c?.giftWrap },
   bundles: { ...DEFAULT_CONTENT.bundles, ...c?.bundles, tiers: c?.bundles?.tiers ?? DEFAULT_CONTENT.bundles.tiers },
 });
+
+/** Ordre enregistré, nettoyé : blocs inconnus ignorés, nouveaux blocs ajoutés à la fin (affichés) */
+export function homeSections(saved) {
+  const list = Array.isArray(saved) ? saved.filter((x) => HOME_SECTION_IDS.includes(x?.id)) : [];
+  const seen = new Set(list.map((x) => x.id));
+  return [...list.map((x) => ({ id: x.id, visible: x.visible !== false })), ...HOME_SECTION_IDS.filter((id) => !seen.has(id)).map((id) => ({ id, visible: true }))];
+}

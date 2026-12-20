@@ -28,6 +28,7 @@ import MysteryAdmin from './pages/MysteryAdmin.jsx';
 import RemindersAdmin from './pages/RemindersAdmin.jsx';
 import WithdrawalsAdmin from './pages/WithdrawalsAdmin.jsx';
 import MonthlyPebbleAdmin from './pages/MonthlyPebbleAdmin.jsx';
+import HomeSectionsAdmin from './pages/HomeSectionsAdmin.jsx';
 import Messages from './pages/Messages.jsx';
 import Quotes from './pages/Quotes.jsx';
 import Faq from './pages/Faq.jsx';
@@ -74,6 +75,7 @@ export default function AdminRoutes() {
           <Route path="rappels" element={<RemindersAdmin />} />
           <Route path="retractations" element={<WithdrawalsAdmin />} />
           <Route path="galet-du-mois" element={<MonthlyPebbleAdmin />} />
+          <Route path="accueil" element={<HomeSectionsAdmin />} />
           <Route path="retours" element={<Returns />} />
           <Route path="devis" element={<Quotes />} />
           <Route path="messages" element={<Messages />} />
