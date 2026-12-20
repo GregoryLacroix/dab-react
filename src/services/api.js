@@ -148,7 +148,12 @@ export const api = {
     quotes: () => request('/api/auth/me/quotes'),
     referral: () => request('/api/auth/me/referral'),
     certificates: () => request('/api/auth/me/certificates'),
-    progress: () => request('/api/auth/me/progress'),                                        // carnets de suivi : { enabled, data }                                // certificats d'authenticité : { enabled, data }                                        // parrainage : { enabled, code, settings, referred, rewards }                                            // mes devis de fresque : { items: [devis… + token] }
+    progress: () => request('/api/auth/me/progress'),
+    // Rappel des dates importantes : { enabled, max, data: [{ id, label, day, month, daysBefore, next }] }
+    reminders: () => request('/api/auth/me/reminders'),
+    addReminder: (body) => request('/api/auth/me/reminders', { method: 'POST', body }),
+    updateReminder: (id, body) => request(`/api/auth/me/reminders/${id}`, { method: 'PUT', body }),
+    removeReminder: (id) => request(`/api/auth/me/reminders/${id}`, { method: 'DELETE' }),                                        // carnets de suivi : { enabled, data }                                // certificats d'authenticité : { enabled, data }                                        // parrainage : { enabled, code, settings, referred, rewards }                                            // mes devis de fresque : { items: [devis… + token] }
     export: () => request('/api/auth/me/export'),                                          // copie de mes données
     remove: (credentials) => request('/api/auth/me', { method: 'DELETE', body: credentials }), // supprimer mon compte : { password } (ou { email } pour un compte Google/Facebook)
   },
@@ -231,6 +236,10 @@ export const api = {
     remove: (id) => request(`/api/admin/progress/entries/${id}`, { method: 'DELETE' }),
     notify: (id) => request(`/api/admin/progress/entries/${id}/notify`, { method: 'POST' }),
     rename: (id, title) => request(`/api/admin/progress/${id}`, { method: 'PUT', body: { title } }),
+  },
+  reminders: {
+    stats: () => request('/api/admin/reminders'),                        // { enabled, total, users, soon }
+    test: () => request('/api/admin/reminders/test', { method: 'POST' }), // e-mail de test à l'admin
   },
   giftFinder: {
     suggest: (body) => request('/api/gift-finder', { method: 'POST', body }), // { picks, budget, personalized } -> { enabled, fallback, data }

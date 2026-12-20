@@ -37,7 +37,8 @@ export const DEFAULT_CONTENT = {
   // Galet de l'accueil : 'animation' (peinture au scroll) ou 'photos' (une photo par étape)
   storyView: { mode: 'animation', images: ['', '', ''] },
   // Fonctionnalités activables depuis le back-office
-  features: { quotes: true, workshops: true, realisations: true, agenda: false, blog: false, customerPhotos: false, referral: false, travelers: false, certificates: false, giftFinder: false, progress: false, mystery: false },
+  features: { quotes: true, workshops: true, realisations: true, agenda: false, blog: false, customerPhotos: false, referral: false, travelers: false, certificates: false, giftFinder: false, progress: false, mystery: false, reminders: false },
+  reminders: { intro: '', introEn: '' },
   // Galet mystère : thèmes et textes viennent de l'API (SiteContent)
   mystery: { intro: '', introEn: '', askNote: true, themes: [] },
   // Trouveur de cadeau : les questions par défaut viennent de l'API (SiteContent)
@@ -167,6 +168,7 @@ export const withContentDefaults = (c) => ({
   certificate: { ...DEFAULT_CONTENT.certificate, ...c?.certificate },
   giftFinder: { ...DEFAULT_CONTENT.giftFinder, ...c?.giftFinder },
   mystery: { ...DEFAULT_CONTENT.mystery, ...c?.mystery },
+  reminders: { ...DEFAULT_CONTENT.reminders, ...c?.reminders },
   features: { ...DEFAULT_CONTENT.features, ...c?.features },
   giftWrap: { ...DEFAULT_CONTENT.giftWrap, ...c?.giftWrap },
   bundles: { ...DEFAULT_CONTENT.bundles, ...c?.bundles, tiers: c?.bundles?.tiers ?? DEFAULT_CONTENT.bundles.tiers },

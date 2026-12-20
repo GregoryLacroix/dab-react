@@ -7,7 +7,7 @@
   p, li { max-width: 72ch; }
   ul { padding-left: 1.2rem; display: grid; gap: .4rem; margin: 0 0 1em; }
   code { background: $sand-100; padding: .1em .35em; border-radius: 4px; }
-  &__table { overflow-x: auto; margin: 1rem 0 1.5rem; border: 1px solid $sand-200; border-radius: $radius; background: rgba(255, 255, 255, .6);
+  &__table { overflow-x: auto; margin: 1rem 0 1.5rem; border: 1px solid $sand-200; border-radius: $radius; background: $surface-soft;
     table { width: 100%; border-collapse: collapse; font-size: .95rem; min-width: 620px; }
     th, td { text-align: left; vertical-align: top; padding: .7rem .9rem; border-bottom: 1px solid $sand-200; }
     th { background: $sand-100; font-weight: 600; }
@@ -17,7 +17,7 @@
 
 // ---- Mon compte
 .account { display: grid; gap: 1.5rem; max-width: 760px; margin-top: 1.5rem;
-  &__card { display: grid; gap: .8rem; justify-items: start; padding: 1.5rem; border: 1px solid $sand-200; border-radius: $radius; background: rgba(255, 255, 255, .6);
+  &__card { display: grid; gap: .8rem; justify-items: start; padding: 1.5rem; border: 1px solid $sand-200; border-radius: $radius; background: $surface-soft;
     h2 { margin: 0; font-size: 1.5rem; } p { margin: 0; } form { display: grid; gap: 1rem; width: min(100%, 420px); } } }
 
 // ---- Bandeau de consentement (affiché uniquement si un service optionnel est configuré)
@@ -71,3 +71,18 @@ main:focus { outline: none; }
   &:focus-visible { outline: 3px solid $blue-600; outline-offset: -3px; }
   &.is-active { color: $ink; border-bottom-color: $accent; } }
 .account__empty { margin: 0; color: $ink-soft; font-size: .9rem; }
+
+// « Mon compte » → Mes dates : liste façon calendrier, idées en pastilles, formulaire jour / mois / rappel
+.dates-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; width: 100%;
+  li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .9rem; padding: .7rem .9rem; border: 1px solid $sand-200; border-radius: $radius; background: $surface;
+    &.is-editing { border-color: $accent; } } }
+.dates-list__day { display: grid; place-items: center; width: 3.4rem; height: 3.4rem; border-radius: 12px; background: $sand-100; line-height: 1.05; font-size: .75rem; text-transform: uppercase; letter-spacing: .04em;
+  strong { font-size: 1.35rem; letter-spacing: 0; } }
+.dates-list__body { display: grid; gap: .15rem; min-width: 0; small { color: $ink-soft; } }
+.dates-list__actions { display: flex; gap: .75rem; flex-wrap: wrap; justify-content: flex-end; }
+.dates-ideas { display: flex; flex-wrap: wrap; gap: .4rem; }
+.dates-idea { padding: .35rem .8rem; border: 1px solid $sand-200; border-radius: 999px; background: $surface; color: $ink; font: inherit; font-size: .9rem; cursor: pointer;
+  &:hover { border-color: $sand-400; } }
+.account__card .dates-form { width: min(100%, 560px); }
+.dates-form__row { display: grid; grid-template-columns: 90px 1fr 1fr; gap: .75rem; }
+@media (max-width: 520px) { .dates-form__row { grid-template-columns: 1fr 1fr; } .dates-list li { grid-template-columns: auto 1fr; } .dates-list__actions { grid-column: 1 / -1; justify-content: flex-start; } }

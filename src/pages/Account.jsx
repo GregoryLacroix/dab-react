@@ -34,6 +34,7 @@ export default function Account() {
   const [params, setParams] = useSearchParams();
   const tabs = [
     { id: 'achats', icon: '🛍️', label: t('account.tabPurchases') },
+    ...(features?.reminders ? [{ id: 'dates', icon: '📅', label: t('account.tabDates') }] : []),
     ...(features?.customerPhotos || features?.referral ? [{ id: 'communaute', icon: '💛', label: t('account.tabCommunity') }] : []),
     { id: 'profil', icon: '👤', label: t('account.tabProfile') },
   ];
@@ -255,6 +256,8 @@ export default function Account() {
           <ProgressBooks />
           <Certificates />
           </>)}
+
+          {tab === 'dates' && <DateReminders />}
 
           {tab === 'communaute' && (<>
             <Referral />
@@ -538,5 +541,121 @@ function ProgressBooks() {
         ))}
       </ul>
     </div>
+  );
+}
+
+// Rappel des dates importantes : le client note des dates annuelles et reçoit un e-mail quelques jours avant
+const REMINDER_IDEAS = [
+  { emoji: '🎂', key: 'birthday' }, { emoji: '💍', key: 'wedding' }, { emoji: '💐', key: 'mothers' },
+  { emoji: '👔', key: 'fathers' }, { emoji: '❤️', key: 'valentine', day: 14, month: 2 }, { emoji: '🎄', key: 'christmas', day: 25, month: 12 },
+];
+const EMPTY_REMINDER = { label: '', day: '', month: '', daysBefore: 14 };
+
+function DateReminders() {
+  const { t, lang } = useI18n();
+  const [list, setList] = useState(null);
+  const [max, setMax] = useState(20);
+  const [form, setForm] = useState(EMPTY_REMINDER);
+  const [editing, setEditing] = useState(null); // id de la date modifiée
+  const [errors, setErrors] = useState({});
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState('');
+  const months = Array.from({ length: 12 }, (_, i) => new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'fr-FR', { month: 'long' }).format(new Date(2026, i, 1)));
+  const load = () => api.account.reminders().then((r) => { setList(r.data ?? []); setMax(r.max ?? 20); }, () => setList([])); // GET /api/auth/me/reminders
+  useEffect(() => { load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const inDays = (iso) => Math.round((new Date(`${iso}T00:00:00`) - new Date(new Date().toDateString())) / 86400000);
+  const when = (r) => `${r.day}${lang !== 'en' && r.day === 1 ? 'er' : ''} ${months[r.month - 1]}`;
+  const set = (k) => (e) => { setForm((f) => ({ ...f, [k]: e.target.value })); setErrors({}); };
+  const idea = (i) => { setForm((f) => ({ ...f, label: t(`dates.idea.${i.key}`), ...(i.day ? { day: String(i.day), month: String(i.month) } : {}) })); setErrors({}); };
+  const reset = () => { setForm(EMPTY_REMINDER); setEditing(null); setErrors({}); };
+
+  const submit = async (e) => {
+    e.preventDefault();
+    const err = {};
+    if (!form.label.trim()) err.label = t('dates.errLabel');
+    if (!form.month) err.month = t('dates.errMonth');
+    if (!form.day) err.day = t('dates.errDay');
+    setErrors(err);
+    if (Object.keys(err).length) return;
+    setBusy(true);
+    try {
+      const body = { label: form.label.trim(), day: Number(form.day), month: Number(form.month), daysBefore: Number(form.daysBefore), lang };
+      if (editing) await api.account.updateReminder(editing, body); else await api.account.addReminder(body);
+      setNotice(editing ? t('dates.saved') : t('dates.added'));
+      reset();
+      load();
+    } catch (error) {
+      const v = fieldErrors(error);
+      setErrors(Object.keys(v).length ? v : { label: error.message });
+    }
+    setBusy(false);
+  };
+  const remove = async (r) => {
+    try { await api.account.removeReminder(r.id); setNotice(t('dates.removed')); load(); } catch (error) { setNotice(error.message); }
+  };
+
+  if (list === null) return <p role="status">{t('dates.loading')}</p>;
+  return (
+    <>
+      <div className="account__card account__card--orders">
+        <h2>📅 {t('dates.title')}</h2>
+        <p>{t('dates.text')}</p>
+        {notice && <p className="notice" role="status">{notice}</p>}
+        {list.length === 0 && <p className="account__empty">{t('dates.empty')}</p>}
+        {list.length > 0 && (
+          <ul className="dates-list">
+            {list.map((r) => {
+              const n = inDays(r.next);
+              return (
+                <li key={r.id} className={editing === r.id ? 'is-editing' : ''}>
+                  <span className="dates-list__day" aria-hidden="true"><strong>{r.day}</strong>{months[r.month - 1].slice(0, 4)}</span>
+                  <span className="dates-list__body">
+                    <strong>{r.label}</strong>
+                    <small>{when(r)} · {n === 0 ? t('dates.today') : t('dates.inDays', { n })} · {t('dates.notified', { n: r.daysBefore })}</small>
+                  </span>
+                  <span className="dates-list__actions">
+                    <button type="button" className="link-btn" onClick={() => { setEditing(r.id); setForm({ label: r.label, day: String(r.day), month: String(r.month), daysBefore: r.daysBefore }); setErrors({}); }}>{t('dates.edit')}</button>
+                    <button type="button" className="link-btn" onClick={() => remove(r)}>{t('dates.remove')}</button>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+
+      {(list.length < max || editing) && (
+        <div className="account__card">
+          <h2>{editing ? t('dates.editTitle') : t('dates.addTitle')}</h2>
+          {!editing && (
+            <div className="dates-ideas" aria-label={t('dates.ideas')}>
+              {REMINDER_IDEAS.map((i) => <button key={i.key} type="button" className="dates-idea" onClick={() => idea(i)}>{i.emoji} {t(`dates.idea.${i.key}`)}</button>)}
+            </div>
+          )}
+          <form onSubmit={submit} noValidate className="dates-form">
+            <FormField label={t('dates.label')} name="label" maxLength={60} value={form.label} onChange={set('label')} error={errors.label} placeholder={t('dates.labelPlaceholder')} />
+            <div className="dates-form__row">
+              <FormField as="select" label={t('dates.day')} name="day" value={form.day} onChange={set('day')} error={errors.day}>
+                <option value="">—</option>
+                {Array.from({ length: 31 }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}
+              </FormField>
+              <FormField as="select" label={t('dates.month')} name="month" value={form.month} onChange={set('month')} error={errors.month}>
+                <option value="">—</option>
+                {months.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
+              </FormField>
+              <FormField as="select" label={t('dates.before')} name="daysBefore" value={form.daysBefore} onChange={set('daysBefore')} error={errors.daysBefore}>
+                {[3, 7, 14, 21, 30].map((d) => <option key={d} value={d}>{t('dates.beforeOption', { n: d })}</option>)}
+              </FormField>
+            </div>
+            <p className="note">{t('dates.hint')}</p>
+            <div className="hero__actions">
+              <Button type="submit" loading={busy}>{editing ? t('dates.save') : t('dates.add')}</Button>
+              {editing && <Button variant="ghost" onClick={reset}>{t('account.cancel')}</Button>}
+            </div>
+          </form>
+        </div>
+      )}
+    </>
   );
 }
