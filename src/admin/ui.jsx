@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { helpFor } from './help/helpContent.js';
 
 export const inputCls =
   'w-full rounded-lg border border-sand-400 bg-sand-50 px-3 py-2 text-sm text-black focus:border-black focus:outline-none focus:ring-2 focus:ring-black/10';
@@ -31,9 +32,17 @@ export const Card = ({ className = '', ...props }) => (
 );
 
 export function PageHeader({ title, children }) {
+  // Bouton « ? » : ouvre la rubrique du mode d'emploi qui explique cette page
+  const help = helpFor(useLocation().pathname);
   return (
     <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-      <h1 className="font-bold text-3xl text-black md:text-4xl">{title}</h1>
+      <div className="flex items-center gap-3">
+        <h1 className="font-bold text-3xl text-black md:text-4xl">{title}</h1>
+        {help && (
+          <Link to={`/admin/aide#${help}`} title="Aide sur cette page" aria-label={`Aide : ${typeof title === 'string' ? title : 'cette page'}`}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-sand-400 bg-white text-base font-bold text-black/70 transition hover:border-black hover:text-black">?</Link>
+        )}
+      </div>
       <div className="flex flex-wrap gap-2">{children}</div>
     </div>
   );

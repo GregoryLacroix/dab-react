@@ -42,6 +42,7 @@ import Reviews from './pages/Reviews.jsx';
 import ComingSoonAdmin from './pages/ComingSoon.jsx';
 import { AdminNotFound } from './AdminErrors.jsx';
 import SliderAdmin from './pages/SliderAdmin.jsx';
+import Help from './pages/Help.jsx';
 
 export default function AdminRoutes() {
   // Le back-office reste toujours en thème clair
@@ -88,10 +89,11 @@ export default function AdminRoutes() {
           <Route path="promos" element={<Promos />} />
           <Route path="realisations" element={<Realisations />} />
           <Route path="avis" element={<Reviews />} />
- <Route path="bientot" element={<ComingSoonAdmin />} />
+          <Route path="bientot" element={<ComingSoonAdmin />} />
           <Route path="slider" element={<SliderAdmin />} />
           <Route path="contenu" element={<Content />} />
           <Route path="journal" element={<Activity />} />
+          <Route path="aide" element={<Help />} />
           <Route path="*" element={<AdminNotFound />} />
         </Route>
       </Routes>

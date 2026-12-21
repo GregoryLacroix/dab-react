@@ -1,0 +1,581 @@
+// Mode d'emploi du back-office.
+// À mettre à jour en même temps que chaque nouvelle fonctionnalité.
+//
+// Chaque section indique les pages du back-office qu'elle explique (`pages`) : le bouton « ? »
+// de ces pages ouvre directement la section. Mise en forme dans les textes : **gras** et `code`.
+// Blocs : p (paragraphe), steps (étapes numérotées), list (puces), table, note (encadré).
+
+export const HELP = [
+  {
+    id: 'prise-en-main',
+    title: 'Prise en main',
+    sections: [
+      {
+        id: 'se-reperer',
+        title: 'Se repérer dans le back-office',
+        pages: ['/admin'],
+        blocks: [
+          { p: 'Le menu est rangé en groupes repliables (Ventes, Boutique, Atelier, Communauté, Site) qui se souviennent de leur état dans votre navigateur. Sur téléphone, le bouton **Menu** le déroule.' },
+          { p: 'Une **pastille noire** à côté d’un lien indique le nombre d’éléments à traiter : messages non lus, devis, retours, rétractations, avis, photos à valider… Quand un groupe est replié, son titre affiche le total.' },
+          { p: 'Sur chaque page, le bouton **?** à côté du titre ouvre l’aide correspondante.' },
+          { h: 'Le tableau de bord' },
+          { list: [
+            'Chiffre d’affaires, commandes, panier moyen et clients sur la période choisie, avec les meilleures ventes.',
+            '**Export comptable** : factures et avoirs du mois en CSV (ouvrable dans Excel), montants TTC.',
+            '**Exporter en PDF** : les statistiques affichées.',
+            'Un avertissement s’affiche si le site est en mode « Bientôt disponible ».',
+          ] },
+          { h: 'Déconnexion automatique' },
+          { list: [
+            'Back-office : après 12 minutes sans activité.',
+            'Clients : après 30 minutes sans activité.',
+            'Dans tous les cas, la connexion expire au bout de 7 jours.',
+          ] },
+        ],
+      },
+      {
+        id: 'options',
+        title: 'Les options activables',
+        blocks: [
+          { p: 'Chaque fonctionnalité optionnelle a une case **Activé** en haut de sa page. Désactiver une option la retire du site sans rien supprimer : les données restent, prêtes pour une réactivation.' },
+          { table: {
+            head: ['Option', 'Où l’activer', 'Ce qui apparaît sur le site'],
+            rows: [
+              ['Devis de fresques', 'Ventes → Devis', 'Page Devis, lien dans le menu'],
+              ['Simulation de fresque', 'Ventes → Simulation de fresque', 'Outil « Essayer un motif sur mon mur » sur la page Devis'],
+              ['Carnets de suivi', 'Ventes → Carnets de suivi', 'Carnet dans Mon compte, e-mail à chaque étape'],
+              ['Certificats d’authenticité', 'Boutique → Certificats', 'Certificat créé à chaque vente, page avec QR code'],
+              ['Trouveur de cadeau', 'Boutique → Trouveur de cadeau', 'Page « Trouver un cadeau », encart d’accueil, lien en pied de page'],
+              ['Galet mystère', 'Boutique → Galet mystère', 'Produits « mystère » avec choix d’un thème'],
+              ['Galet du mois', 'Boutique → Galet du mois', 'Grande carte sur l’accueil, bandeau sur la fiche du galet'],
+              ['Ateliers', 'Atelier → Ateliers', 'Page Ateliers, réservation en ligne'],
+              ['Agenda des marchés', 'Atelier → Agenda des marchés', 'Page Agenda, encart « Prochain marché »'],
+              ['Réalisations', 'Atelier → Réalisations', 'Galerie des réalisations'],
+              ['Vos galets chez vous', 'Communauté → Photos clients', 'Galerie de photos de clients, envoi depuis Mon compte'],
+              ['Galets voyageurs', 'Communauté → Galets voyageurs', 'Carte des voyages, page de chaque galet, encart d’accueil'],
+              ['Parrainage', 'Communauté → Parrainage', 'Code de parrainage dans Mon compte'],
+              ['Rappel des dates', 'Communauté → Rappel des dates', 'Onglet « Mes dates » dans Mon compte, e-mails de rappel'],
+              ['Blog', 'Site → Blog', 'Page Blog et articles'],
+              ['Bandeau d’annonce', 'Site → Contenu du site', 'Message en haut de l’accueil'],
+            ],
+          } },
+          { note: 'La page de rétractation « Renoncer au contrat ici » n’a pas de case : elle est obligatoire et toujours en ligne.' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'ventes',
+    title: 'Ventes',
+    sections: [
+      {
+        id: 'commandes',
+        title: 'Suivre une commande',
+        pages: ['/admin/commandes'],
+        blocks: [
+          { steps: [
+            'Ventes → Commandes affiche les commandes avec leur statut.',
+            'Ouvrez une commande pour voir le détail : articles, personnalisation (prénom, couleurs, thème du galet mystère), adresse et mode de livraison.',
+            'Passez-la en **Expédiée** avec le numéro de suivi : le client reçoit un e-mail (avec les liens de ses certificats si l’option est activée).',
+            'Les factures PDF se téléchargent depuis la commande ; le client les retrouve dans Mon compte.',
+          ] },
+          { p: 'Le bouton **Carnet de suivi** d’une commande payée ouvre son carnet (voir Carnets de suivi).' },
+        ],
+      },
+      {
+        id: 'devis',
+        title: 'Devis et fresques',
+        pages: ['/admin/devis'],
+        blocks: [
+          { p: 'Une fresque suit toujours le même parcours : demande, devis, acompte, réalisation, solde.' },
+          { steps: [
+            '**La demande** : le client remplit la page Devis (projet, dimensions, lieu, budget, jusqu’à 4 photos du mur, simulation éventuelle). Vous recevez un e-mail ; la demande apparaît ici avec une pastille.',
+            '**Le devis** : ouvrez la demande, indiquez le montant, l’acompte et un message, puis envoyez. Le client reçoit un lien vers son devis, visible aussi dans Mon compte.',
+            '**L’acompte** : le client accepte et paie l’acompte en ligne. Une facture d’acompte est créée.',
+            '**La réalisation** : tenez le client au courant avec le bouton **Carnet de suivi** du devis.',
+            '**Le solde** : cliquez sur **Demander le solde**. Le client paie en ligne ; la facture de solde est créée et le devis passe à « soldée ».',
+          ] },
+          { note: 'Un devis payé ne peut plus être supprimé (obligations comptables).' },
+        ],
+      },
+      {
+        id: 'simulation',
+        title: 'Simulation de fresque',
+        pages: ['/admin/simulation-fresque'],
+        blocks: [
+          { p: 'Sur la page Devis, le client place un de vos motifs sur la photo de son mur (déplacer, taille, inclinaison, intensité), puis joint l’image à sa demande. Sa photo reste sur son appareil : seule l’image finale est envoyée.' },
+          { steps: [
+            'Cochez la case **Activé** et réglez le texte d’explication.',
+            '**Ajouter des motifs** : de préférence des PNG à fond transparent (16 au maximum), à nommer et ordonner.',
+            'Enregistrez. La simulation jointe s’affiche dans le détail du devis et dans l’e-mail de la demande.',
+          ] },
+          { note: 'Si le client voit « La simulation n’a pas pu être préparée », vérifiez que la variable `CORS_ALLOW_ORIGIN` du serveur couvre l’adresse du site.' },
+        ],
+      },
+      {
+        id: 'retours',
+        title: 'Retours et articles abîmés',
+        pages: ['/admin/retours'],
+        blocks: [
+          { p: 'Le client demande un retour depuis Mon compte, avec des photos s’il signale un article abîmé (délai conseillé : 30 jours).' },
+          { steps: [
+            'Ouvrez la demande et regardez les photos éventuelles.',
+            'Acceptez ou refusez : le client est prévenu par e-mail (avec l’adresse de retour si vous acceptez).',
+            'À réception du colis, remboursez.',
+          ] },
+          { p: 'Les galets personnalisés (prénom, couleurs) n’ouvrent pas droit à la rétractation, mais un article abîmé reste à votre charge.' },
+        ],
+      },
+      {
+        id: 'retractations',
+        title: 'Rétractations',
+        pages: ['/admin/retractations'],
+        blocks: [
+          { p: 'Le client se rétracte avec le lien **Renoncer au contrat ici** du pied de page, même sans compte. Il reçoit aussitôt un accusé de réception horodaté, vous une alerte.' },
+          { steps: [
+            'Envoyez-lui l’adresse de retour.',
+            'Remboursez sous 14 jours, frais de livraison initiaux compris (vous pouvez attendre d’avoir reçu le colis).',
+            'Cliquez sur **Marquer traitée**.',
+          ] },
+          { note: 'Cette page est obligatoire depuis le 19 juin 2026 : elle n’a pas de case pour la désactiver.' },
+        ],
+      },
+      {
+        id: 'clients',
+        title: 'Clients',
+        pages: ['/admin/clients'],
+        blocks: [
+          { p: 'La liste des comptes clients, avec une recherche et un tri. La fiche d’un client montre sa date d’inscription, s’il a confirmé son e-mail, son abonnement à la newsletter, ses commandes et le total dépensé.' },
+          { p: 'Les comptes jamais confirmés sont supprimés automatiquement au bout de 30 jours (tâche planifiée de purge).' },
+        ],
+      },
+      {
+        id: 'messages',
+        title: 'Messages',
+        pages: ['/admin/messages'],
+        blocks: [
+          { p: 'Les messages envoyés avec le formulaire de contact. **Répondre par e-mail** ouvre votre messagerie avec l’adresse du client. Les messages de plus de 12 mois sont supprimés automatiquement.' },
+        ],
+      },
+      {
+        id: 'carnets',
+        title: 'Carnets de suivi',
+        pages: ['/admin/carnets'],
+        blocks: [
+          { steps: [
+            'Depuis une commande payée ou un devis accepté, cliquez sur **Carnet de suivi** (ou tapez son numéro ici).',
+            'Choisissez l’étape (esquisse, peinture, Posca, vernis, prêt à partir, petit mot), ajoutez une photo et un message.',
+            'Laissez cochée la case **Prévenir le client par e-mail**, puis publiez.',
+          ] },
+          { p: 'Les photos du carnet apparaissent aussi, sans les messages, dans la section « La naissance de la pièce » du certificat.' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'boutique',
+    title: 'Boutique',
+    sections: [
+      {
+        id: 'produits',
+        title: 'Ajouter un produit',
+        pages: ['/admin/produits'],
+        blocks: [
+          { steps: [
+            'Boutique → Produits → **Nouveau**.',
+            'Remplissez le nom, la description, le prix, la catégorie, le stock et les photos. Les photos sont réduites et converties automatiquement.',
+            'Rubrique Personnalisation, au choix : « Prénom » et/ou couleurs au choix (avec un supplément éventuel), ou « Galet mystère ».',
+            'Publiez. Un produit en brouillon reste invisible pour les clients.',
+          ] },
+          { p: 'Remettre du stock sur un produit épuisé prévient automatiquement les personnes inscrites à l’alerte « retour en stock ».' },
+        ],
+      },
+      {
+        id: 'categories',
+        title: 'Catégories',
+        pages: ['/admin/categories'],
+        blocks: [
+          { p: 'Tapez le nom de la nouvelle catégorie (et son nom anglais, facultatif), puis ajoutez-la. Une catégorie qui contient encore des produits ne peut pas être supprimée : déplacez d’abord ses produits.' },
+        ],
+      },
+      {
+        id: 'promos',
+        title: 'Codes promo et cartes cadeau',
+        pages: ['/admin/promos'],
+        blocks: [
+          { h: 'Créer un code promo' },
+          { steps: [
+            '**Nouveau code** : choisissez le code (ex. NOEL10) et le type de remise, en pourcentage ou en montant fixe.',
+            'Facultatif : achat minimum, dates de validité, nombre d’utilisations maximum.',
+            'Enregistrez. Le tableau montre combien de fois chaque code a servi.',
+          ] },
+          { h: 'Cartes cadeau' },
+          { p: 'Les cartes cadeau vendues apparaissent avec leur destinataire et leur solde. **Annuler** bloque une carte ; **Réactiver** la rend de nouveau utilisable.' },
+        ],
+      },
+      {
+        id: 'livraison',
+        title: 'Frais de port',
+        pages: ['/admin/livraison'],
+        blocks: [
+          { list: [
+            'Les modes proposés (Colissimo à domicile, point relais Mondial Relay, lettre suivie La Poste), leurs zones et leurs tarifs se règlent ici.',
+            'Le client choisit son mode au panier ; pour un point relais, il le sélectionne sur une carte.',
+          ] },
+          { note: 'Le code Mondial Relay de test (`BDTEST`) est à remplacer par le vôtre avant le lancement.' },
+        ],
+      },
+      {
+        id: 'alertes-stock',
+        title: 'Alertes retour en stock',
+        pages: ['/admin/alertes-stock'],
+        blocks: [
+          { p: 'Sur un produit épuisé, les visiteurs peuvent demander à être prévenus. Quand vous remettez du stock (fiche produit, champ « Stock »), chacun reçoit un seul e-mail, puis son adresse est supprimée.' },
+          { p: 'Cette liste montre la demande par produit : pratique pour décider quoi repeindre en priorité.' },
+        ],
+      },
+      {
+        id: 'bientot',
+        title: 'Bientôt disponible',
+        pages: ['/admin/bientot'],
+        blocks: [
+          { p: 'Le mode « Bientôt disponible » remplace le site par une page d’attente pour les visiteurs. Connecté en administrateur, vous voyez toujours le site, avec un bandeau d’information.' },
+          { steps: [
+            'Cliquez sur **Activer « Bientôt disponible »** et rédigez le titre et le texte de la page d’attente.',
+            'Facultatif : une date d’ouverture, affichée avec le nombre de jours restants. Cochez **Ouvrir le site automatiquement à cette date** pour que le site s’ouvre à minuit le jour J.',
+          ] },
+          { p: 'Pour voir la page comme un visiteur, ouvrez le site dans une fenêtre de navigation privée.' },
+        ],
+      },
+      {
+        id: 'certificats',
+        title: 'Certificats d’authenticité',
+        pages: ['/admin/certificats'],
+        blocks: [
+          { p: 'Chaque pièce vendue reçoit automatiquement un certificat (numéro, code, photo, propriétaire) au paiement. Ici, vous pouvez :' },
+          { list: [
+            'régler la technique par défaut et la signature (écrite en police manuscrite) ;',
+            'ajouter l’histoire d’une pièce ou annuler un certificat (bouton **Modifier**) ;',
+            'imprimer la carte à glisser dans le colis (bouton **Carte**, format carte de visite avec QR code) ;',
+            'créer les certificats d’une ancienne commande avec son numéro (CMD-…).',
+          ] },
+        ],
+      },
+      {
+        id: 'trouveur',
+        title: 'Trouveur de cadeau',
+        pages: ['/admin/trouveur-cadeau'],
+        blocks: [
+          { p: 'Le visiteur répond à quelques questions et le site lui propose les galets les plus adaptés.' },
+          { steps: [
+            'Rédigez jusqu’à 5 questions de 2 à 8 réponses (le budget et la personnalisation sont toujours demandés en plus).',
+            'Reliez chaque réponse à des catégories et à des mots-clés présents dans le nom ou la description des produits.',
+            'Enregistrez, puis testez la page « Trouver un cadeau » sur le site.',
+          ] },
+          { p: 'Pour les emojis : sous Ubuntu, application **Caractères** (copier-coller).' },
+        ],
+      },
+      {
+        id: 'mystere',
+        title: 'Galet mystère',
+        pages: ['/admin/galet-mystere'],
+        blocks: [
+          { steps: [
+            'Ici, réglez la liste des thèmes proposés, avec leurs emojis.',
+            'Créez un produit normal (par exemple « Galet mystère », avec une photo surprise et un stock suffisant) et cochez **Galet mystère** dans sa rubrique Personnalisation.',
+            'Le client choisit un thème, sans supplément. Le thème et sa précision apparaissent dans le détail de la commande.',
+          ] },
+          { note: 'Évitez les photos du motif dans le carnet de suivi, pour garder la surprise.' },
+        ],
+      },
+      {
+        id: 'galet-du-mois',
+        title: 'Galet du mois',
+        pages: ['/admin/galet-du-mois'],
+        blocks: [
+          { steps: [
+            'Cliquez sur **Programmer un mois**.',
+            'Choisissez le mois, le galet, un titre facultatif et son histoire.',
+            'Enregistrez. Programmez plusieurs mois d’avance : le site change de galet tout seul le 1er du mois.',
+          ] },
+          { p: 'Astuce : un petit stock (3 exemplaires) en fait une vraie édition limitée.' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'atelier',
+    title: 'Atelier',
+    sections: [
+      {
+        id: 'ateliers',
+        title: 'Ateliers',
+        pages: ['/admin/ateliers'],
+        blocks: [
+          { p: 'Créez les sessions (date, nombre de places, prix). Les clients réservent et paient en ligne, et peuvent annuler jusqu’à 48 heures avant.' },
+        ],
+      },
+      {
+        id: 'agenda',
+        title: 'Agenda des marchés',
+        pages: ['/admin/agenda'],
+        blocks: [
+          { p: 'Ajoutez la date, le lieu et les horaires de chaque marché. Le prochain marché à moins de 30 jours s’affiche sur l’accueil.' },
+        ],
+      },
+      {
+        id: 'realisations',
+        title: 'Réalisations',
+        pages: ['/admin/realisations'],
+        blocks: [
+          { steps: [
+            '**Nouvelle réalisation** : titre, description, lieu, date et catégorie (qui sert de filtre, ex. « Chambre d’enfant »).',
+            'Ajoutez les photos (12 au maximum) et, si vous l’avez, une photo « avant ».',
+            'Réglez l’ordre d’affichage (0 = en premier).',
+          ] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'communaute',
+    title: 'Communauté',
+    sections: [
+      {
+        id: 'avis',
+        title: 'Avis clients',
+        pages: ['/admin/avis'],
+        blocks: [
+          { p: 'Les avis arrivent dans l’onglet **À modérer**. **Publier** les met en ligne ; vous pouvez ajouter une réponse publique de la boutique, avant ou après publication. **Remettre à modérer** retire un avis du site.' },
+          { p: 'Après une expédition, la tâche planifiée des demandes d’avis invite le client à en laisser un (une seule fois).' },
+        ],
+      },
+      {
+        id: 'photos-clients',
+        title: 'Vos galets chez vous (photos de clients)',
+        pages: ['/admin/photos-clients'],
+        blocks: [
+          { steps: [
+            'Le client envoie une photo de son galet depuis Mon compte ou la fiche produit.',
+            'Validez-la pour la mettre en ligne (le client est prévenu par e-mail).',
+            '**Répondre** : votre réponse s’affiche sous la photo, et le client reçoit un e-mail à la première réponse.',
+          ] },
+        ],
+      },
+      {
+        id: 'voyageurs',
+        title: 'Galets voyageurs',
+        pages: ['/admin/galets-voyageurs'],
+        blocks: [
+          { steps: [
+            '**Nouveau galet** : nom, photo, histoire, lieu de départ.',
+            'Imprimez l’étiquette avec son QR code, collez-la sous le galet, puis déposez-le.',
+            'Qui le trouve scanne le QR code, déclare sa découverte (prénom, ville, photo facultative) et peut annoncer où il va le redéposer.',
+            'Validez les photos reçues. La carte, les kilomètres et l’encart de l’accueil se mettent à jour tout seuls.',
+          ] },
+          { p: 'Si la personne ne partage pas sa position, le galet est placé d’après la ville indiquée (arrondi à environ 1 km).' },
+        ],
+      },
+      {
+        id: 'parrainage',
+        title: 'Parrainage',
+        pages: ['/admin/parrainage'],
+        blocks: [
+          { p: 'Chaque client a un code dans Mon compte. Le filleul a une remise sur sa première commande (10 % par défaut, dès 30 € d’articles) ; le parrain reçoit un bon d’achat (5 € par défaut, valable un an) quand la commande est payée. Les montants se règlent ici.' },
+        ],
+      },
+      {
+        id: 'rappels',
+        title: 'Rappel des dates importantes',
+        pages: ['/admin/rappels'],
+        blocks: [
+          { p: 'Dans Mon compte → Mes dates, le client note jusqu’à 20 dates (anniversaires, fêtes) et choisit quand être prévenu (3 à 30 jours avant). Il reçoit un e-mail une fois par an et par date, avec un lien vers le trouveur de cadeau.' },
+          { list: [
+            'Ici : chiffres, petit mot de l’e-mail et bouton **M’envoyer un e-mail de test**.',
+            'Les rappels ne partent que si la tâche planifiée quotidienne est active (voir Tâches planifiées).',
+          ] },
+        ],
+      },
+      {
+        id: 'newsletter',
+        title: 'Newsletter',
+        pages: ['/admin/newsletter'],
+        blocks: [
+          { steps: [
+            '**Écrire un message** : objet, texte et, si vous voulez, un bouton avec son adresse. Une ligne vide fait un nouveau paragraphe.',
+            'Facultatif : la version anglaise (sinon les abonnés anglophones reçoivent le français).',
+            '**M’envoyer un essai** pour vérifier le rendu, puis envoyez.',
+          ] },
+          { p: 'Les 20 premiers messages partent tout de suite, le reste par lots toutes les 10 minutes (tâche planifiée). Un seul envoi à la fois. Seuls les abonnés qui ont confirmé leur adresse reçoivent la newsletter.' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'site',
+    title: 'Site',
+    sections: [
+      {
+        id: 'accueil',
+        title: 'Ordre des blocs de l’accueil',
+        pages: ['/admin/accueil'],
+        blocks: [
+          { p: 'Les flèches ↑ ↓ déplacent un bloc, la case l’affiche ou le masque, puis **Enregistrer**. Le haut (annonce, slider, grand titre, mots qui défilent) reste fixe.' },
+          { p: 'Ordre conseillé : galet du mois, nouveautés, trouveur de cadeau, « comment je peins un galet », photos des clients, avis, galets voyageurs, réassurance, prochain marché, bande du bas.' },
+          { note: 'Un bloc coché mais vide (option désactivée, rien à montrer) ne s’affiche pas.' },
+        ],
+      },
+      {
+        id: 'contenu',
+        title: 'Contenu du site',
+        pages: ['/admin/contenu'],
+        blocks: [
+          { p: 'Les textes du site : grand titre de l’accueil et ses boutons, présentation « À propos », nouveautés, contact, lots de galets, mentions légales…' },
+          { h: 'Bandeau d’annonce' },
+          { steps: [
+            'Cochez l’annonce, écrivez le titre et le texte (ex. « Commandez avant le 18 décembre »).',
+            'Choisissez un thème (couleurs et petit décor) et, si besoin, un bouton vers une catégorie ou une page.',
+            'Facultatif : les dates d’affichage. L’annonce apparaît et disparaît toute seule.',
+          ] },
+          { h: 'Mentions légales' },
+          { p: 'Nom ou raison sociale, forme juridique, SIRET, adresse, hébergeur et **médiateur de la consommation** (obligatoire pour vendre à des particuliers).' },
+          { p: '**Rétablir les textes d’origine** remet les textes par défaut.' },
+        ],
+      },
+      {
+        id: 'slider',
+        title: 'Slider d’accueil',
+        pages: ['/admin/slider'],
+        blocks: [
+          { p: 'Mode **Automatique** : les premiers produits publiés de la boutique, avec le nombre de produits choisi. Sinon, choisissez les produits et leur ordre (seuls les produits publiés peuvent être choisis). Réglez aussi la durée entre deux produits.' },
+          { p: 'Sans produit à afficher, le slider est masqué.' },
+        ],
+      },
+      {
+        id: 'blog',
+        title: 'Blog',
+        pages: ['/admin/blog'],
+        blocks: [
+          { steps: [
+            '**Nouvel article** : titre, image, texte (gras, titres, listes, liens).',
+            'Publiez.',
+            'Refaites un build du site pour que l’article entre dans le plan du site.',
+          ] },
+        ],
+      },
+      {
+        id: 'faq',
+        title: 'FAQ',
+        pages: ['/admin/faq'],
+        blocks: [
+          { p: '**Nouvelle question** : question et réponse, en français et en anglais, et position (0 = en premier).' },
+        ],
+      },
+      {
+        id: 'journal',
+        title: 'Journal d’activité',
+        pages: ['/admin/journal'],
+        blocks: [
+          { p: 'La trace des actions faites dans le back-office (qui, quoi, quand) et des connexions. Utile pour retrouver qui a modifié une commande ou un produit.' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'technique',
+    title: 'Technique',
+    sections: [
+      {
+        id: 'cron',
+        title: 'Tâches planifiées',
+        blocks: [
+          { p: 'Ces tâches font tourner le site en arrière-plan ; elles se gèrent dans N0C → Tâches Cron. Sans la première, plus aucun e-mail ne part. Remplacez `~/dab.api` par le dossier de votre API.' },
+          { table: {
+            head: ['Fréquence', 'Rôle', 'Commande'],
+            rows: [
+              ['Chaque minute', 'Envoi des e-mails (indispensable)', '`cd ~/dab.api && php bin/console messenger:consume async --time-limit=55 --memory-limit=128M --env=prod`'],
+              ['Toutes les 15 min', 'Rattrapage des paiements Stripe', '`cd ~/dab.api && php bin/console app:sync-payments --env=prod`'],
+              ['Toutes les 10 min', 'Newsletter par lots', '`cd ~/dab.api && php bin/console app:newsletter-send --env=prod`'],
+              ['Toutes les heures', 'Rappel des paniers non finalisés', '`cd ~/dab.api && php bin/console app:remind-abandoned --env=prod`'],
+              ['Chaque jour, 9 h 15', 'Rappel des dates importantes', '`cd ~/dab.api && php bin/console app:send-date-reminders --env=prod`'],
+              ['Chaque jour, 9 h 30', 'Demandes d’avis', '`cd ~/dab.api && php bin/console app:request-reviews --env=prod`'],
+              ['Chaque nuit, 3 h', 'Suppression des données périmées (RGPD)', '`cd ~/dab.api && php bin/console app:purge-data --env=prod`'],
+            ],
+          } },
+          { p: 'Pour tester sans rien envoyer, ajoutez `--dry-run` (rappels, avis, paniers, purge).' },
+          { h: 'Commandes utiles à la main' },
+          { list: [
+            '`app:create-admin` : créer ou mettre à jour un compte administrateur.',
+            '`app:disable-2fa` : désactiver la double authentification d’un compte (téléphone perdu).',
+            '`app:travelers:locate` : placer sur la carte les galets voyageurs enregistrés sans position.',
+            '`app:optimize-images` : optimiser les anciennes photos de produits.',
+          ] },
+        ],
+      },
+      {
+        id: 'mise-a-jour',
+        title: 'Déployer une mise à jour',
+        blocks: [
+          { steps: [
+            '**API** : sauvegarde de la base (`mysqldump`), récupération des fichiers (`git pull`), puis `php bin/console doctrine:migrations:migrate --dry-run` et la même commande sans `--dry-run`.',
+            'Toujours côté API : `php bin/console cache:clear --env=prod`, puis `php bin/console doctrine:schema:validate`.',
+            '**Site** : `npm run build` sur votre ordinateur, puis envoi du dossier `dist` sur le serveur.',
+          ] },
+          { p: 'Après un nouvel article de blog ou l’activation d’une option, refaites un build pour mettre à jour le plan du site.' },
+        ],
+      },
+      {
+        id: 'securite',
+        title: 'Règles de sécurité',
+        blocks: [
+          { list: [
+            'Les mots de passe et clés (Stripe, e-mail, base de données) ne vont que dans le fichier `.env.local` du serveur (droits 600), jamais dans Git.',
+            'Ne jamais modifier `APP_SECRET`.',
+            'Ne jamais utiliser `doctrine:schema:update --force` en production : toujours les migrations.',
+            'Ne jamais faire de commit sur le serveur : il ne fait que récupérer les mises à jour.',
+            '`npm audit fix` se lance sur votre ordinateur, pas sur le serveur.',
+          ] },
+        ],
+      },
+      {
+        id: 'lancement',
+        title: 'Check-list avant le lancement',
+        blocks: [
+          { list: [
+            'Mentions légales complètes (Site → Contenu du site), dont le médiateur de la consommation.',
+            'CGV et politique de confidentialité relues par un professionnel.',
+            'Vrai code Mondial Relay et vrais tarifs de livraison.',
+            'Stripe en mode réel (clés de production dans `.env.local`) et webhook vérifié.',
+            'Conservation des données Google Analytics réglée sur 14 mois.',
+            'Tâches planifiées actives (un e-mail de test part, un rappel de date de test arrive).',
+            'Options choisies et ordre des blocs de l’accueil réglé.',
+            'Une commande test complète : paiement, expédition, certificat, rétractation.',
+            'Un build du site pour mettre à jour le plan du site.',
+          ] },
+        ],
+      },
+    ],
+  },
+];
+
+// Section qui explique une page du back-office (« /admin/produits/12 » → « Ajouter un produit »)
+export function helpFor(pathname) {
+  const path = pathname.replace(/\/+$/, '') || '/admin';
+  let best = null;
+  HELP.forEach((chapter) => chapter.sections.forEach((s) => (s.pages ?? []).forEach((p) => {
+    const match = p === '/admin' ? path === '/admin' : path === p || path.startsWith(`${p}/`);
+    if (match && (!best || p.length > best.len)) best = { id: s.id, len: p.length };
+  })));
+  return best?.id ?? null;
+}
+
+// Texte brut d'une section, pour la recherche
+export function sectionText(s) {
+  const parts = [s.title];
+  s.blocks.forEach((b) => {
+    if (b.p || b.h || b.note) parts.push(b.p || b.h || b.note);
+    if (b.steps || b.list) parts.push(...(b.steps || b.list));
+    if (b.table) parts.push(...b.table.head, ...b.table.rows.flat());
+  });
+  return parts.join(' ').replace(/\*\*|`/g, '');
+}

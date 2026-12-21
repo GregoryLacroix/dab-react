@@ -27,6 +27,8 @@ const GROUPS = [
   { id: 'site', title: 'Site', links: [
     ['/admin/contenu', 'Contenu du site'], ['/admin/accueil', 'Page d’accueil'], ['/admin/slider', 'Slider d’accueil'], ['/admin/blog', 'Blog'], ['/admin/faq', 'FAQ'], ['/admin/journal', 'Journal d’activité'],
   ] },
+  // Toujours visible, en bas du menu
+  { id: 'help', links: [['/admin/aide', 'Mode d’emploi']] },
 ];
 const NAV_KEY = 'dab-admin-nav';
 const isCurrent = (pathname, [to, , end]) => (end ? pathname === to : pathname === to || pathname.startsWith(`${to}/`));
@@ -112,7 +114,7 @@ export default function AdminLayout() {
             const pending = g.links.reduce((n, [to]) => n + count(to), 0);
             const soon = soonActive && g.links.some(([to]) => to === '/admin/bientot');
             return (
-              <div key={g.id} className={g.title ? 'mt-2' : ''}>
+              <div key={g.id} className={g.id === 'help' ? 'mt-3 border-t border-sand-200 pt-3' : g.title ? 'mt-2' : ''}>
                 {g.title && (
                   <button type="button" onClick={() => setOpen((o) => ({ ...o, [g.id]: !expanded }))} aria-expanded={expanded} aria-controls={`admin-nav-${g.id}`}
                     className="flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-black/70 hover:bg-sand-200">
