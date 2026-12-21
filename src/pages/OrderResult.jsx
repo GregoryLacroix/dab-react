@@ -77,6 +77,14 @@ export default function OrderResult() {
           <p className="order-thanks__icon" aria-hidden="true">🎉</p>
           <h1>{t('cart.thanksTitle')}</h1>
           <p>{t('order.paidText', { id: result.id, total: money(result.total), email: result.customer.email })}</p>
+          {/* Galet message (option activable) : l'API donne le lien de rédaction quand la commande s'y prête */}
+          {result.giftMessage && (
+            <div className="gm-invite">
+              <p className="gm-invite__title"><span aria-hidden="true">🎁</span> {t('gm.inviteTitle')}</p>
+              <p>{t('gm.inviteText')}</p>
+              <Button to={result.giftMessage}>{t('gm.inviteBtn')}</Button>
+            </div>
+          )}
           {shop}
         </section>
       </>

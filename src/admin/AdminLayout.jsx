@@ -16,7 +16,7 @@ const GROUPS = [
   ] },
   { id: 'shop', title: 'Boutique', links: [
     ['/admin/produits', 'Produits'], ['/admin/categories', 'Catégories'], ['/admin/promos', 'Codes promo & cartes cadeau'], ['/admin/livraison', 'Frais de port'],
-    ['/admin/alertes-stock', 'Alertes retour en stock'], ['/admin/bientot', 'Bientôt disponible'], ['/admin/certificats', 'Certificats'], ['/admin/trouveur-cadeau', 'Trouveur de cadeau'], ['/admin/galet-mystere', 'Galet mystère'], ['/admin/galet-du-mois', 'Galet du mois'],
+    ['/admin/alertes-stock', 'Alertes retour en stock'], ['/admin/bientot', 'Bientôt disponible'], ['/admin/certificats', 'Certificats'], ['/admin/galets-messages', 'Galets messages'], ['/admin/trouveur-cadeau', 'Trouveur de cadeau'], ['/admin/galet-mystere', 'Galet mystère'], ['/admin/galet-du-mois', 'Galet du mois'],
   ] },
   { id: 'workshop', title: 'Atelier', links: [
     ['/admin/ateliers', 'Ateliers'], ['/admin/agenda', 'Agenda des marchés'], ['/admin/realisations', 'Réalisations'],

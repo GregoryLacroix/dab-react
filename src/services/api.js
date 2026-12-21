@@ -225,6 +225,25 @@ export const api = {
   },
 
   // --- Back-office « Clients » (admin, lecture seule)
+  // --- Galet message : rédaction par l'acheteur (lien signé /message/ecrire/{ref}/{clé}), page du destinataire, back-office
+  giftMessages: {
+    compose: (ref, key) => request(`/api/gift-messages/compose/${ref}/${key}`),                  // { reference, state, settings, defaultFromName, items, message, token }
+    save: (ref, key, data) => {                                                                   // { fromName, toName, text, audio (Blob), audioSeconds, removeAudio }
+      const form = new FormData();
+      Object.entries(data).forEach(([k, v]) => {
+        if (v === undefined || v === null) return;
+        if (k === 'audio') form.append('audio', v, `message.${(v.type || '').includes('mp4') ? 'm4a' : (v.type || '').includes('ogg') ? 'ogg' : 'webm'}`);
+        else form.append(k, typeof v === 'boolean' ? (v ? '1' : '0') : String(v));
+      });
+      return request(`/api/gift-messages/compose/${ref}/${key}`, { method: 'POST', form });
+    },
+    remove: (ref, key) => request(`/api/gift-messages/compose/${ref}/${key}`, { method: 'DELETE' }),
+    composeAudioUrl: (ref, key, v = '') => `${BASE}/api/gift-messages/compose/${ref}/${key}/audio${v ? `?v=${encodeURIComponent(v)}` : ''}`,
+    get: (token) => request(`/api/gift-messages/${encodeURIComponent(token)}`),                 // public : { fromName, toName, text, audio, createdAt, canThank }
+    audioUrl: (token) => `${BASE}/api/gift-messages/${encodeURIComponent(token)}/audio`,
+    thank: (token, body) => request(`/api/gift-messages/${encodeURIComponent(token)}/thanks`, { method: 'POST', body }), // { text, name }
+    adminList: (q = {}) => request('/api/admin/gift-messages', { query: q }),                    // { enabled, data, meta }
+  },
   progress: {
     get: (token) => request(`/api/progress/${encodeURIComponent(token)}`),             // public : carnet (lien secret)
     adminList: (q = {}) => request('/api/admin/progress', { query: q }),                // { enabled, data, meta }

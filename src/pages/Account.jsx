@@ -192,6 +192,21 @@ export default function Account() {
                             )}
                           </div>
                         )}
+                        {o.giftMessage && (
+                          <div className="order__gift">
+                            <p>
+                              <span aria-hidden="true">💌 </span>
+                              {o.giftMessage.state === 'open'
+                                ? (o.giftMessage.written ? t('gm.accReady') : t('gm.inviteText'))
+                                : o.giftMessage.state === 'locked'
+                                  ? `${t('gm.accSent')} ${o.giftMessage.openedAt ? t('gm.opened', { date: date(o.giftMessage.openedAt) }) : t('gm.notOpened')}`
+                                  : t('gm.disabled')}
+                            </p>
+                            <Button variant="ghost" to={o.giftMessage.path}>
+                              {o.giftMessage.state === 'open' ? (o.giftMessage.written ? t('gm.accEdit') : t('gm.accAdd')) : t('gm.accRead')}
+                            </Button>
+                          </div>
+                        )}
                         {(o.returns?.length > 0 || o.returnable) && (
                           <Returns order={o} onDone={async () => { const res = await api.account.orders(); setOrders(res.items ?? []); }} />
                         )}

@@ -1,5 +1,6 @@
 import { Fragment, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { printGiftMessageCards } from '../../services/giftMessageCard.js';
 import { api, fieldErrors } from '../../services/api.js';
 import { ORDER_STATUSES } from '../../store/store.js';
 import usePaged, { useDebounced } from '../usePaged.js';
@@ -143,6 +144,7 @@ export default function Orders() {
                     <td className={td}>
                       <button type="button" aria-expanded={open === o.id} onClick={() => setOpen(open === o.id ? null : o.id)}
                         className="font-semibold text-black hover:underline">{o.id}</button>
+                      {o.giftMessage && <span className="ml-1" title={o.giftMessage.shippedAt ? 'Galet message (carte envoyée)' : 'Galet message : carte à glisser dans le colis'}>💌</span>}
                     </td>
                     <td className={td}>{formatDate(o.date)}</td>
                     <td className={td}>{o.customer.name}<span className="block text-xs text-black/70">{o.customer.email}</span></td>
@@ -169,6 +171,19 @@ export default function Orders() {
                           <div className="mt-3 rounded-lg border border-sand-200 bg-white p-3 text-sm">
                             <p className="font-semibold">Message cadeau à joindre</p>
                             <p className="whitespace-pre-wrap">{o.giftWrap.message}</p>
+                          </div>
+                        )}
+                        {o.giftMessage && (
+                          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-dashed border-sand-400 bg-white p-3 text-sm">
+                            <p>
+                              <span className="font-semibold">💌 Galet message{o.giftMessage.toName ? ` pour ${o.giftMessage.toName}` : ''}</span>
+                              <span className="block text-black/70">
+                                {[o.giftMessage.hasText && 'texte', o.giftMessage.hasAudio && 'vocal'].filter(Boolean).join(' + ')}
+                                {' · '}{o.giftMessage.shippedAt ? 'carte envoyée' : 'carte à glisser dans le colis'}
+                                {o.giftMessage.openedAt && ` · ouvert le ${formatDate(o.giftMessage.openedAt)}`}
+                              </span>
+                            </p>
+                            <Btn variant="ghost" onClick={() => printGiftMessageCards([o.giftMessage]).catch(setActionError)}>Imprimer la carte</Btn>
                           </div>
                         )}
                         <div className="mt-4 grid gap-4 text-sm sm:grid-cols-2">

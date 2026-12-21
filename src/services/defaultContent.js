@@ -40,9 +40,10 @@ export const DEFAULT_CONTENT = {
   // Galet de l'accueil : 'animation' (peinture au scroll) ou 'photos' (une photo par étape)
   storyView: { mode: 'animation', images: ['', '', ''] },
   // Fonctionnalités activables depuis le back-office
-  features: { quotes: true, workshops: true, realisations: true, agenda: false, blog: false, customerPhotos: false, referral: false, travelers: false, certificates: false, giftFinder: false, progress: false, mystery: false, reminders: false, monthlyPebble: false, muralSimulator: false },
+  features: { quotes: true, workshops: true, realisations: true, agenda: false, blog: false, customerPhotos: false, referral: false, travelers: false, certificates: false, giftFinder: false, progress: false, mystery: false, reminders: false, monthlyPebble: false, muralSimulator: false, giftMessages: false },
   muralSimulator: { intro: '', introEn: '', motifs: [] },
   reminders: { intro: '', introEn: '' },
+  giftMessages: { voice: true, maxSeconds: 60, intro: '', introEn: '' },
   // Page d'accueil : ordre et affichage des blocs (réglables dans le back-office → Page d'accueil)
   homeSections: HOME_SECTION_IDS.map((id) => ({ id, visible: true })),
   // Galet mystère : thèmes et textes viennent de l'API (SiteContent)
@@ -176,6 +177,7 @@ export const withContentDefaults = (c) => ({
   mystery: { ...DEFAULT_CONTENT.mystery, ...c?.mystery },
   reminders: { ...DEFAULT_CONTENT.reminders, ...c?.reminders },
   muralSimulator: { ...DEFAULT_CONTENT.muralSimulator, ...c?.muralSimulator },
+  giftMessages: { ...DEFAULT_CONTENT.giftMessages, ...c?.giftMessages },
   homeSections: homeSections(c?.homeSections),
   features: { ...DEFAULT_CONTENT.features, ...c?.features },
   giftWrap: { ...DEFAULT_CONTENT.giftWrap, ...c?.giftWrap },
