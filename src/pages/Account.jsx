@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import MyPhotos from '../components/MyPhotos.jsx';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import MyCollection from '../components/MyCollection.jsx';
 import Button from '../components/ui/Button.jsx';
 import TwoFactorCard from '../components/ui/TwoFactorCard.jsx';
 import FormField from '../components/ui/FormField.jsx';
@@ -34,6 +35,7 @@ export default function Account() {
   const [params, setParams] = useSearchParams();
   const tabs = [
     { id: 'achats', icon: '🛍️', label: t('account.tabPurchases') },
+    ...(features?.collection ? [{ id: 'collection', icon: '🏆', label: t('account.tabCollection') }] : []),
     ...(features?.reminders ? [{ id: 'dates', icon: '📅', label: t('account.tabDates') }] : []),
     ...(features?.customerPhotos || features?.referral ? [{ id: 'communaute', icon: '💛', label: t('account.tabCommunity') }] : []),
     { id: 'profil', icon: '👤', label: t('account.tabProfile') },
@@ -272,6 +274,7 @@ export default function Account() {
           <Certificates />
           </>)}
 
+          {tab === 'collection' && <MyCollection />}
           {tab === 'dates' && <DateReminders />}
 
           {tab === 'communaute' && (<>

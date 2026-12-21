@@ -101,3 +101,38 @@ main:focus { outline: none; }
   dt { color: $ink-soft; } dd { margin: 0; white-space: pre-line; overflow-wrap: anywhere; } }
 @media (max-width: 520px) { .withdrawal__summary div { grid-template-columns: 1fr; gap: .15rem; } }
 .withdrawal__ok { font-size: 1.25rem; font-weight: 700; }
+
+// ---- « Mon compte » : Ma collection (badges et vitrine)
+.account__card.collection, .account__card:has(.showcase) { justify-items: stretch; }
+.collection__summary { font-size: 1.05rem !important; }
+.collection__empty { display: grid; gap: .5rem; justify-items: start; padding: 1rem; border: 1px dashed $sand-400; border-radius: $radius; }
+.collection__h { margin: .8rem 0 0; font-size: 1.1rem; display: flex; align-items: baseline; gap: .6rem;
+  span { font-weight: 400; font-size: .9rem; color: $ink-soft; } }
+.cbadges { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.cbadge { position: relative; text-align: left; display: flex; gap: .8rem; align-items: flex-start; padding: .85rem; border: 1px solid $sand-200; border-radius: $radius; background: $surface-soft;
+  &.is-earned { border-color: #c9a96e; background: $surface; }
+  &.is-new { box-shadow: 0 0 0 2px #c9a96e; } }
+.cbadge__emoji { flex: none; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; font-size: 1.5rem; background: $sand-100;
+  filter: grayscale(1); opacity: .45;
+  .cbadge.is-earned & { filter: none; opacity: 1; background: radial-gradient(circle at 35% 30%, #fff6df, #ecd49c); box-shadow: 0 2px 6px rgba(120, 90, 30, .25); } }
+.cbadge__body { display: grid; gap: .2rem; min-width: 0; font-size: .9rem; }
+.cbadge__name { font-weight: 700; font-size: .98rem; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.cbadge__new { padding: .05rem .45rem; border-radius: 999px; background: #c9a96e; color: #fff; font-size: .72rem; font-weight: 700; }
+.cbadge__desc { color: $ink-soft; }
+.cbadge__date { font-size: .8rem; color: $ink-soft; }
+.cbadge__progress { display: grid; gap: .25rem; font-size: .8rem; color: $ink-soft; }
+.cbadge__bar { display: block; height: .4rem; border-radius: 999px; background: $sand-200; overflow: hidden;
+  span { display: block; height: 100%; border-radius: inherit; background: #c9a96e; } }
+.cbadge__reward { font-size: .8rem; font-weight: 600; }
+.cbadge__voucher { display: grid; gap: .1rem; margin-top: .2rem; padding: .45rem .6rem; border: 1.5px dashed #c9a96e; border-radius: 8px; font-size: .82rem;
+  strong { letter-spacing: .03em; } }
+.showcase { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  @media (max-width: 479px) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem .7rem; } }
+.showcase__item { display: grid; gap: .25rem; align-content: start; font-size: .9rem; p { margin: 0; } }
+.showcase__img { position: relative; aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: $sand-100; border: 4px solid $surface;
+  box-shadow: 0 6px 16px rgba(60, 40, 10, .15); display: grid; place-items: center; font-size: 2.4rem; margin-bottom: .4rem;
+  img { width: 100%; height: 100%; object-fit: cover; } }
+.showcase__qty { position: absolute; right: 12%; bottom: 10%; padding: .1rem .45rem; border-radius: 999px; background: $ink; color: $on-ink; font-size: .78rem; font-weight: 700; }
+.showcase__name { font-weight: 600; a { color: inherit; } }
+.showcase__custom, .showcase__meta { color: $ink-soft; font-size: .82rem !important; }
+.showcase__links { display: grid; gap: .15rem; font-size: .82rem !important; a { color: inherit; } }

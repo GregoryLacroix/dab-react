@@ -151,6 +151,7 @@ export const api = {
     referral: () => request('/api/auth/me/referral'),
     certificates: () => request('/api/auth/me/certificates'),
     progress: () => request('/api/auth/me/progress'),
+    collection: () => request('/api/auth/me/collection'),                        // « Ma collection » : { enabled, pebbles, since, items, badges }
     // Rappel des dates importantes : { enabled, max, data: [{ id, label, day, month, daysBefore, next }] }
     reminders: () => request('/api/auth/me/reminders'),
     addReminder: (body) => request('/api/auth/me/reminders', { method: 'POST', body }),
@@ -225,6 +226,8 @@ export const api = {
   },
 
   // --- Back-office « Clients » (admin, lecture seule)
+  // --- Ma collection (back-office) : nombre de clients par badge, derniers bons offerts
+  collection: { stats: () => request('/api/admin/collection') },
   // --- Galet message : rédaction par l'acheteur (lien signé /message/ecrire/{ref}/{clé}), page du destinataire, back-office
   giftMessages: {
     compose: (ref, key) => request(`/api/gift-messages/compose/${ref}/${key}`),                  // { reference, state, settings, defaultFromName, items, message, token }
