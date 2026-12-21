@@ -77,7 +77,9 @@ ErrorDocument 500 /500.html
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set X-Frame-Options "SAMEORIGIN"
-  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  # Micro (galet message : vocal) et position (galets voyageurs : « Ma position ») : autorisés pour ce site seulement
+  # (le navigateur demande toujours la permission à la personne) ; caméra : interdite partout
+  Header always set Permissions-Policy "camera=(), microphone=(self), geolocation=(self)"
 </IfModule>
 
 # --- 7. HTTPS (désactivé volontairement) ---------------------------------------------------------------------------------
