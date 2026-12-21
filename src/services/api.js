@@ -1,5 +1,7 @@
 // Client de l'API REST Symfony (voir dab-api/README.md). Toutes les requêtes du site et du back-office passent ici.
 const BASE = (import.meta.env.VITE_API_URL ?? 'http://localhost:8000').replace(/\/$/, '');
+/** Adresse de l'API (ex. images servies avec les en-têtes CORS) */
+export const apiBase = BASE;
 const TOKEN_KEY = 'dab-token';
 
 // Langue du site (réglée par I18nProvider) : envoyée à l'API dans l'en-tête Accept-Language, et utilisée pour les messages d'erreur d'ici

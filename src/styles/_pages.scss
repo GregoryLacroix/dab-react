@@ -542,3 +542,19 @@
 // Galets voyageurs : prochaine étape annoncée
 .travel-next { margin: 0 0 .75rem; padding: .6rem .9rem; border-radius: 12px; border: 1px dashed $sand-400; background: $surface; }
 .travel-log__next { margin: .25rem 0 0; color: $ink-soft; font-size: .9rem; }
+
+// Simulation de fresque (page Devis)
+.sim { display: grid; gap: .9rem; margin: .5rem 0 1rem; padding: 1rem 1.1rem; border: 1px dashed $sand-400; border-radius: $radius; background: $surface-soft;
+  > p { margin: 0; } }
+.sim__attached { font-weight: 600; }
+.sim__wall { display: grid; gap: .35rem; font-size: .95rem; }
+.sim__label { font-weight: 600; }
+.sim__motifs { display: flex; gap: .5rem; overflow-x: auto; padding-bottom: .25rem; }
+.sim__motif { flex: 0 0 auto; display: grid; gap: .25rem; width: 88px; padding: .35rem; border: 2px solid $sand-200; border-radius: 12px; background: $surface; color: $ink; font: inherit; font-size: .75rem; cursor: pointer;
+  img { width: 100%; aspect-ratio: 1; object-fit: contain; }
+  &.is-selected { border-color: $accent; font-weight: 700; } }
+.sim__canvas { display: block; width: 100%; border-radius: 12px; background: $sand-100; touch-action: none;
+  &.is-draggable { cursor: grab; } &:active { cursor: grabbing; } &:focus-visible { outline: 3px solid $blue-600; outline-offset: 2px; } }
+.sim__sliders { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem;
+  @media (max-width: 560px) { grid-template-columns: 1fr; } }
+.sim__slider { display: grid; gap: .25rem; font-size: .9rem; small { color: $ink-soft; } input { width: 100%; } }

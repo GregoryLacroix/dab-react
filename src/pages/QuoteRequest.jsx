@@ -7,6 +7,7 @@ import { shrinkImage } from '../services/imageResize.js';
 import useSeo from '../services/seo.js';
 import { NotFoundView } from '../components/ui/ErrorPages.jsx';
 import { useContent } from '../store/store.js';
+import MuralSimulator from '../components/MuralSimulator.jsx';
 import { useI18n } from '../i18n/I18nProvider.jsx';
 
 const BUDGETS = ['moins-500', '500-1000', '1000-2500', 'plus-2500', 'ne-sais-pas'];
@@ -25,8 +26,10 @@ export default function QuoteRequest() {
 
 function QuoteForm() {
   const { t, l, lang } = useI18n();
+  const { features } = useContent();
   const [form, setForm] = useState(empty);
   const [photos, setPhotos] = useState([]);
+  const [simulation, setSimulation] = useState(null); // image composée par la simulation de fresque (facultative)
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(null);
@@ -71,6 +74,7 @@ function QuoteForm() {
         if (file.size > MAX_SENT_BYTES) throw Object.assign(new Error(t('quote.errPhotosSize')), { field: 'photos' });
         data.append('photos[]', file, file.name);
       }
+      if (simulation) data.append('simulation', simulation, simulation.name);
       setDone(await api.quotes.create(data)); // POST /api/quotes
     } catch (error) {
       const fields = fieldErrors(error);
@@ -146,6 +150,9 @@ function QuoteForm() {
             )}
             {errors.photos && <p className="field__error" role="alert">{errors.photos}</p>}
           </div>
+
+          {features?.muralSimulator && <MuralSimulator photos={photos} value={simulation} onChange={setSimulation} />}
+          {errors.simulation && <p className="field__error" role="alert">{errors.simulation}</p>}
 
           {/* Champ piège à robots : invisible pour les personnes, il doit rester vide */}
           <div aria-hidden="true" style={{ position: 'absolute', left: '-9999px' }}>

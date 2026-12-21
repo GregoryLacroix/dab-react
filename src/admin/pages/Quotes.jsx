@@ -80,6 +80,14 @@ function QuoteDetail({ q, onChanged, onDeleted }) {
               ))}
             </div>
           )}
+          {q.simulation && (
+            <>
+              <p className="mt-3 font-semibold">🖼️ Simulation de la fresque (composée par le client)</p>
+              <a href={q.simulation} target="_blank" rel="noreferrer noopener" aria-label="Simulation de la fresque (nouvel onglet)">
+                <img src={q.simulation} alt="Simulation de la fresque sur le mur du client" className="mt-2 max-h-64 rounded-lg border border-sand-200" loading="lazy" />
+              </a>
+            </>
+          )}
           <Field label="Note interne (jamais montrée au client)" className="mt-4" error={errors.adminNote}>
             <textarea className={inputCls} rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
           </Field>
