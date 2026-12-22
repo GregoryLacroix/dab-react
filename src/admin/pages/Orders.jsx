@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { printGiftMessageCards } from '../../services/giftMessageCard.js';
 import { api, fieldErrors } from '../../services/api.js';
@@ -24,6 +24,12 @@ export default function Orders() {
   const search = useDebounced(q);
   // GET /api/orders?status=…&q=…&page=…&perPage=…
   const paged = usePaged((params) => api.orders.list(params), { status: status === 'toutes' ? undefined : status, q: search || undefined });
+  // Lien depuis la recherche rapide (?q=…&open=…) : l'élément demandé s'ouvre dès qu'il apparaît dans la liste
+  const openParam = params.get('open');
+  useEffect(() => {
+    const hit = openParam && paged.items.find((x) => String(x.id) === openParam);
+    if (hit) setOpen(hit.id);
+  }, [openParam, paged.items]);
 
   // Ouvre la fenêtre de saisie du suivi (numéro, transporteur) ; vide = expédition sans numéro de suivi
   const openShip = (order) => {

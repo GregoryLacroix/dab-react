@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import ProductImage from '../../components/ui/ProductImage.jsx';
 import { api, fieldErrors } from '../../services/api.js';
 import useQuery from '../../services/useQuery.js';
 import { useCategories } from '../../store/store.js';
+import useUnsavedChanges from '../useUnsavedChanges.js';
 import { Btn, Card, ConfirmDialog, ErrorBox, Field, LinkBtn, Loading, PageHeader, inputCls } from '../ui.jsx';
 
 const MIN_SLOTS = 4; // emplacements photo toujours affichés
@@ -95,6 +96,10 @@ function ProductEditor({ initial }) {
       ? { ...initial, price: String(initial.price), stock: String(initial.stock ?? 1), images: initial.images ?? [], ...specsToForm(initial), ...enToForm(initial), ...customToForm(initial) }
       : { name: '', categoryId: '', price: '', stock: '1', description: '', published: true, images: [], ...specsToForm({}), ...enToForm({}), ...customToForm({}) }
   );
+  // Modifications non enregistrées : comparaison avec le formulaire de départ (ou le dernier enregistrement)
+  const [baseline, setBaseline] = useState(() => JSON.stringify(form));
+  const dirty = JSON.stringify(form) !== baseline;
+  const formRef = useRef(null);
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);   // envoi de photos
@@ -183,6 +188,7 @@ function ProductEditor({ initial }) {
     try {
       if (isNew) await api.products.create(payload);          // POST /api/products
       else await api.products.update(initial.id, payload);    // PATCH /api/products/{id}
+      setBaseline(JSON.stringify(form)); // enregistré : plus d'avertissement
       navigate('/admin/produits');
     } catch (error) {
       const fields = fieldErrors(error);
@@ -204,13 +210,15 @@ function ProductEditor({ initial }) {
     }
   };
 
+  useUnsavedChanges(dirty, () => { if (!saving && !busy) formRef.current?.requestSubmit(); }); // avertissement en quittant, Ctrl + S pour enregistrer
+
   return (
     <>
       <PageHeader title={isNew ? 'Nouveau produit' : 'Modifier le produit'}>
         <LinkBtn to="/admin/produits" variant="ghost">Retour aux produits</LinkBtn>
       </PageHeader>
 
-      <form onSubmit={submit} className="grid gap-6 lg:grid-cols-3 lg:items-start">
+      <form ref={formRef} onSubmit={submit} className="grid gap-6 lg:grid-cols-3 lg:items-start">
         <div className="grid gap-6 lg:col-span-2">
           <Card className="grid gap-6 p-6">
             <h2 className="text-lg font-semibold text-black">Informations</h2>

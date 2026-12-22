@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../../services/api.js';
 import useQuery from '../../services/useQuery.js';
 import usePaged, { useDebounced } from '../usePaged.js';
@@ -15,12 +15,19 @@ const Tag = ({ className = 'bg-sand-200 text-black/80', children }) => (
 
 // Clients : comptes inscrits, commandes payées, total dépensé, newsletter. Un clic sur un nom ouvre sa fiche (toutes ses commandes).
 export default function Customers() {
-  const [q, setQ] = useState('');
+  const [params] = useSearchParams();
+  const [q, setQ] = useState(() => params.get('q') ?? ''); // ?q=… : lien depuis la recherche rapide
   const [sort, setSort] = useState('recent');
   const [open, setOpen] = useState(null);
   const search = useDebounced(q);
   // GET /api/admin/customers?q=…&sort=…&page=…&perPage=…
   const paged = usePaged((params) => api.customers.list(params), { q: search || undefined, sort }, 25);
+  // Lien depuis la recherche rapide (?q=…&open=…) : l'élément demandé s'ouvre dès qu'il apparaît dans la liste
+  const openParam = params.get('open');
+  useEffect(() => {
+    const hit = openParam && paged.items.find((x) => String(x.id) === openParam);
+    if (hit) setOpen(hit.id);
+  }, [openParam, paged.items]);
   const summary = useQuery(() => api.customers.summary(), []);
 
   return (

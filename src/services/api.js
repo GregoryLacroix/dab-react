@@ -443,6 +443,7 @@ export const api = {
   // --- Photos et tableau de bord (admin)
   upload: (file) => { const form = new FormData(); form.append('file', file); return request('/api/uploads', { method: 'POST', form }); },
   stats: () => request('/api/admin/stats'),
+  adminSearch: (q) => request('/api/admin/search', { query: { q } }),            // recherche rapide : { orders, customers, products, quotes }
   todo: () => request('/api/admin/todo'),                                      // « À faire aujourd'hui » : { items: [{ id, emoji, title, detail, count, to, tone }] }
   accountingCsv: (month) => download(`/api/admin/accounting.csv?month=${encodeURIComponent(month)}`), // export comptable d'un mois (Blob CSV)
   analyticsPdf: (period = '30') => download(`/api/admin/analytics/pdf?period=${encodeURIComponent(period)}`), // statistiques en PDF (Blob)

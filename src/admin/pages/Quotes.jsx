@@ -1,5 +1,5 @@
-import { Fragment, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Fragment, useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { notifyQuotesChanged } from '../../store/store.js';
 import { api, fieldErrors } from '../../services/api.js';
 import { saveBlob } from '../../services/download.js';
@@ -166,11 +166,18 @@ function QuoteDetail({ q, onChanged, onDeleted }) {
 
 export default function Quotes() {
   const [status, setStatus] = useState('toutes');
-  const [q, setQ] = useState('');
+  const [params] = useSearchParams();
+  const [q, setQ] = useState(() => params.get('q') ?? ''); // ?q=… : lien depuis la recherche rapide
   const [open, setOpen] = useState(null);
   const search = useDebounced(q);
   // GET /api/quotes?status=…&q=…&page=…&perPage=…
   const paged = usePaged((params) => api.quotes.list(params), { status: status === 'toutes' ? undefined : status, q: search || undefined });
+  // Lien depuis la recherche rapide (?q=…&open=…) : l'élément demandé s'ouvre dès qu'il apparaît dans la liste
+  const openParam = params.get('open');
+  useEffect(() => {
+    const hit = openParam && paged.items.find((x) => String(x.id) === openParam);
+    if (hit) setOpen(hit.id);
+  }, [openParam, paged.items]);
 
   return (
     <>

@@ -6,6 +6,7 @@ import { api } from '../services/api.js';
 import { RouteErrorBoundary } from '../components/ErrorBoundary.jsx';
 import { AdminCrash } from './AdminErrors.jsx';
 import { useSiteMode } from '../store/store.js';
+import QuickSearch, { SHORTCUT } from './QuickSearch.jsx';
 import { Btn, Loading } from './ui.jsx';
 
 // Menu par thèmes ; chaque groupe se replie (l'état est mémorisé dans ce navigateur)
@@ -31,6 +32,8 @@ const GROUPS = [
   { id: 'help', links: [['/admin/aide', 'Mode d’emploi']] },
 ];
 const NAV_KEY = 'dab-admin-nav';
+// Pages du menu pour la recherche rapide : [chemin, libellé, groupe]
+const SEARCH_PAGES = GROUPS.flatMap((g) => g.links.map(([to, label]) => [to, label, g.title ?? '']));
 const isCurrent = (pathname, [to, , end]) => (end ? pathname === to : pathname === to || pathname.startsWith(`${to}/`));
 const readOpen = () => { try { return JSON.parse(window.localStorage.getItem(NAV_KEY)) ?? { sales: true }; } catch { return { sales: true }; } };
 
@@ -47,6 +50,15 @@ const BADGES = {
 };
 
 export default function AdminLayout() {
+  // Recherche rapide : Ctrl + K (⌘ + K sur Mac) depuis n'importe quelle page du back-office
+  const [searchOpen, setSearchOpen] = useState(false);
+  useEffect(() => {
+    const onKey = (e) => {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'k') { e.preventDefault(); setSearchOpen((v) => !v); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
   const navigate = useNavigate();
   const { user, loading, logout } = useAuth();
   const [badges, setBadges] = useState({});
@@ -97,6 +109,12 @@ export default function AdminLayout() {
             <Btn variant="ghost" className="whitespace-nowrap" onClick={handleLogout}>Se déconnecter</Btn>
           </div>
         </div>
+        <button type="button" onClick={() => setSearchOpen(true)} aria-haspopup="dialog"
+          className="mx-3 mb-3 flex w-[calc(100%-1.5rem)] items-center gap-2 rounded-lg border border-sand-300 bg-white px-3 py-2 text-left text-sm text-black/70 hover:border-black hover:text-black">
+          <span aria-hidden="true">🔍</span><span className="flex-1">Rechercher…</span>
+          <kbd className="hidden rounded border border-sand-300 px-1.5 text-xs md:inline">{SHORTCUT}</kbd>
+        </button>
+        <QuickSearch open={searchOpen} onClose={() => setSearchOpen(false)} pages={SEARCH_PAGES} />
         {/* Téléphone : bouton pour dérouler le menu (sur ordinateur, il est toujours visible) */}
         <button type="button" className="mx-3 mb-3 flex w-[calc(100%-1.5rem)] items-center justify-between rounded-lg bg-sand-200 px-3 py-2 text-sm font-semibold md:hidden"
           aria-expanded={menuOpen} aria-controls="admin-nav" onClick={() => setMenuOpen((v) => !v)}>

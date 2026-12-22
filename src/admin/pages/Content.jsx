@@ -6,10 +6,13 @@ import useQuery from '../../services/useQuery.js';
 import { setContentCache, useCategories } from '../../store/store.js';
 import { zoomSettings, storyViewSettings, withContentDefaults } from '../../services/defaultContent.js';
 import { shrinkImage } from '../../services/imageResize.js';
+import useUnsavedChanges from '../useUnsavedChanges.js';
 import { Btn, Card, ConfirmDialog, ErrorBox, Field, LinkBtn, Loading, PageHeader, inputCls } from '../ui.jsx';
 
 // Rubriques modifiées par cette page (les seules envoyées à l'enregistrement)
 const OWN_KEYS = ['hero', 'marquee', 'trust', 'announcement', 'about', 'storyView', 'story', 'latest', 'zoom', 'blocks', 'contact', 'legal', 'footer', 'seo', 'giftWrap', 'bundles'];
+const toDraft = (c) => withContentDefaults({ ...structuredClone(c), zoom: zoomSettings(c.zoom), storyView: storyViewSettings(c.storyView) });
+const snapshot = (d) => JSON.stringify(OWN_KEYS.map((k) => d[k] ?? null));
 const getIn = (o, path) => path.reduce((x, k) => x[k], o);
 const setIn = (o, [k, ...rest], v) => {
   const copy = Array.isArray(o) ? [...o] : { ...o };
@@ -33,7 +36,10 @@ function ContentEditor({ initial }) {
     const id = window.setTimeout(() => goTo(decodeURIComponent(hash.slice(1))), 100);
     return () => window.clearTimeout(id);
   }, [hash]);
-  const [draft, setDraft] = useState(() => withContentDefaults({ ...structuredClone(initial), zoom: zoomSettings(initial.zoom), storyView: storyViewSettings(initial.storyView) }));
+  const [draft, setDraft] = useState(() => toDraft(initial));
+  // Modifications non enregistrées : comparaison avec la dernière version enregistrée (seulement les rubriques de cette page)
+  const [baseline, setBaseline] = useState(() => snapshot(toDraft(initial)));
+  const dirty = snapshot(draft) !== baseline;
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState({ ok: true, text: '' });
   const [saving, setSaving] = useState(false);
@@ -112,7 +118,9 @@ function ContentEditor({ initial }) {
       // ailleurs et ne doivent pas être écrasés par une version ancienne restée ouverte ici
       const saved = await api.content.save(Object.fromEntries(OWN_KEYS.filter((k) => k in draft).map((k) => [k, draft[k]]))); // PUT /api/content
       setContentCache(saved);                     // le site public affiche tout de suite les nouveaux textes
-      setDraft(withContentDefaults({ ...structuredClone(saved), zoom: zoomSettings(saved.zoom), storyView: storyViewSettings(saved.storyView) }));
+      const next = toDraft(saved);
+      setDraft(next);
+      setBaseline(snapshot(next));
       setStatus({ ok: true, text: 'Modifications enregistrées. Elles sont visibles sur le site.' });
     } catch (err) {
       setErrors(fieldErrors(err));
@@ -122,12 +130,16 @@ function ContentEditor({ initial }) {
     }
   };
 
+  useUnsavedChanges(dirty, () => { if (!saving) save(); }); // avertissement en quittant, Ctrl + S pour enregistrer
+
   const reset = async () => {
     setConfirmReset(false);
     try {
       const content = await api.content.reset(); // POST /api/content/reset
       setContentCache(content);
-      setDraft(withContentDefaults({ ...structuredClone(content), zoom: zoomSettings(content.zoom), storyView: storyViewSettings(content.storyView) }));
+      const next = toDraft(content);
+      setDraft(next);
+      setBaseline(snapshot(next));
       setErrors({});
       setStatus({ ok: true, text: 'Textes d’origine rétablis.' });
     } catch (err) {
@@ -397,9 +409,11 @@ function ContentEditor({ initial }) {
       </div>
 
       <div className="sticky bottom-0 mt-6 flex flex-wrap items-center gap-3 border-t border-sand-200 bg-sand-50/95 py-3">
-        <Btn onClick={save} loading={saving}>{saving ? 'Enregistrement…' : 'Enregistrer'}</Btn>
+        <Btn onClick={save} loading={saving} title="Raccourci : Ctrl + S">{saving ? 'Enregistrement…' : 'Enregistrer'}</Btn>
         <Btn variant="ghost" onClick={() => setConfirmReset(true)}>Rétablir les textes d’origine</Btn>
-        {status.text && <p role="status" className={`text-sm font-medium ${status.ok ? 'text-black' : 'text-red-700'}`}>{status.text}</p>}
+        {dirty && !saving && <p className="text-sm font-medium text-amber-800">● Modifications non enregistrées <span className="font-normal text-black/60">(Ctrl + S)</span></p>}
+        {!dirty && status.text && <p role="status" className={`text-sm font-medium ${status.ok ? 'text-black' : 'text-red-700'}`}>{status.text}</p>}
+        {dirty && !status.ok && status.text && <p role="status" className="text-sm font-medium text-red-700">{status.text}</p>}
       </div>
 
       {confirmReset && (
