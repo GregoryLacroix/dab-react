@@ -4,6 +4,7 @@ import { api } from '../../services/api.js';
 import useQuery from '../../services/useQuery.js';
 import usePaged, { useDebounced } from '../usePaged.js';
 import { Card, ErrorBox, Loading, PageHeader, Pagination, StatusBadge, euro, formatDate, inputCls } from '../ui.jsx';
+import PrivateNote from '../PrivateNote.jsx';
 
 const td = 'px-4 py-3';
 const SORTS = [['recent', 'Inscrits récemment'], ['oldest', 'Inscrits en premier'], ['name', 'Nom (A → Z)']];
@@ -77,6 +78,7 @@ export default function Customers() {
                         {!c.verified && <Tag className="bg-amber-100 text-amber-800">E-mail non confirmé</Tag>}
                         {c.twoFactor && <Tag className="bg-emerald-100 text-emerald-800">2FA</Tag>}
                         {c.providers.map((p) => <Tag key={p}>{PROVIDER[p] ?? p}</Tag>)}
+                        {c.note && <Tag className="bg-amber-100 text-amber-900"><span title={c.note}>🗒️ Note</span></Tag>}
                       </span>
                     </td>
                     <td className={td}>{formatDate(c.createdAt)}</td>
@@ -86,7 +88,7 @@ export default function Customers() {
                     <td className={td}><Newsletter value={c.newsletter} /></td>
                   </tr>
                   {open === c.id && (
-                    <tr className="bg-sand-50"><td colSpan={6} className="px-4 py-4"><CustomerCard id={c.id} /></td></tr>
+                    <tr className="bg-sand-50"><td colSpan={6} className="px-4 py-4"><CustomerCard id={c.id} onNoteChange={paged.reload} /></td></tr>
                   )}
                 </Fragment>
               ))}
@@ -118,7 +120,7 @@ const Newsletter = ({ value }) => {
 };
 
 // Fiche d'un client (chargée à l'ouverture) : compte, connexion, et toutes ses commandes avec un lien vers chacune
-function CustomerCard({ id }) {
+function CustomerCard({ id, onNoteChange }) {
   const [state, setState] = useState({ data: null, error: null });
   const load = () => {
     setState({ data: null, error: null });
@@ -140,6 +142,11 @@ function CustomerCard({ id }) {
         <p>Double authentification : {c.twoFactor ? 'activée' : 'non'}</p>
         <p>Newsletter : <Newsletter value={c.newsletter} /></p>
         <p className="mt-2"><a className="underline" href={`mailto:${c.email}`}>Écrire à {c.email}</a></p>
+        <div className="mt-3">
+          <PrivateNote label="Note sur ce client" placeholder="Ex. : préfère le bleu, a déjà commandé un prénom, allergique aux paillettes…" value={c.note}
+            onSave={async (t) => { const r = await api.customers.saveNote(c.email, t); setState((st) => ({ ...st, data: { ...st.data, note: r.note } })); onNoteChange?.(); }} />
+          <p className="mt-1 text-xs text-black/60">Elle s’affiche aussi dans le détail de chacune de ses commandes.</p>
+        </div>
       </div>
       <div>
         <p className="mb-2 font-semibold">Commandes ({c.orders.length})</p>

@@ -6,6 +6,7 @@ import { api, fieldErrors } from '../../services/api.js';
 import { ORDER_STATUSES, useContent } from '../../store/store.js';
 import usePaged, { useDebounced } from '../usePaged.js';
 import { saveBlob } from '../../services/download.js';
+import PrivateNote from '../PrivateNote.jsx';
 import { Btn, Card, Field, ErrorBox, Loading, PageHeader, Pagination, euro, formatDate, inputCls, statusStyle } from '../ui.jsx';
 
 const td = 'px-4 py-3';
@@ -115,6 +116,13 @@ export default function Orders() {
   // Détail d'une commande (articles, paiement, livraison, documents) : sous la ligne du tableau, ou dans la carte sur téléphone
   const details = (o) => (
     <>
+      {/* Notes privées : sur cette commande, et sur le client (elle le suit sur toutes ses commandes, par son e-mail) */}
+      <div className="mb-3 grid gap-2 sm:grid-cols-2">
+        <PrivateNote label="Note sur cette commande" placeholder="Ex. : emballer dans du papier bleu, livrer avant samedi…" value={o.adminNote}
+          onSave={async (t) => { await api.orders.setNote(o.id, t); paged.reload(); }} />
+        <PrivateNote label={`Note sur ${o.customer.name.split(' ')[0] || 'ce client'}`} placeholder="Ex. : préfère le bleu, a déjà commandé un prénom…" value={o.customerNote}
+          onSave={async (t) => { await api.customers.saveNote(o.customer.email, t); paged.reload(); }} />
+      </div>
       <ul className="grid gap-1">
         {o.items.map((i, k) => (
           <li key={k} className="flex justify-between gap-4">
@@ -279,7 +287,7 @@ export default function Orders() {
                 <input type="checkbox" className="mt-1 h-5 w-5 shrink-0" checked={!!selected[o.id]} onChange={() => toggle(o)} aria-label={`Cocher ${o.id}`} />
                 <button type="button" className="min-w-0 flex-1 text-left" aria-expanded={open === o.id} onClick={() => setOpen(open === o.id ? null : o.id)}>
                   <span className="flex items-baseline justify-between gap-2">
-                    <span className="font-semibold">{o.id}{o.giftMessage && ' 💌'}</span>
+                    <span className="font-semibold">{o.id}{o.giftMessage && ' 💌'}{(o.adminNote || o.customerNote) && <span title={[o.adminNote, o.customerNote].filter(Boolean).join(' · ')}> 🗒️</span>}</span>
                     <span className="font-semibold">{euro(o.total)}</span>
                   </span>
                   <span className="block truncate text-sm">{o.customer.name}</span>
@@ -318,6 +326,7 @@ export default function Orders() {
                       <button type="button" aria-expanded={open === o.id} onClick={() => setOpen(open === o.id ? null : o.id)}
                         className="font-semibold text-black hover:underline">{o.id}</button>
                       {o.giftMessage && <span className="ml-1" title={o.giftMessage.shippedAt ? 'Galet message (carte envoyée)' : 'Galet message : carte à glisser dans le colis'}>💌</span>}
+                      {(o.adminNote || o.customerNote) && <span className="ml-1" title={`Note privée : ${[o.adminNote, o.customerNote].filter(Boolean).join(' · ')}`}>🗒️</span>}
                     </td>
                     <td className={td}>{formatDate(o.date)}</td>
                     <td className={td}>{o.customer.name}<span className="block text-xs text-black/70">{o.customer.email}</span></td>

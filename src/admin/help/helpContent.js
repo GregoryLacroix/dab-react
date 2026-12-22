@@ -127,6 +127,8 @@ export const HELP = [
             'Une fois les colis prêts : **📦 Marquer expédiées…**, un transporteur et un numéro de suivi (facultatif) par commande, puis Confirmer. Chaque client reçoit son e-mail d’expédition.',
           ] },
           { note: 'Seules les commandes au statut « payée » sont expédiées ; les autres de la sélection sont signalées et ignorées.' },
+          { h: 'Notes privées' },
+          { p: 'En haut du détail d’une commande, deux post-it que vous seule voyez : **Note sur cette commande** (« emballer dans du papier bleu », « livrer avant samedi ») et **Note sur le client** (« préfère le bleu », « a déjà commandé un prénom »). La note client est rattachée à son adresse e-mail : elle réapparaît sur toutes ses commandes, avec ou sans compte, et sur sa fiche client. Une commande qui a une note porte le signe 🗒️ dans la liste. Vider le texte supprime la note. Les notes n’apparaissent jamais sur les bons de livraison, factures ou e-mails.' },
         ],
       },
       {
@@ -193,6 +195,7 @@ export const HELP = [
         pages: ['/admin/clients'],
         blocks: [
           { p: 'La liste des comptes clients, avec une recherche et un tri. La fiche d’un client montre sa date d’inscription, s’il a confirmé son e-mail, son abonnement à la newsletter, ses commandes et le total dépensé.' },
+          { p: 'Sur la fiche, **Note sur ce client** garde ce qu’il faut retenir (goûts, demandes passées…). Visible de vous seule, elle s’affiche aussi dans le détail de ses commandes ; le badge 🗒️ Note le signale dans la liste.' },
           { p: 'Les comptes jamais confirmés sont supprimés automatiquement au bout de 30 jours (tâche planifiée de purge).' },
         ],
       },

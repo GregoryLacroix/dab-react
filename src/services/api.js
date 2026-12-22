@@ -188,6 +188,7 @@ export const api = {
     invoice: (ref) => download(`/api/orders/${ref}/invoice`),                                // facture PDF (Blob) de ma commande (ou de n'importe laquelle pour un admin)
     // admin : sans détail = remboursement total (ou du solde) ; détail { items: [{ index, qty }], other, reason, restock } = remboursement partiel
     refund: (ref, detail) => request(`/api/orders/${ref}/refund`, detail ? { method: 'POST', body: detail } : { method: 'POST' }),
+    setNote: (ref, note) => request(`/api/orders/${ref}/note`, { method: 'PUT', body: { note } }),   // admin : note privée sur la commande
   },
 
   // --- Ateliers de peinture : sessions à venir, réservation (paiement Stripe), liste d'attente, annulation, gestion (admin)
@@ -357,6 +358,7 @@ export const api = {
     summary: () => request('/api/admin/customers/summary'),                       // { total, newThisMonth, withOrders }
     list: (q = {}) => request('/api/admin/customers', { query: q }),               // { q, sort: recent|oldest|name, page, perPage }
     get: (id) => request(`/api/admin/customers/${id}`),                            // fiche : … + orders[]
+    saveNote: (email, note) => request('/api/admin/customer-notes', { method: 'PUT', body: { email, note } }), // note privée sur le client (vide = supprimée)
   },
 
   // --- Contact (public) et messages reçus (admin)
