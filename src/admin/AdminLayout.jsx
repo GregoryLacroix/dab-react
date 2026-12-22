@@ -7,6 +7,7 @@ import { RouteErrorBoundary } from '../components/ErrorBoundary.jsx';
 import { AdminCrash } from './AdminErrors.jsx';
 import { useSiteMode } from '../store/store.js';
 import QuickSearch, { SHORTCUT } from './QuickSearch.jsx';
+import { refreshPush } from './push.js';
 import { Btn, Loading } from './ui.jsx';
 
 // Menu par thèmes ; chaque groupe se replie (l'état est mémorisé dans ce navigateur)
@@ -88,8 +89,31 @@ export default function AdminLayout() {
     const timer = window.setInterval(load, 120000);
     const events = ['dab:messages', 'dab:reviews', 'dab:returns', 'dab:quotes', 'dab:stock-alerts', 'dab:orders'];
     events.forEach((e) => window.addEventListener(e, load));
-    return () => { alive = false; window.clearInterval(timer); events.forEach((e) => window.removeEventListener(e, load)); };
+    // Une notification vient d'arriver (service worker) : les pastilles se mettent à jour tout de suite
+    const onPush = (e) => { if (e.data?.type === 'dab:push') load(); };
+    navigator.serviceWorker?.addEventListener('message', onPush);
+    return () => {
+      alive = false; window.clearInterval(timer); events.forEach((e) => window.removeEventListener(e, load));
+      navigator.serviceWorker?.removeEventListener('message', onPush);
+    };
   }, [user]);
+
+  // Appli « Atelier » : manifeste du back-office (arrivée depuis le site sans rechargement), abonnement aux notifications rafraîchi
+  useEffect(() => {
+    if (!user?.isAdmin) return undefined;
+    const link = document.querySelector('link[rel="manifest"]');
+    if (link) link.setAttribute('href', '/admin.webmanifest');
+    refreshPush();
+    return () => { link?.setAttribute('href', '/site.webmanifest'); };
+  }, [user]);
+
+  // Pastille sur l'icône de l'appli installée (Android, iPhone, ordinateur) : le total du menu
+  useEffect(() => {
+    try {
+      if (totalBadges > 0) navigator.setAppBadge?.(totalBadges)?.catch?.(() => {});
+      else navigator.clearAppBadge?.()?.catch?.(() => {});
+    } catch { /* non pris en charge */ }
+  }, [totalBadges]);
 
   const handleLogout = async () => { await logout(); navigate('/admin/login'); };
 

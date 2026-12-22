@@ -12,6 +12,14 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="64x64" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
+    <!-- Back-office : son propre manifeste (appli « Atelier » installable), lu avant que le navigateur ne propose l'installation -->
+    <script>
+      if (/^\/admin(\/|$)/.test(location.pathname)) {
+        document.querySelector('link[rel="manifest"]').href = '/admin.webmanifest';
+        document.querySelector('link[rel="apple-touch-icon"]').href = '/admin-apple-touch-icon.png';
+        var t = document.createElement('meta'); t.name = 'apple-mobile-web-app-title'; t.content = 'Atelier'; document.head.appendChild(t);
+      }
+    </script>
     <!-- Connexion anticipée à l'API (photos et données) -->
     <link rel="preconnect" href="%VITE_API_URL%" crossorigin />
 

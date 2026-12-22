@@ -1,0 +1,24 @@
+{
+  "id": "/admin",
+  "name": "Atelier – Les galets d’Ambre",
+  "short_name": "Atelier",
+  "description": "Back-office des galets d’Ambre : commandes, messages, avis.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "/admin?source=app",
+  "scope": "/admin",
+  "display": "standalone",
+  "background_color": "#faf6ef",
+  "theme_color": "#0f2a6b",
+  "icons": [
+    { "src": "/admin-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/admin-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/admin-icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/admin-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Commandes", "url": "/admin/commandes", "icons": [{ "src": "/admin-icon-192.png", "sizes": "192x192" }] },
+    { "name": "Messages", "url": "/admin/messages", "icons": [{ "src": "/admin-icon-192.png", "sizes": "192x192" }] },
+    { "name": "Avis", "url": "/admin/avis", "icons": [{ "src": "/admin-icon-192.png", "sizes": "192x192" }] }
+  ]
+}

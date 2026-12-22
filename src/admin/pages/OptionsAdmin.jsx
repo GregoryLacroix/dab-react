@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { api } from '../../services/api.js';
 import { setContentCache, useContent } from '../../store/store.js';
 import { Card, ErrorBox, PageHeader } from '../ui.jsx';
+import AppNotifications from '../AppNotifications.jsx';
 
 // Toutes les options activables du site, rangées comme le menu. [clé features, nom, ce qui apparaît sur le site, page de réglages]
 const GROUPS = [
@@ -69,6 +70,7 @@ export default function OptionsAdmin() {
       {error && <div className="mb-4"><ErrorBox error={error} /></div>}
 
       <div className="grid gap-6">
+        <AppNotifications />
         {GROUPS.map(([group, items]) => (
           <Card key={group} className="p-5">
             <h2 className="mb-3 text-lg font-semibold">{group}</h2>

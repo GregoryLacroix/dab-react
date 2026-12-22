@@ -369,6 +369,15 @@ export const api = {
 
   // --- Avis clients : lecture publique, dépôt (acheteur connecté) et modération (admin)
   stockAlert: (productId, email) => request(`/api/products/${productId}/stock-alert`, { method: 'POST', body: { email } }), // « prévenez-moi »
+  // Notifications du back-office sur cet appareil (appli « Atelier »)
+  push: {
+    info: () => request('/api/admin/push'),                                                                            // { configured, publicKey, topics: [{ key, label }], devices }
+    subscribe: (body) => request('/api/admin/push/subscriptions', { method: 'POST', body }),                          // { endpoint, keys, topics?, label? }
+    lookup: (endpoint) => request('/api/admin/push/subscriptions/lookup', { method: 'POST', body: { endpoint } }),   // { subscribed, topics }
+    unsubscribe: (endpoint) => request('/api/admin/push/subscriptions', { method: 'DELETE', body: { endpoint } }),
+    removeDevice: (id) => request(`/api/admin/push/subscriptions/${id}`, { method: 'DELETE' }),
+    test: (endpoint) => request('/api/admin/push/test', { method: 'POST', body: { endpoint } }),                     // { ok, status }
+  },
   adminBadges: () => request('/api/admin/badges'),                                                                    // admin : { messages, reviews, returns, quotes, stockAlerts }
   stockAlertCounts: () => request('/api/products/stock-alerts'),                                                     // admin
   faq: {

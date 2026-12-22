@@ -51,3 +51,40 @@ self.addEventListener('fetch', (event) => {
     );
   }
 });
+
+/* Notifications du back-office (appli « Atelier ») : le serveur envoie { title, body, url, tag } chiffré ; on l'affiche, et un
+ * toucher ouvre la bonne page du back-office (dans la fenêtre déjà ouverte si possible). */
+self.addEventListener('push', (event) => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch { data = { body: event.data ? event.data.text() : '' }; }
+  const title = data.title || 'Les galets d’Ambre';
+  event.waitUntil(Promise.all([
+    self.registration.showNotification(title, {
+      body: data.body || '',
+      tag: data.tag || undefined,
+      renotify: !!data.tag,
+      icon: '/admin-icon-192.png',
+      badge: '/admin-badge-96.png',
+      data: { url: data.url || '/admin' },
+    }),
+    // Fenêtres du back-office ouvertes : elles rafraîchissent leurs pastilles
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+      .then((list) => list.forEach((c) => c.postMessage({ type: 'dab:push', tag: data.tag || null }))),
+  ]));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || '/admin', self.location.origin);
+  if (target.origin !== self.location.origin) return;
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      const win = list.find((c) => new URL(c.url).pathname.startsWith('/admin')) || list[0];
+      if (win) {
+        return win.focus().then((w) => (w && 'navigate' in w ? w.navigate(target.href).catch(() => w) : w))
+          .catch(() => self.clients.openWindow(target.href));
+      }
+      return self.clients.openWindow(target.href);
+    })
+  );
+});

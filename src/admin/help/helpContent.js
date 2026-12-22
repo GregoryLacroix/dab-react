@@ -74,6 +74,33 @@ export const HELP = [
           { note: 'La page de rétractation « Renoncer au contrat ici » n’a pas de case : elle est obligatoire et toujours en ligne.' },
         ],
       },
+      {
+        id: 'appli-notifications',
+        title: 'L’appli Atelier et les notifications',
+        pages: ['/admin/options'],
+        blocks: [
+          { p: 'Le back-office s’installe comme une appli (icône **Atelier** sur l’écran d’accueil, ouverture en plein écran) et peut vous prévenir par une **notification** : nouvelle commande payée, acompte ou solde de fresque, demande de devis, message, avis à modérer, retour ou rétractation, photo de client ou galet voyageur. Toucher la notification ouvre la bonne page (la commande s’ouvre directement).' },
+          { p: 'Tout se règle dans Site → **Options du site**, encadré **📱 Appli et notifications**, **sur chaque appareil** (téléphone, ordinateur) : chacun a son interrupteur et ses sujets.' },
+          { h: 'Sur iPhone ou iPad' },
+          { steps: [
+            'Dans **Safari**, ouvrez le back-office, touchez **Partager** puis **« Sur l’écran d’accueil »** → Ajouter.',
+            'Ouvrez l’appli **Atelier** depuis l’écran d’accueil et connectez-vous.',
+            'Options du site → cochez **Recevoir les notifications sur cet appareil**, puis **Autoriser**.',
+            'Touchez **Essayer** : une notification arrive en quelques secondes.',
+          ] },
+          { note: 'Apple n’autorise les notifications que dans l’appli installée (iOS 16.4 ou plus récent), pas dans Safari.' },
+          { h: 'Sur Android ou ordinateur' },
+          { p: 'Touchez **Installer l’appli Atelier** (ou menu ⋮ du navigateur → Installer), puis cochez **Recevoir les notifications** et autorisez. Les notifications marchent aussi sans installer l’appli, tant que le navigateur est ouvert ou en arrière-plan.' },
+          { h: 'Pastilles et appareils' },
+          { list: [
+            'L’icône de l’appli affiche le nombre d’éléments à traiter (comme le bouton Menu), quand le téléphone le permet.',
+            'La liste **Autres appareils prévenus** permet de retirer un ancien téléphone.',
+            'Notifications bloquées par erreur : réglages du téléphone → Notifications → Atelier (ou réglages du site dans le navigateur), puis recochez la case.',
+          ] },
+          { h: 'Mise en route sur le serveur (une seule fois)' },
+          { p: 'Les notifications ont besoin de deux clés propres au site. Sur le serveur de l’API : `php bin/console app:push:keys --env=prod` puis `php bin/console cache:clear --env=prod`. Les clés sont écrites dans `.env.local` (jamais dans Git) ; la clé secrète n’est pas affichée. Les envois passent par la file d’attente des e-mails (tâche cron `messenger:consume`).' },
+        ],
+      },
     ],
   },
   {
