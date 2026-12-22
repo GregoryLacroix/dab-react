@@ -16,6 +16,7 @@ export const HELP = [
         pages: ['/admin'],
         blocks: [
           { p: 'Le menu est rangé en groupes repliables (Ventes, Boutique, Atelier, Communauté, Site) qui se souviennent de leur état dans votre navigateur. Sur téléphone, le bouton **Menu** le déroule.' },
+          { p: 'Sur téléphone, une **barre en bas de l’écran** donne accès en un geste à l’accueil, aux commandes (pastille = commandes payées à expédier), aux avis et photos, aux messages et à la recherche. Les listes de commandes, d’avis et de messages s’affichent en **cartes** : touchez une carte pour voir le détail et agir (statut, publier, répondre…). « Voir le site » et « Se déconnecter » sont en bas du menu déroulé.' },
           { p: 'Une **pastille noire** à côté d’un lien indique le nombre d’éléments à traiter : messages non lus, devis, retours, rétractations, avis, photos à valider… Quand un groupe est replié, son titre affiche le total.' },
           { p: 'Sur chaque page, le bouton **?** à côté du titre ouvre l’aide correspondante.' },
           { h: 'Recherche rapide' },

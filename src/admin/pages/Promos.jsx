@@ -73,7 +73,7 @@ function PromoCodes() {
       <p className="mb-4 text-sm text-black/80">La remise porte sur les articles (pas sur la livraison) et laisse toujours au moins 0,50 € à payer. Les codes sont insensibles à la casse.</p>
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <Btn onClick={() => { setForm({ ...empty }); setErrors({}); }}>Nouveau code</Btn>
-        <input className={`${inputCls} ml-auto max-w-xs`} placeholder="Rechercher un code" aria-label="Rechercher un code promo" value={q} onChange={(e) => { setQ(e.target.value); paged.resetPage(); }} />
+        <input className={`${inputCls} w-full sm:ml-auto sm:max-w-xs`} placeholder="Rechercher un code" aria-label="Rechercher un code promo" value={q} onChange={(e) => { setQ(e.target.value); paged.resetPage(); }} />
       </div>
       {actionError && <div className="mb-4"><ErrorBox error={actionError} /></div>}
       {paged.error && <div className="mb-4"><ErrorBox error={paged.error} onRetry={paged.reload} /></div>}
@@ -172,7 +172,7 @@ function GiftCards() {
     <>
       <p className="mb-4 text-sm text-black/80">Les cartes apparaissent ici une fois payées. Annuler une carte la rend inutilisable (utile en cas de fraude ou de litige) ; vous pouvez la réactiver.</p>
       <div className="mb-4 flex">
-        <input className={`${inputCls} ml-auto max-w-xs`} placeholder="Code ou e-mail" aria-label="Rechercher une carte cadeau" value={q} onChange={(e) => { setQ(e.target.value); paged.resetPage(); }} />
+        <input className={`${inputCls} w-full sm:ml-auto sm:max-w-xs`} placeholder="Code ou e-mail" aria-label="Rechercher une carte cadeau" value={q} onChange={(e) => { setQ(e.target.value); paged.resetPage(); }} />
       </div>
       {actionError && <div className="mb-4"><ErrorBox error={actionError} /></div>}
       {paged.error && <div className="mb-4"><ErrorBox error={paged.error} onRetry={paged.reload} /></div>}

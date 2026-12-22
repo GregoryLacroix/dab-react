@@ -85,6 +85,7 @@ export default function Orders() {
       setActionError(null);
       setShip(null);
       paged.reload();
+      window.dispatchEvent(new Event('dab:orders')); // pastille « Commandes »
     } catch (err) {
       setShip((s) => ({ ...s, busy: false, errors: fieldErrors(err), message: err.message }));
     }
@@ -96,6 +97,7 @@ export default function Orders() {
       await api.orders.setStatus(order.id, value); // PATCH /api/orders/{CMD-1001}/status
       setActionError(null);
       paged.reload();
+      window.dispatchEvent(new Event('dab:orders'));
     } catch (err) { setActionError(err); }
   };
 
@@ -109,6 +111,97 @@ export default function Orders() {
       paged.reload(); // le numéro est attribué à la première demande pour les anciennes commandes
     } catch (err) { setActionError(err); }
   };
+
+  // Détail d'une commande (articles, paiement, livraison, documents) : sous la ligne du tableau, ou dans la carte sur téléphone
+  const details = (o) => (
+    <>
+      <ul className="grid gap-1">
+        {o.items.map((i, k) => (
+          <li key={k} className="flex justify-between gap-4">
+            <span>{i.qty} × {i.name}{i.custom?.summary && <span className="block text-xs text-black/70">{i.custom.summary}</span>}</span><span>{euro(i.qty * i.price)}</span>
+          </li>
+        ))}
+        {o.giftWrap && <li className="flex justify-between gap-4"><span>Emballage cadeau</span><span>{o.giftWrap.amount > 0 ? euro(o.giftWrap.amount) : 'offert'}</span></li>}
+      </ul>
+      {o.giftWrap?.message && (
+        <div className="mt-3 rounded-lg border border-sand-200 bg-white p-3 text-sm">
+          <p className="font-semibold">Message cadeau à joindre</p>
+          <p className="whitespace-pre-wrap">{o.giftWrap.message}</p>
+        </div>
+      )}
+      {o.giftMessage && (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-dashed border-sand-400 bg-white p-3 text-sm">
+          <p>
+            <span className="font-semibold">💌 Galet message{o.giftMessage.toName ? ` pour ${o.giftMessage.toName}` : ''}</span>
+            <span className="block text-black/70">
+              {[o.giftMessage.hasText && 'texte', o.giftMessage.hasAudio && 'vocal'].filter(Boolean).join(' + ')}
+              {' · '}{o.giftMessage.shippedAt ? 'carte envoyée' : 'carte à glisser dans le colis'}
+              {o.giftMessage.openedAt && ` · ouvert le ${formatDate(o.giftMessage.openedAt)}`}
+            </span>
+          </p>
+          <Btn variant="ghost" onClick={() => printGiftMessageCards([o.giftMessage]).catch(setActionError)}>Imprimer la carte</Btn>
+        </div>
+      )}
+      <div className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
+        <div>
+          <p className="font-semibold">Paiement</p>
+          {!o.payment?.online && <p>Commande enregistrée sans paiement en ligne.</p>}
+          {o.payment?.online && !o.payment.paidAt && <p>{o.status === 'annulée' ? 'Paiement non abouti (page de paiement abandonnée ou expirée).' : 'En attente du paiement chez Stripe.'}</p>}
+          {o.payment?.paidAt && <p>Payée en ligne le {formatDate(o.payment.paidAt)}.</p>}
+          {o.payment?.refundedAt && <p>Remboursée le {formatDate(o.payment.refundedAt)}.</p>}
+          {o.payment?.refunds?.length > 0 && (
+            <ul className="mt-2 grid gap-1">
+              {o.payment.refunds.map((r) => (
+                <li key={r.id} className="flex flex-wrap items-center gap-2">
+                  <span>Remboursement partiel de <strong>{euro(r.amount)}</strong> le {formatDate(r.at)}
+                    {r.items.length > 0 && ` : ${r.items.map((i) => `${i.qty} × ${i.name}`).join(', ')}`}
+                    {r.other > 0 && `${r.items.length > 0 ? ' +' : ' :'} ${euro(r.other)}${r.reason ? ` (${r.reason})` : ''}`}
+                    {r.restocked && ' · remis en stock'}{r.source === 'stripe' && ' · fait depuis Stripe'}{r.pending && ' · en cours…'}
+                  </span>
+                  {r.creditNote && <button type="button" className="text-sm underline" onClick={() => downloadDoc(o, 'creditNote', r)}>Avoir {r.creditNote}</button>}
+                </li>
+              ))}
+            </ul>
+          )}
+          {o.invoice?.number && <p>Facture {o.invoice.number}{o.creditNote?.number ? ` · Avoir ${o.creditNote.number}` : ''}</p>}
+          <div className="mt-2 flex flex-wrap gap-2">
+            {o.invoice?.available && <Btn variant="ghost" onClick={() => downloadDoc(o, 'invoice')}>Facture PDF</Btn>}
+            {o.creditNote?.available && <Btn variant="ghost" onClick={() => downloadDoc(o, 'creditNote')}>Avoir PDF</Btn>}
+            {o.payment?.paidAt && o.payment.refundable > 0 && <Btn variant="danger" onClick={() => setRefunding(o)}>Rembourser…</Btn>}
+            {o.payment?.paidAt && <Link className="self-center text-sm underline" to={`/admin/carnets?ref=${o.id}`}>Carnet de suivi</Link>}
+          </div>
+        </div>
+        <div>
+          {o.shippingCost?.method && <p className="mb-2"><span className="font-semibold">Mode :</span> {METHOD_LABEL[o.shippingCost.method] ?? o.shippingCost.method}</p>}
+          {o.relayPoint && (
+            <div className="mb-3 rounded-lg border border-sand-200 bg-white p-3">
+              <p className="font-semibold">Point relais choisi</p>
+              <span className="block">{o.relayPoint.name}</span>
+              <span className="block">{o.relayPoint.address}</span>
+              <span className="block">{o.relayPoint.postalCode} {o.relayPoint.city} ({o.relayPoint.country})</span>
+              <span className="block text-xs text-black/70">N° de point relais : {o.relayPoint.id}</span>
+            </div>
+          )}
+          {o.phone && <p className="mb-2"><span className="font-semibold">Téléphone :</span> <a className="underline" href={`tel:${o.phone}`}>{o.phone}</a></p>}
+          <p className="font-semibold">{o.relayPoint ? 'Adresse du client' : 'Adresse de livraison'}</p>
+          {o.shipping ? (
+            <address className="not-italic">
+              {[o.shipping.name, o.shipping.line1, o.shipping.line2, `${o.shipping.postalCode ?? ''} ${o.shipping.city ?? ''}`.trim(), o.shipping.state, o.shipping.country]
+                .filter(Boolean).map((line, k) => <span key={k} className="block">{line}</span>)}
+            </address>
+          )
+ : <p>Non renseignée.</p>}
+          {o.tracking && (
+            <p className="mt-3">
+              <span className="font-semibold">Suivi :</span> {[o.tracking.carrier, o.tracking.number].filter(Boolean).join(' ') || 'expédiée'}
+              {o.tracking.url && <> — <a className="underline" href={o.tracking.url} target="_blank" rel="noreferrer noopener">lien</a></>}
+            </p>
+          )}
+          {o.status === 'expédiée' && <div className="mt-2"><Btn variant="ghost" onClick={() => openShip(o)}>Suivi / renvoyer l'e-mail</Btn></div>}
+        </div>
+      </div>
+    </>
+  );
 
   return (
     <>
@@ -157,7 +250,7 @@ export default function Orders() {
             {s.charAt(0).toUpperCase() + s.slice(1)}
           </button>
         ))}
-        <input className={`${inputCls} ml-auto max-w-xs`} placeholder="Rechercher (n°, nom, e-mail)" aria-label="Rechercher une commande"
+        <input className={`${inputCls} w-full sm:ml-auto sm:max-w-xs`} placeholder="Rechercher (n°, nom, e-mail)" aria-label="Rechercher une commande"
           value={q} onChange={(e) => { setQ(e.target.value); paged.resetPage(); }} />
       </div>
       {actionError && <div className="mb-4"><ErrorBox error={actionError} /></div>}
@@ -175,10 +268,36 @@ export default function Orders() {
       )}
       {bulkShip && (
         <BulkShip orders={chosen} onClose={() => setBulkShip(false)}
-          onDone={(shippedIds) => { setBulkShip(false); setSelected((s) => { const n = { ...s }; shippedIds.forEach((id) => delete n[id]); return n; }); paged.reload(); }} />
+          onDone={(shippedIds) => { setBulkShip(false); setSelected((s) => { const n = { ...s }; shippedIds.forEach((id) => delete n[id]); return n; }); paged.reload(); window.dispatchEvent(new Event('dab:orders')); }} />
       )}
       <Card className={paged.loading && paged.items.length > 0 ? 'opacity-60 transition-opacity' : ''} aria-busy={paged.loading}>
-        <div className="overflow-x-auto">
+        {/* Téléphone : une carte par commande (tout est visible sans faire défiler de côté) */}
+        <ul className="divide-y divide-sand-200 md:hidden">
+          {paged.items.map((o) => (
+            <li key={o.id} className={`p-4 ${selected[o.id] ? 'bg-sand-100' : ''}`}>
+              <div className="flex items-start gap-3">
+                <input type="checkbox" className="mt-1 h-5 w-5 shrink-0" checked={!!selected[o.id]} onChange={() => toggle(o)} aria-label={`Cocher ${o.id}`} />
+                <button type="button" className="min-w-0 flex-1 text-left" aria-expanded={open === o.id} onClick={() => setOpen(open === o.id ? null : o.id)}>
+                  <span className="flex items-baseline justify-between gap-2">
+                    <span className="font-semibold">{o.id}{o.giftMessage && ' 💌'}</span>
+                    <span className="font-semibold">{euro(o.total)}</span>
+                  </span>
+                  <span className="block truncate text-sm">{o.customer.name}</span>
+                  <span className="block text-xs text-black/60">{formatDate(o.date)} · {open === o.id ? 'masquer le détail ▴' : 'voir le détail ▾'}</span>
+                </button>
+              </div>
+              <div className="mt-2 pl-8">
+                <select aria-label={`Statut de ${o.id}`} value={o.status} onChange={(e) => changeStatus(o, e.target.value)}
+                  className={`min-h-[2.5rem] rounded-full px-3 py-1 text-sm font-semibold ${statusStyle[o.status]}`}>
+                  {ORDER_STATUSES.map((st) => <option key={st} value={st}>{st}</option>)}
+                </select>
+              </div>
+              {open === o.id && <div className="mt-3 rounded-lg bg-sand-50 p-3 text-sm">{details(o)}</div>}
+            </li>
+          ))}
+          {!paged.loading && paged.items.length === 0 && <li className="px-4 py-8 text-center">Aucune commande.</li>}
+        </ul>
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[680px] text-left text-sm">
             <thead>
               <tr className="text-black/70">
@@ -213,91 +332,7 @@ export default function Orders() {
                   {open === o.id && (
                     <tr className="bg-sand-50">
                       <td colSpan={6} className="px-4 py-3">
-                        <ul className="grid gap-1">
-                          {o.items.map((i, k) => (
-                            <li key={k} className="flex justify-between gap-4">
-                              <span>{i.qty} × {i.name}{i.custom?.summary && <span className="block text-xs text-black/70">{i.custom.summary}</span>}</span><span>{euro(i.qty * i.price)}</span>
-                            </li>
-                          ))}
-                          {o.giftWrap && <li className="flex justify-between gap-4"><span>Emballage cadeau</span><span>{o.giftWrap.amount > 0 ? euro(o.giftWrap.amount) : 'offert'}</span></li>}
-                        </ul>
-                        {o.giftWrap?.message && (
-                          <div className="mt-3 rounded-lg border border-sand-200 bg-white p-3 text-sm">
-                            <p className="font-semibold">Message cadeau à joindre</p>
-                            <p className="whitespace-pre-wrap">{o.giftWrap.message}</p>
-                          </div>
-                        )}
-                        {o.giftMessage && (
-                          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-dashed border-sand-400 bg-white p-3 text-sm">
-                            <p>
-                              <span className="font-semibold">💌 Galet message{o.giftMessage.toName ? ` pour ${o.giftMessage.toName}` : ''}</span>
-                              <span className="block text-black/70">
-                                {[o.giftMessage.hasText && 'texte', o.giftMessage.hasAudio && 'vocal'].filter(Boolean).join(' + ')}
-                                {' · '}{o.giftMessage.shippedAt ? 'carte envoyée' : 'carte à glisser dans le colis'}
-                                {o.giftMessage.openedAt && ` · ouvert le ${formatDate(o.giftMessage.openedAt)}`}
-                              </span>
-                            </p>
-                            <Btn variant="ghost" onClick={() => printGiftMessageCards([o.giftMessage]).catch(setActionError)}>Imprimer la carte</Btn>
-                          </div>
-                        )}
-                        <div className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
-                          <div>
-                            <p className="font-semibold">Paiement</p>
-                            {!o.payment?.online && <p>Commande enregistrée sans paiement en ligne.</p>}
-                            {o.payment?.online && !o.payment.paidAt && <p>{o.status === 'annulée' ? 'Paiement non abouti (page de paiement abandonnée ou expirée).' : 'En attente du paiement chez Stripe.'}</p>}
-                            {o.payment?.paidAt && <p>Payée en ligne le {formatDate(o.payment.paidAt)}.</p>}
-                            {o.payment?.refundedAt && <p>Remboursée le {formatDate(o.payment.refundedAt)}.</p>}
-                            {o.payment?.refunds?.length > 0 && (
-                              <ul className="mt-2 grid gap-1">
-                                {o.payment.refunds.map((r) => (
-                                  <li key={r.id} className="flex flex-wrap items-center gap-2">
-                                    <span>Remboursement partiel de <strong>{euro(r.amount)}</strong> le {formatDate(r.at)}
-                                      {r.items.length > 0 && ` : ${r.items.map((i) => `${i.qty} × ${i.name}`).join(', ')}`}
-                                      {r.other > 0 && `${r.items.length > 0 ? ' +' : ' :'} ${euro(r.other)}${r.reason ? ` (${r.reason})` : ''}`}
-                                      {r.restocked && ' · remis en stock'}{r.source === 'stripe' && ' · fait depuis Stripe'}{r.pending && ' · en cours…'}
-                                    </span>
-                                    {r.creditNote && <button type="button" className="text-sm underline" onClick={() => downloadDoc(o, 'creditNote', r)}>Avoir {r.creditNote}</button>}
-                                  </li>
-                                ))}
-                              </ul>
-                            )}
-                            {o.invoice?.number && <p>Facture {o.invoice.number}{o.creditNote?.number ? ` · Avoir ${o.creditNote.number}` : ''}</p>}
-                            <div className="mt-2 flex flex-wrap gap-2">
-                              {o.invoice?.available && <Btn variant="ghost" onClick={() => downloadDoc(o, 'invoice')}>Facture PDF</Btn>}
-                              {o.creditNote?.available && <Btn variant="ghost" onClick={() => downloadDoc(o, 'creditNote')}>Avoir PDF</Btn>}
-                              {o.payment?.paidAt && o.payment.refundable > 0 && <Btn variant="danger" onClick={() => setRefunding(o)}>Rembourser…</Btn>}
-                              {o.payment?.paidAt && <Link className="self-center text-sm underline" to={`/admin/carnets?ref=${o.id}`}>Carnet de suivi</Link>}
-                            </div>
-                          </div>
-                          <div>
-                            {o.shippingCost?.method && <p className="mb-2"><span className="font-semibold">Mode :</span> {METHOD_LABEL[o.shippingCost.method] ?? o.shippingCost.method}</p>}
-                            {o.relayPoint && (
-                              <div className="mb-3 rounded-lg border border-sand-200 bg-white p-3">
-                                <p className="font-semibold">Point relais choisi</p>
-                                <span className="block">{o.relayPoint.name}</span>
-                                <span className="block">{o.relayPoint.address}</span>
-                                <span className="block">{o.relayPoint.postalCode} {o.relayPoint.city} ({o.relayPoint.country})</span>
-                                <span className="block text-xs text-black/70">N° de point relais : {o.relayPoint.id}</span>
-                              </div>
-                            )}
-                            {o.phone && <p className="mb-2"><span className="font-semibold">Téléphone :</span> <a className="underline" href={`tel:${o.phone}`}>{o.phone}</a></p>}
-                            <p className="font-semibold">{o.relayPoint ? 'Adresse du client' : 'Adresse de livraison'}</p>
-                            {o.shipping ? (
-                              <address className="not-italic">
-                                {[o.shipping.name, o.shipping.line1, o.shipping.line2, `${o.shipping.postalCode ?? ''} ${o.shipping.city ?? ''}`.trim(), o.shipping.state, o.shipping.country]
-                                  .filter(Boolean).map((line, k) => <span key={k} className="block">{line}</span>)}
-                              </address>
-                            )
- : <p>Non renseignée.</p>}
-                            {o.tracking && (
-                              <p className="mt-3">
-                                <span className="font-semibold">Suivi :</span> {[o.tracking.carrier, o.tracking.number].filter(Boolean).join(' ') || 'expédiée'}
-                                {o.tracking.url && <> — <a className="underline" href={o.tracking.url} target="_blank" rel="noreferrer noopener">lien</a></>}
-                              </p>
-                            )}
-                            {o.status === 'expédiée' && <div className="mt-2"><Btn variant="ghost" onClick={() => openShip(o)}>Suivi / renvoyer l'e-mail</Btn></div>}
-                          </div>
-                        </div>
+                        {details(o)}
                       </td>
                     </tr>
                   )}

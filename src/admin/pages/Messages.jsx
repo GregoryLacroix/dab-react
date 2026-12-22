@@ -42,6 +42,19 @@ export default function Messages() {
     setTarget(null);
   };
 
+  // Contenu détaillé (texte, réponse, boutons) : sous la ligne du tableau, ou dans la carte sur téléphone
+  const details = (m) => (
+    <>
+      <p className="whitespace-pre-line">{m.message}</p>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <a className="inline-flex items-center rounded-lg bg-black px-4 py-2 text-sm font-semibold text-white hover:bg-neutral-700"
+          href={`mailto:${m.email}?subject=${encodeURIComponent('Re : ' + (SUBJECTS[m.subject] ?? 'votre message'))}`}>Répondre par e-mail</a>
+        <Btn variant="secondary" onClick={() => setRead(m, !m.read)}>{m.read ? 'Marquer comme non lu' : 'Marquer comme lu'}</Btn>
+        <Btn variant="ghost" className="text-red-700" onClick={() => setTarget(m)}>Supprimer</Btn>
+      </div>
+    </>
+  );
+
   return (
     <>
       <PageHeader title="Messages" />
@@ -52,14 +65,30 @@ export default function Messages() {
             {label}
           </button>
         ))}
-        <input className={`${inputCls} ml-auto max-w-xs`} placeholder="Rechercher (nom, e-mail, texte)" aria-label="Rechercher un message"
+        <input className={`${inputCls} w-full sm:ml-auto sm:max-w-xs`} placeholder="Rechercher (nom, e-mail, texte)" aria-label="Rechercher un message"
           value={q} onChange={(e) => { setQ(e.target.value); paged.resetPage(); }} />
       </div>
       {actionError && <div className="mb-4"><ErrorBox error={actionError} /></div>}
       {paged.error && <div className="mb-4"><ErrorBox error={paged.error} onRetry={paged.reload} /></div>}
 
       <Card className={paged.loading && paged.items.length > 0 ? 'opacity-60 transition-opacity' : ''} aria-busy={paged.loading}>
-        <div className="overflow-x-auto">
+        {/* Téléphone : une carte par message */}
+        <ul className="divide-y divide-sand-200 md:hidden">
+          {paged.items.map((m) => (
+            <li key={m.id} className="p-4">
+              <button type="button" className="w-full text-left" aria-expanded={open === m.id} onClick={() => toggle(m)}>
+                <span className="flex items-start justify-between gap-2">
+                  <span className={`min-w-0 ${m.read ? 'font-medium' : 'font-bold'}`}>{m.name}<span className="block truncate text-xs font-normal text-black/60">{SUBJECTS[m.subject] ?? m.subject} · {formatDate(m.date)}</span></span>
+                  <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${m.read ? 'bg-sand-200 text-black' : 'bg-black text-white'}`}>{m.read ? 'Lu' : 'Nouveau'}</span>
+                </span>
+                {open !== m.id && <span className="mt-1 line-clamp-2 block text-sm text-black/80">{m.message}</span>}
+              </button>
+              {open === m.id && <div className="mt-2 text-sm">{details(m)}</div>}
+            </li>
+          ))}
+          {!paged.loading && paged.items.length === 0 && <li className="px-4 py-8 text-center">Aucun message.</li>}
+        </ul>
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[680px] text-left text-sm">
             <thead>
               <tr className="text-black/70">
@@ -89,13 +118,7 @@ export default function Messages() {
                   {open === m.id && (
                     <tr className="bg-sand-50">
                       <td colSpan={4} className="px-4 py-4">
-                        <p className="whitespace-pre-line">{m.message}</p>
-                        <div className="mt-4 flex flex-wrap gap-2">
-                          <a className="inline-flex items-center rounded-lg bg-black px-4 py-2 text-sm font-semibold text-white hover:bg-neutral-700"
-                            href={`mailto:${m.email}?subject=${encodeURIComponent('Re : ' + (SUBJECTS[m.subject] ?? 'votre message'))}`}>Répondre par e-mail</a>
-                          <Btn variant="secondary" onClick={() => setRead(m, !m.read)}>{m.read ? 'Marquer comme non lu' : 'Marquer comme lu'}</Btn>
-                          <Btn variant="ghost" className="text-red-700" onClick={() => setTarget(m)}>Supprimer</Btn>
-                        </div>
+                        {details(m)}
                       </td>
                     </tr>
                   )}

@@ -42,6 +42,23 @@ export default function Reviews() {
   };
   const toggle = (r) => { setOpen(open === r.id ? null : r.id); setReply(r.reply ?? ''); };
 
+  // Contenu détaillé (texte, réponse, boutons) : sous la ligne du tableau, ou dans la carte sur téléphone
+  const details = (r) => (
+    <>
+      {r.title && <p className="font-semibold">{r.title}</p>}
+      <p className="whitespace-pre-line">{r.body}</p>
+      <label className="mt-4 block text-sm font-medium" htmlFor={`reply-${r.id}`}>Réponse publique de la boutique (facultatif)</label>
+      <textarea id={`reply-${r.id}`} className={`${inputCls} mt-1`} rows={3} maxLength={1000} value={reply} onChange={(e) => setReply(e.target.value)} />
+      <div className="mt-4 flex flex-wrap gap-2">
+        {r.status !== 'approved' && <Btn onClick={() => update(r, { status: 'approved', reply })}>Publier</Btn>}
+        {r.status === 'approved' && <Btn variant="secondary" onClick={() => update(r, { reply })}>Enregistrer la réponse</Btn>}
+        {r.status !== 'rejected' && <Btn variant="secondary" onClick={() => update(r, { status: 'rejected' })}>Refuser</Btn>}
+        {r.status !== 'pending' && <Btn variant="ghost" onClick={() => update(r, { status: 'pending' })}>Remettre à modérer</Btn>}
+        <Btn variant="ghost" className="text-red-700" onClick={() => setTarget(r)}>Supprimer</Btn>
+      </div>
+    </>
+  );
+
   return (
     <>
       <PageHeader title="Avis clients" />
@@ -53,14 +70,35 @@ export default function Reviews() {
             {label}
           </button>
         ))}
-        <input className={`${inputCls} ml-auto max-w-xs`} placeholder="Rechercher (produit, auteur, texte)" aria-label="Rechercher un avis"
+        <input className={`${inputCls} w-full sm:ml-auto sm:max-w-xs`} placeholder="Rechercher (produit, auteur, texte)" aria-label="Rechercher un avis"
           value={q} onChange={(e) => { setQ(e.target.value); paged.resetPage(); }} />
       </div>
       {actionError && <div className="mb-4"><ErrorBox error={actionError} /></div>}
       {paged.error && <div className="mb-4"><ErrorBox error={paged.error} onRetry={paged.reload} /></div>}
 
       <Card className={paged.loading && paged.items.length > 0 ? 'opacity-60 transition-opacity' : ''} aria-busy={paged.loading}>
-        <div className="overflow-x-auto">
+        {/* Téléphone : une carte par avis, texte visible, modération en un geste */}
+        <ul className="divide-y divide-sand-200 md:hidden">
+          {paged.items.map((r) => (
+            <li key={r.id} className="p-4">
+              <div className="flex items-start justify-between gap-2">
+                <p className="min-w-0 font-semibold">{r.productName}<span className="block text-xs font-normal text-black/60">{r.author} · {formatDate(r.createdAt)}</span></p>
+                <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS[r.status][1]}`}>{STATUS[r.status][0]}</span>
+              </div>
+              <p className="mt-1" aria-label={`${r.rating} sur 5`}>{stars(r.rating)}</p>
+              {open !== r.id && (
+                <>
+                  {r.title && <p className="mt-1 font-medium">{r.title}</p>}
+                  <p className="mt-1 line-clamp-3 whitespace-pre-line text-sm">{r.body}</p>
+                  <button type="button" className="mt-2 min-h-[2.5rem] text-sm font-semibold underline" aria-expanded="false" onClick={() => toggle(r)}>Modérer / répondre</button>
+                </>
+              )}
+              {open === r.id && <div className="mt-2 text-sm">{details(r)}</div>}
+            </li>
+          ))}
+          {!paged.loading && paged.items.length === 0 && <li className="px-4 py-8 text-center">Aucun avis.</li>}
+        </ul>
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[720px] text-left text-sm">
             <thead>
               <tr className="text-black/70">
@@ -86,17 +124,7 @@ export default function Reviews() {
                   {open === r.id && (
                     <tr className="bg-sand-50">
                       <td colSpan={5} className="px-4 py-4">
-                        {r.title && <p className="font-semibold">{r.title}</p>}
-                        <p className="whitespace-pre-line">{r.body}</p>
-                        <label className="mt-4 block text-sm font-medium" htmlFor={`reply-${r.id}`}>Réponse publique de la boutique (facultatif)</label>
-                        <textarea id={`reply-${r.id}`} className={`${inputCls} mt-1`} rows={3} maxLength={1000} value={reply} onChange={(e) => setReply(e.target.value)} />
-                        <div className="mt-4 flex flex-wrap gap-2">
-                          {r.status !== 'approved' && <Btn onClick={() => update(r, { status: 'approved', reply })}>Publier</Btn>}
-                          {r.status === 'approved' && <Btn variant="secondary" onClick={() => update(r, { reply })}>Enregistrer la réponse</Btn>}
-                          {r.status !== 'rejected' && <Btn variant="secondary" onClick={() => update(r, { status: 'rejected' })}>Refuser</Btn>}
-                          {r.status !== 'pending' && <Btn variant="ghost" onClick={() => update(r, { status: 'pending' })}>Remettre à modérer</Btn>}
-                          <Btn variant="ghost" className="text-red-700" onClick={() => setTarget(r)}>Supprimer</Btn>
-                        </div>
+                        {details(r)}
                       </td>
                     </tr>
                   )}

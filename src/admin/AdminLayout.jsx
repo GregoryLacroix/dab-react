@@ -39,6 +39,7 @@ const readOpen = () => { try { return JSON.parse(window.localStorage.getItem(NAV
 
 // Lien -> [clé renvoyée par GET /api/admin/badges, info-bulle]
 const BADGES = {
+  '/admin/commandes': ['orders', 'Commandes payées à expédier'],
   '/admin/messages': ['messages', 'Messages non lus'],
   '/admin/devis': ['quotes', 'Nouvelles demandes de devis'],
   '/admin/retours': ['returns', 'Demandes de retour en attente de décision'],
@@ -75,6 +76,7 @@ export default function AdminLayout() {
   }, [pathname]);
   useEffect(() => { try { window.localStorage.setItem(NAV_KEY, JSON.stringify(open)); } catch { /* navigation privée */ } }, [open]);
   const count = (to) => (BADGES[to] ? badges[BADGES[to][0]] ?? 0 : 0);
+  const totalBadges = Object.keys(BADGES).reduce((n, to) => n + count(to), 0);
 
   // Pastilles du menu (messages non lus, devis, retours, avis, alertes stock) : GET /api/admin/badges,
   // au chargement, toutes les 2 minutes, et dès qu'une page signale un changement (événements dab:*)
@@ -84,7 +86,7 @@ export default function AdminLayout() {
     const load = () => api.adminBadges().then((r) => { if (alive) setBadges(r); }, () => {});
     load();
     const timer = window.setInterval(load, 120000);
-    const events = ['dab:messages', 'dab:reviews', 'dab:returns', 'dab:quotes', 'dab:stock-alerts'];
+    const events = ['dab:messages', 'dab:reviews', 'dab:returns', 'dab:quotes', 'dab:stock-alerts', 'dab:orders'];
     events.forEach((e) => window.addEventListener(e, load));
     return () => { alive = false; window.clearInterval(timer); events.forEach((e) => window.removeEventListener(e, load)); };
   }, [user]);
@@ -98,34 +100,24 @@ export default function AdminLayout() {
     <div className="min-h-screen bg-sand-50 text-black md:flex">
       <aside className="border-b border-sand-200 bg-sand-100 md:sticky md:top-0 md:flex md:h-screen md:w-60 md:shrink-0 md:flex-col md:border-b-0 md:border-r">
         <div className="flex items-center justify-between gap-2 pr-3 md:pr-0">
-          <Link to="/admin" className="flex items-center gap-3 px-4 py-3 md:py-6">
-            <LogoMark className="h-12 w-12" />
+          <Link to="/admin" className="flex items-center gap-3 px-4 py-2 md:py-6">
+            <LogoMark className="h-10 w-10 md:h-12 md:w-12" />
             {/* Sur petit téléphone, le titre laisse la place aux deux boutons ci-contre */}
             <span className="hidden text-xl font-bold text-black min-[400px]:inline">Back-office</span>
           </Link>
-          {/* Mobile : « Voir le site » et « Se déconnecter » en haut (sur ordinateur, ils sont en bas de la colonne) */}
-          <div className="flex shrink-0 items-center gap-1 md:hidden">
-            <Link to="/" className="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium hover:bg-sand-200">Voir le site</Link>
-            <Btn variant="ghost" className="whitespace-nowrap" onClick={handleLogout}>Se déconnecter</Btn>
-          </div>
+          {/* Téléphone : le menu se déroule depuis ce bouton (la navigation courante est dans la barre du bas) */}
+          <button type="button" className="flex shrink-0 items-center gap-2 rounded-lg bg-sand-200 px-3 py-2 text-sm font-semibold md:hidden"
+            aria-expanded={menuOpen} aria-controls="admin-nav" onClick={() => setMenuOpen((v) => !v)}>
+            {totalBadges > 0 && <span className="rounded-full bg-black px-2 py-0.5 text-xs font-bold text-white">{totalBadges}</span>}
+            <span>Menu</span><span aria-hidden="true">{menuOpen ? '▴' : '▾'}</span>
+          </button>
         </div>
         <button type="button" onClick={() => setSearchOpen(true)} aria-haspopup="dialog"
-          className="mx-3 mb-3 flex w-[calc(100%-1.5rem)] items-center gap-2 rounded-lg border border-sand-300 bg-white px-3 py-2 text-left text-sm text-black/70 hover:border-black hover:text-black">
+          className="mx-3 mb-3 hidden w-[calc(100%-1.5rem)] items-center gap-2 md:flex rounded-lg border border-sand-300 bg-white px-3 py-2 text-left text-sm text-black/70 hover:border-black hover:text-black">
           <span aria-hidden="true">🔍</span><span className="flex-1">Rechercher…</span>
           <kbd className="hidden rounded border border-sand-300 px-1.5 text-xs md:inline">{SHORTCUT}</kbd>
         </button>
         <QuickSearch open={searchOpen} onClose={() => setSearchOpen(false)} pages={SEARCH_PAGES} />
-        {/* Téléphone : bouton pour dérouler le menu (sur ordinateur, il est toujours visible) */}
-        <button type="button" className="mx-3 mb-3 flex w-[calc(100%-1.5rem)] items-center justify-between rounded-lg bg-sand-200 px-3 py-2 text-sm font-semibold md:hidden"
-          aria-expanded={menuOpen} aria-controls="admin-nav" onClick={() => setMenuOpen((v) => !v)}>
-          <span>Menu</span>
-          <span className="flex items-center gap-2">
-            {Object.keys(BADGES).reduce((n, to) => n + count(to), 0) > 0 && (
-              <span className="rounded-full bg-black px-2 py-0.5 text-xs font-bold text-white">{Object.keys(BADGES).reduce((n, to) => n + count(to), 0)}</span>
-            )}
-            <span aria-hidden="true">{menuOpen ? '▴' : '▾'}</span>
-          </span>
-        </button>
         <nav id="admin-nav" className={`${menuOpen ? 'flex' : 'hidden'} flex-col gap-1 px-3 pb-3 md:flex md:min-h-0 md:flex-1 md:overflow-y-auto`} aria-label="Administration">
           {GROUPS.map((g) => {
             const expanded = !g.title || !!open[g.id];
@@ -170,17 +162,43 @@ export default function AdminLayout() {
             );
           })}
         </nav>
-        <div className="hidden flex-col gap-1 border-t border-sand-200 p-3 md:mt-auto md:flex">
+        <div className={`${menuOpen ? 'flex' : 'hidden'} flex-col gap-1 border-t border-sand-200 p-3 md:mt-auto md:flex`}>
           <p className="truncate px-3 py-1 text-xs text-black/70">{user.email}</p>
           <Link to="/" className="rounded-lg px-3 py-2 text-sm font-medium hover:bg-sand-200">Voir le site</Link>
           <Btn variant="ghost" className="justify-start" onClick={handleLogout}>Se déconnecter</Btn>
         </div>
       </aside>
-      <main className="min-w-0 flex-1 p-4 md:p-8">
+      <main className="min-w-0 flex-1 p-4 pb-28 md:p-8">
         <RouteErrorBoundary fallback={(error) => <AdminCrash error={error} />}>
           <Outlet />
         </RouteErrorBoundary>
       </main>
+      {/* Téléphone : les pages du quotidien à portée de pouce, avec leurs pastilles */}
+      <nav aria-label="Raccourcis" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-sand-200 bg-white/95 backdrop-blur md:hidden"
+        style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+        {[
+          ['/admin', '🏠', 'Accueil', 0, true],
+          ['/admin/commandes', '📦', 'Commandes', badges.orders ?? 0],
+          ['/admin/avis', '⭐', 'Avis', (badges.reviews ?? 0) + (badges.customerPhotos ?? 0)],
+          ['/admin/messages', '✉️', 'Messages', badges.messages ?? 0],
+        ].map(([to, icon, label, n, end]) => (
+          <NavLink key={to} to={to} end={end}
+            className={({ isActive }) => `relative flex min-h-[3.5rem] flex-col items-center justify-center gap-0.5 text-[0.7rem] font-semibold ${isActive ? 'text-black' : 'text-black/60'}`}>
+            {({ isActive }) => (
+              <>
+                <span className={`text-xl leading-none ${isActive ? '' : 'opacity-80'}`} aria-hidden="true">{icon}</span>
+                <span>{label}</span>
+                {n > 0 && <span className="absolute right-[22%] top-1.5 min-w-[1.25rem] rounded-full bg-black px-1 text-center text-[0.65rem] font-bold leading-5 text-white" aria-label={`${n} en attente`}>{n}</span>}
+                {isActive && <span className="absolute inset-x-6 top-0 h-0.5 rounded-full bg-black" aria-hidden="true" />}
+              </>
+            )}
+          </NavLink>
+        ))}
+        <button type="button" onClick={() => setSearchOpen(true)} aria-haspopup="dialog"
+          className="flex min-h-[3.5rem] flex-col items-center justify-center gap-0.5 text-[0.7rem] font-semibold text-black/60">
+          <span className="text-xl leading-none" aria-hidden="true">🔍</span><span>Rechercher</span>
+        </button>
+      </nav>
     </div>
   );
 }

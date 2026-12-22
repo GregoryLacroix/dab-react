@@ -194,7 +194,7 @@ export default function Quotes() {
             {s.charAt(0).toUpperCase() + s.slice(1)}
           </button>
         ))}
-        <input className={`${inputCls} ml-auto max-w-xs`} placeholder="Rechercher (nom, e-mail, lieu…)" aria-label="Rechercher un devis"
+        <input className={`${inputCls} w-full sm:ml-auto sm:max-w-xs`} placeholder="Rechercher (nom, e-mail, lieu…)" aria-label="Rechercher un devis"
           value={q} onChange={(e) => { setQ(e.target.value); paged.resetPage(); }} />
       </div>
       {paged.error && <div className="mb-4"><ErrorBox error={paged.error} onRetry={paged.reload} /></div>}
