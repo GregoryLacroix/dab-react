@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import ProductImage from '../../components/ui/ProductImage.jsx';
 import { api, fieldErrors } from '../../services/api.js';
 import useQuery from '../../services/useQuery.js';
@@ -66,19 +66,33 @@ function PhotoSlot({ index, count, img, onPick, onRemove, onMakeMain, onMove, dr
 }
 
 // /admin/produits/nouveau -> formulaire vide ; /admin/produits/:id -> charge le produit (GET /api/products/{id})
+// /admin/produits/nouveau?copie=12 -> nouveau produit pré-rempli avec le produit 12 (bouton « Dupliquer »)
 export default function ProductForm() {
   const { id } = useParams();
-  return id ? <ProductLoader id={id} /> : <ProductEditor initial={null} />;
+  const [params] = useSearchParams();
+  const copy = params.get('copie');
+  if (id) return <ProductLoader id={id} />;
+  return copy ? <ProductLoader id={copy} copy /> : <ProductEditor initial={null} />;
 }
 
-function ProductLoader({ id }) {
+// Copie d'un produit : même catégorie, description, caractéristiques, personnalisation et photos ; nom suivi de « (copie) »,
+// en brouillon (invisible sur le site tant qu'on ne coche pas « Publié »). Les avis et l'historique ne sont pas copiés.
+const asCopy = (p) => ({
+  ...p,
+  id: undefined,
+  name: `${p.name} (copie)`,
+  ...(p.nameEn ? { nameEn: `${p.nameEn} (copy)` } : {}),
+  published: false,
+});
+
+function ProductLoader({ id, copy = false }) {
   const { data, error, loading, reload } = useQuery(() => api.products.get(id), [id]);
   if (loading && !data) return <><PageHeader title="Modifier le produit" /><Loading /></>;
   if (error?.status === 404) {
     return <><PageHeader title="Produit introuvable" /><LinkBtn to="/admin/produits" variant="secondary">Retour aux produits</LinkBtn></>;
   }
   if (error && !data) return <><PageHeader title="Modifier le produit" /><ErrorBox error={error} onRetry={reload} /></>;
-  return <ProductEditor key={data.id} initial={data} />;
+  return copy ? <ProductEditor key={`copie-${data.id}`} initial={asCopy(data)} copyOf={data.name} /> : <ProductEditor key={data.id} initial={data} />;
 }
 
 const SPEC_NUMBERS = ['widthCm', 'heightCm', 'depthCm', 'weightG'];
@@ -100,8 +114,8 @@ const specsToForm = (p) => ({
   ...Object.fromEntries(SPEC_NUMBERS.map((k) => [k, p[k] == null ? '' : String(p[k]).replace('.', ',')])),
 });
 
-function ProductEditor({ initial }) {
-  const isNew = !initial;
+function ProductEditor({ initial, copyOf = null }) {
+  const isNew = !initial || copyOf !== null;
   const categories = useCategories();
   const navigate = useNavigate();
 
@@ -111,7 +125,8 @@ function ProductEditor({ initial }) {
       : { name: '', categoryId: '', price: '', stock: '1', description: '', published: true, images: [], ...specsToForm({}), ...enToForm({}), ...customToForm({}) }
   );
   // Modifications non enregistrées : comparaison avec le formulaire de départ (ou le dernier enregistrement)
-  const [baseline, setBaseline] = useState(() => JSON.stringify(form));
+  // (une copie pas encore créée compte comme modifiée : quitter la page demande confirmation)
+  const [baseline, setBaseline] = useState(() => (copyOf !== null ? '' : JSON.stringify(form)));
   const dirty = JSON.stringify(form) !== baseline;
   const formRef = useRef(null);
   const [errors, setErrors] = useState({});
@@ -270,9 +285,15 @@ function ProductEditor({ initial }) {
 
   return (
     <>
-      <PageHeader title={isNew ? 'Nouveau produit' : 'Modifier le produit'}>
+      <PageHeader title={copyOf !== null ? 'Copie d’un produit' : isNew ? 'Nouveau produit' : 'Modifier le produit'}>
         <LinkBtn to="/admin/produits" variant="ghost">Retour aux produits</LinkBtn>
       </PageHeader>
+      {copyOf !== null && (
+        <p className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm" role="note">
+          📄 Copie de <strong>« {copyOf} »</strong> : changez le nom, les photos et le prix si besoin, puis <strong>Créer le produit</strong>.
+          Elle est en <strong>brouillon</strong> (invisible sur le site) tant que vous ne cochez pas « Publié ».
+        </p>
+      )}
 
       <form ref={formRef} onSubmit={submit} className="grid gap-6 lg:grid-cols-3 lg:items-start">
         <div className="grid gap-6 lg:col-span-2">
@@ -405,6 +426,7 @@ function ProductEditor({ initial }) {
                 {saving && <span className="spinner spinner--inline" aria-hidden="true" />}{saving ? 'Enregistrement…' : isNew ? 'Créer le produit' : 'Enregistrer les modifications'}
               </button>
               <LinkBtn to="/admin/produits" variant="ghost">Annuler</LinkBtn>
+              {!isNew && <LinkBtn variant="secondary" to={`/admin/produits/nouveau?copie=${initial.id}`}>Dupliquer</LinkBtn>}
               {!isNew && <Btn variant="ghost" className="text-red-700" onClick={() => setConfirmDelete(true)}>Supprimer ce produit</Btn>}
             </div>
           </Card>

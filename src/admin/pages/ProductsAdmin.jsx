@@ -77,6 +77,7 @@ export default function ProductsAdmin() {
                     <td className="px-4 py-3">
                       <div className="flex justify-end gap-2">
                         <LinkBtn variant="secondary" to={`/admin/produits/${p.id}`}>Modifier</LinkBtn>
+                        <LinkBtn variant="ghost" to={`/admin/produits/nouveau?copie=${p.id}`} title="Créer un nouveau produit à partir de celui-ci">Dupliquer</LinkBtn>
                         <Btn variant="ghost" className="text-red-700" onClick={() => setTarget(p)}>Supprimer</Btn>
                       </div>
                     </td>

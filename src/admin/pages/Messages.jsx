@@ -5,7 +5,8 @@ import { SUBJECTS, notifyMessagesChanged } from '../../store/store.js';
 import usePaged, { useDebounced } from '../usePaged.js';
 import ReplyPicker from '../ReplyPicker.jsx';
 import { firstName } from '../replyTemplates.js';
-import { Btn, Card, ConfirmDialog, ErrorBox, Loading, PageHeader, Pagination, formatDate, inputCls } from '../ui.jsx';
+import { scheduleUndo } from '../undo.jsx';
+import { Btn, Card, ErrorBox, Loading, PageHeader, Pagination, formatDate, inputCls } from '../ui.jsx';
 
 const td = 'px-4 py-3';
 
@@ -15,7 +16,7 @@ export default function Messages() {
   const [open, setOpen] = useState(null);
   const [draft, setDraft] = useState('');     // réponse préparée pour le message ouvert
   const [copied, setCopied] = useState(false);
-  const [target, setTarget] = useState(null);
+  const [hidden, setHidden] = useState(() => new Set()); // supprimés à l'écran, en attente du délai « Annuler »
   const [actionError, setActionError] = useState(null);
   const search = useDebounced(q);
 
@@ -40,12 +41,16 @@ export default function Messages() {
     setCopied(false);
     if (opening && !m.read) setRead(m, true);
   };
-  const remove = async () => {
-    try {
-      await api.messages.remove(target.id); // DELETE /api/messages/{id}
-      refresh();
-    } catch (err) { setActionError(err); }
-    setTarget(null);
+  // Suppression annulable : le message disparaît tout de suite, le serveur n'est appelé qu'après 6 secondes sans « Annuler »
+  const remove = (m) => {
+    const show = (on) => setHidden((h) => { const n = new Set(h); if (on) n.delete(m.id); else n.add(m.id); return n; });
+    show(false);
+    setOpen(null);
+    scheduleUndo({
+      message: `Message de ${m.name} supprimé`,
+      commit: async () => { await api.messages.remove(m.id); refresh(); }, // DELETE /api/messages/{id}
+      onUndo: () => show(true),
+    });
   };
 
   // Contenu détaillé (texte, réponse, boutons) : sous la ligne du tableau, ou dans la carte sur téléphone
@@ -66,10 +71,12 @@ export default function Messages() {
           {draft.trim() ? 'Envoyer par ma messagerie' : 'Répondre par e-mail'}</a>
         {draft.trim() && <Btn variant="secondary" onClick={copy}>{copied ? '✓ Copiée' : 'Copier la réponse'}</Btn>}
         <Btn variant="secondary" onClick={() => setRead(m, !m.read)}>{m.read ? 'Marquer comme non lu' : 'Marquer comme lu'}</Btn>
-        <Btn variant="ghost" className="text-red-700" onClick={() => setTarget(m)}>Supprimer</Btn>
+        <Btn variant="ghost" className="text-red-700" onClick={() => remove(m)}>Supprimer</Btn>
       </div>
     </>
   );
+
+  const items = paged.items.filter((m) => !hidden.has(m.id));
 
   return (
     <>
@@ -90,7 +97,7 @@ export default function Messages() {
       <Card className={paged.loading && paged.items.length > 0 ? 'opacity-60 transition-opacity' : ''} aria-busy={paged.loading}>
         {/* Téléphone : une carte par message */}
         <ul className="divide-y divide-sand-200 md:hidden">
-          {paged.items.map((m) => (
+          {items.map((m) => (
             <li key={m.id} className="p-4">
               <button type="button" className="w-full text-left" aria-expanded={open === m.id} onClick={() => toggle(m)}>
                 <span className="flex items-start justify-between gap-2">
@@ -102,7 +109,7 @@ export default function Messages() {
               {open === m.id && <div className="mt-2 text-sm">{details(m)}</div>}
             </li>
           ))}
-          {!paged.loading && paged.items.length === 0 && <li className="px-4 py-8 text-center">Aucun message.</li>}
+          {!paged.loading && items.length === 0 && <li className="px-4 py-8 text-center">Aucun message.</li>}
         </ul>
         <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[680px] text-left text-sm">
@@ -115,7 +122,7 @@ export default function Messages() {
               </tr>
             </thead>
             <tbody>
-              {paged.items.map((m) => (
+              {items.map((m) => (
                 <Fragment key={m.id}>
                   <tr className="border-t border-sand-200">
                     <td className={td}>
@@ -140,18 +147,14 @@ export default function Messages() {
                   )}
                 </Fragment>
               ))}
-              {!paged.loading && paged.items.length === 0 && <tr><td colSpan={4} className="px-4 py-8 text-center">Aucun message.</td></tr>}
+              {!paged.loading && items.length === 0 && <tr><td colSpan={4} className="px-4 py-8 text-center">Aucun message.</td></tr>}
             </tbody>
           </table>
         </div>
-        {paged.loading && paged.items.length === 0 && <Loading />}
+        {paged.loading && items.length === 0 && <Loading />}
         <Pagination {...paged.pager} />
       </Card>
 
-      {target && (
-        <ConfirmDialog title="Supprimer ce message ?" message={`Le message de ${target.name} sera supprimé définitivement.`}
-          onCancel={() => setTarget(null)} onConfirm={remove} />
-      )}
     </>
   );
 }

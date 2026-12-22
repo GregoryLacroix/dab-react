@@ -194,7 +194,8 @@ export const HELP = [
         title: 'Clients',
         pages: ['/admin/clients'],
         blocks: [
-          { p: 'La liste des comptes clients, avec une recherche et un tri. La fiche d’un client montre sa date d’inscription, s’il a confirmé son e-mail, son abonnement à la newsletter, ses commandes et le total dépensé.' },
+          { p: 'La liste des comptes clients, avec une recherche et un tri. Touchez un nom pour ouvrir sa **fiche complète** : commandes payées, total dépensé, panier moyen et date de la première commande en haut ; puis son compte (inscription, connexion, newsletter), sa note privée, les badges de sa collection, et tout ce qu’il a fait sur le site — commandes, ateliers (et listes d’attente), devis de fresques, avis, photos partagées et messages. Chaque ligne mène à la bonne page. Les rubriques vides ne s’affichent pas.' },
+          { note: 'Les galets voyageurs trouvés ne figurent pas sur la fiche : la personne qui signale un galet ne donne pas son adresse e-mail.' },
           { p: 'Sur la fiche, **Note sur ce client** garde ce qu’il faut retenir (goûts, demandes passées…). Visible de vous seule, elle s’affiche aussi dans le détail de ses commandes ; le badge 🗒️ Note le signale dans la liste.' },
           { p: 'Les comptes jamais confirmés sont supprimés automatiquement au bout de 30 jours (tâche planifiée de purge).' },
         ],
@@ -205,6 +206,8 @@ export const HELP = [
         pages: ['/admin/messages'],
         blocks: [
           { p: 'Les messages envoyés avec le formulaire de contact. **Répondre par e-mail** ouvre votre messagerie avec l’adresse du client. Les messages de plus de 12 mois sont supprimés automatiquement.' },
+          { h: 'Supprimer… puis Annuler' },
+          { p: 'Supprimer un message, un avis ou une photo de client, refuser un avis ou retirer une photo du site ne demande plus de confirmation : c’est fait tout de suite, et un bandeau noir en bas de l’écran propose **Annuler** pendant 6 secondes. Pour une suppression, rien n’est effacé avant la fin du délai : Annuler la fait simplement réapparaître. Si vous quittez le back-office pendant ces 6 secondes, la suppression est envoyée aussitôt (ou, en fermant l’onglet, peut ne pas avoir lieu : l’élément sera toujours là).' },
         ],
       },
       {
@@ -253,6 +256,8 @@ export const HELP = [
             'Publiez. Un produit en brouillon reste invisible pour les clients.',
           ] },
           { p: 'Remettre du stock sur un produit épuisé prévient automatiquement les personnes inscrites à l’alerte « retour en stock ».' },
+          { h: 'Dupliquer un produit' },
+          { p: 'Le bouton **Dupliquer** (dans la liste des produits ou en bas de la fiche) ouvre un nouveau produit déjà rempli : même catégorie, prix, description, caractéristiques, personnalisation, traduction et photos, avec « (copie) » à la fin du nom. Changez ce qui diffère (prénom, photo, prix) puis **Créer le produit**. La copie est en brouillon : elle n’apparaît sur le site qu’une fois « Publié » coché. Les avis du produit d’origine ne sont pas copiés.' },
           { h: 'Les photos' },
           { list: [
             '**📷 Prendre une photo** ouvre directement l’appareil photo du téléphone ; **🖼️ Choisir des photos** en ajoute plusieurs d’un coup depuis la galerie. Sur ordinateur, vous pouvez aussi glisser des fichiers sur l’encadré Photos.',

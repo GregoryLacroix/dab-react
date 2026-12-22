@@ -13,3 +13,8 @@
 
 @tailwind components;
 @tailwind utilities;
+
+/* Bandeau « Annuler » : la barre se vide pendant le délai */
+.undo-bar { width: 100%; animation-name: undo-shrink; animation-timing-function: linear; animation-fill-mode: forwards; }
+@keyframes undo-shrink { from { width: 100%; } to { width: 0; } }
+@media (prefers-reduced-motion: reduce) { .undo-bar { animation: none; } }

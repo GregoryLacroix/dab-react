@@ -119,7 +119,10 @@ const Newsletter = ({ value }) => {
     : <span className="text-amber-800">En attente de confirmation</span>;
 };
 
-// Fiche d'un client (chargée à l'ouverture) : compte, connexion, et toutes ses commandes avec un lien vers chacune
+// Fiche complète d'un client (chargée à l'ouverture) : chiffres clés, note privée, puis tout ce qu'il a fait sur le site
+const REVIEW_STATUS = { pending: 'à modérer', approved: 'publié', rejected: 'refusé' };
+const PHOTO_STATUS = { pending: 'à valider', approved: 'publiée', rejected: 'refusée' };
+
 function CustomerCard({ id, onNoteChange }) {
   const [state, setState] = useState({ data: null, error: null });
   const load = () => {
@@ -131,39 +134,96 @@ function CustomerCard({ id, onNoteChange }) {
   if (state.error) return <ErrorBox error={state.error} onRetry={load} />;
   if (!state.data) return <Loading label="Chargement de la fiche…" />;
   const c = state.data;
-  const orders = Array.isArray(c.orders) ? c.orders : []; // liste des commandes (fiche)
+  const orders = Array.isArray(c.orders) ? c.orders : [];
+  const shopOrders = orders.filter((o) => !o.workshop);
+  const a = c.activity ?? {};
   const login = [c.hasPassword && 'mot de passe', ...c.providers.map((p) => PROVIDER[p] ?? p)].filter(Boolean).join(' + ') || '—';
 
   return (
-    <div className="grid gap-6 text-sm md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-      <div className="grid content-start gap-1">
-        <p className="font-semibold">Compte</p>
-        <p>Inscrit le {formatDate(c.createdAt)}{c.verified ? '' : ' · e-mail pas encore confirmé'}</p>
-        <p>Connexion : {login}</p>
-        <p>Double authentification : {c.twoFactor ? 'activée' : 'non'}</p>
-        <p>Newsletter : <Newsletter value={c.newsletter} /></p>
-        <p className="mt-2"><a className="underline" href={`mailto:${c.email}`}>Écrire à {c.email}</a></p>
-        <div className="mt-3">
-          <PrivateNote label="Note sur ce client" placeholder="Ex. : préfère le bleu, a déjà commandé un prénom, allergique aux paillettes…" value={c.note}
-            onSave={async (t) => { const r = await api.customers.saveNote(c.email, t); setState((st) => ({ ...st, data: { ...st.data, note: r.note } })); onNoteChange?.(); }} />
-          <p className="mt-1 text-xs text-black/60">Elle s’affiche aussi dans le détail de chacune de ses commandes.</p>
-        </div>
+    <div className="grid gap-5 text-sm">
+      {/* Chiffres clés */}
+      <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+        <Mini label="Commandes payées" value={shopOrders.filter((o) => !o.refunded && ['payée', 'expédiée', 'livrée'].includes(o.status)).length} />
+        <Mini label="Total dépensé" value={c.spent > 0 ? euro(c.spent) : '—'} />
+        <Mini label="Panier moyen" value={a.averageBasket > 0 ? euro(a.averageBasket) : '—'} />
+        <Mini label="Cliente depuis" value={a.firstOrderAt ? formatDate(a.firstOrderAt) : formatDate(c.createdAt)} hint={a.firstOrderAt ? '1re commande' : 'inscription'} />
       </div>
-      <div>
-        <p className="mb-2 font-semibold">Commandes ({orders.length})</p>
-        {orders.length === 0 ? <p>Aucune commande.</p> : (
-          <ul className="grid gap-2">
-            {orders.map((o) => (
-              <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-sand-200 bg-white px-3 py-2">
-                <Link className="font-semibold text-black underline" to={`/admin/commandes?q=${encodeURIComponent(o.id)}`}>{o.id}</Link>
-                <span className="text-black/70">{formatDate(o.date)}</span>
-                <span className="font-semibold">{euro(o.total)}</span>
-                <span>{o.refunded ? <StatusBadge status="annulée" /> : <StatusBadge status={o.status} />}{o.refunded && <span className="ml-1 text-xs text-black/70">(remboursée)</span>}</span>
-              </li>
+
+      <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+        <div className="grid content-start gap-1">
+          <p className="font-semibold">Compte</p>
+          <p>Inscrit le {formatDate(c.createdAt)}{c.verified ? '' : ' · e-mail pas encore confirmé'}</p>
+          <p>Connexion : {login}</p>
+          <p>Double authentification : {c.twoFactor ? 'activée' : 'non'}</p>
+          <p>Newsletter : <Newsletter value={c.newsletter} /></p>
+          <p className="mt-2"><a className="underline" href={`mailto:${c.email}`}>Écrire à {c.email}</a></p>
+          <div className="mt-3">
+            <PrivateNote label="Note sur ce client" placeholder="Ex. : préfère le bleu, a déjà commandé un prénom, allergique aux paillettes…" value={c.note}
+              onSave={async (t) => { const r = await api.customers.saveNote(c.email, t); setState((st) => ({ ...st, data: { ...st.data, note: r.note } })); onNoteChange?.(); }} />
+            <p className="mt-1 text-xs text-black/60">Elle s’affiche aussi dans le détail de chacune de ses commandes.</p>
+          </div>
+          {a.badges?.length > 0 && (
+            <div className="mt-3">
+              <p className="font-semibold">Collection ({a.badges.length} badge{a.badges.length > 1 ? 's' : ''})</p>
+              <p className="mt-1 text-2xl leading-none" aria-label={`${a.badges.length} badges`}>{a.badges.map((b) => <span key={b.badge} title={`Obtenu le ${formatDate(b.earnedAt)}`}>{b.emoji}</span>)}</p>
+            </div>
+          )}
+        </div>
+
+        <div className="grid content-start gap-4">
+          <Section title="Commandes" count={shopOrders.length} empty="Aucune commande.">
+            {shopOrders.map((o) => (
+              <Row key={o.id} to={`/admin/commandes?q=${encodeURIComponent(o.id)}&open=${encodeURIComponent(o.id)}`} label={o.id} date={o.date}
+                right={<><span className="font-semibold">{euro(o.total)}</span>{o.refunded ? <StatusBadge status="annulée" /> : <StatusBadge status={o.status} />}</>} />
             ))}
-          </ul>
-        )}
+          </Section>
+          <Section title="Ateliers" count={(a.workshops?.length ?? 0) + (a.waitlist?.length ?? 0)} hideEmpty>
+            {a.workshops?.map((w) => (
+              <Row key={w.order} to={`/admin/commandes?q=${encodeURIComponent(w.order)}&open=${encodeURIComponent(w.order)}`} label={`🖌️ ${w.title}`} date={w.startsAt}
+                right={w.refunded ? <StatusBadge status="annulée" /> : <StatusBadge status={w.status} />} />
+            ))}
+            {a.waitlist?.map((w, k) => <Row key={`w${k}`} to="/admin/ateliers" label={`⏳ ${w.title}`} date={w.startsAt} right={<span className="text-black/70">liste d’attente · {w.seats} pl.</span>} />)}
+          </Section>
+          <Section title="Devis de fresques" count={a.quotes?.length ?? 0} hideEmpty>
+            {a.quotes?.map((q) => <Row key={q.id} to={`/admin/devis?q=${q.id}&open=${q.id}`} label={q.id} date={q.date} right={<span className="text-black/70">{q.status}</span>} />)}
+          </Section>
+          <Section title="Avis" count={a.reviews?.length ?? 0} hideEmpty>
+            {a.reviews?.map((r) => <Row key={r.id} to="/admin/avis" label={`${'★'.repeat(r.rating)} ${r.product}`} date={r.date} right={<span className="text-black/70">{REVIEW_STATUS[r.status] ?? r.status}</span>} />)}
+          </Section>
+          <Section title="Photos partagées" count={a.photos?.length ?? 0} hideEmpty>
+            {a.photos?.map((ph) => <Row key={ph.id} to="/admin/photos-clients" label={<span className="flex items-center gap-2"><img src={ph.image} alt="" className="h-8 w-8 rounded object-cover" loading="lazy" />{ph.product ?? 'Photo'}</span>} date={ph.date} right={<span className="text-black/70">{PHOTO_STATUS[ph.status] ?? ph.status}</span>} />)}
+          </Section>
+          <Section title="Messages" count={a.messages?.length ?? 0} hideEmpty>
+            {a.messages?.map((m) => <Row key={m.id} to="/admin/messages" label={m.subject} date={m.date} right={<span className="text-black/70">{m.read ? 'lu' : 'nouveau'}</span>} />)}
+          </Section>
+        </div>
       </div>
     </div>
   );
 }
+
+const Mini = ({ label, value, hint }) => (
+  <div className="rounded-lg border border-sand-200 bg-white px-3 py-2">
+    <p className="text-xs text-black/70">{label}</p>
+    <p className="text-lg font-semibold text-black">{value}</p>
+    {hint && <p className="text-xs text-black/60">{hint}</p>}
+  </div>
+);
+
+function Section({ title, count, empty, hideEmpty, children }) {
+  if (hideEmpty && !count) return null;
+  return (
+    <div>
+      <p className="mb-2 font-semibold">{title} ({count})</p>
+      {count === 0 ? <p>{empty}</p> : <ul className="grid gap-2">{children}</ul>}
+    </div>
+  );
+}
+
+const Row = ({ to, label, date, right }) => (
+  <li className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-sand-200 bg-white px-3 py-2">
+    <Link className="min-w-0 font-semibold text-black underline" to={to}>{label}</Link>
+    {date && <span className="text-black/70">{formatDate(date)}</span>}
+    <span className="flex items-center gap-2">{right}</span>
+  </li>
+);

@@ -4,7 +4,8 @@ import useQuery from '../../services/useQuery.js';
 import { setContentCache, useContent } from '../../store/store.js';
 import ReplyPicker from '../ReplyPicker.jsx';
 import { firstName } from '../replyTemplates.js';
-import { Btn, Card, ConfirmDialog, ErrorBox, Loading, PageHeader, Pagination, inputCls } from '../ui.jsx';
+import { scheduleUndo } from '../undo.jsx';
+import { Btn, Card, ErrorBox, Loading, PageHeader, Pagination, inputCls } from '../ui.jsx';
 
 const TABS = [['pending', 'À valider'], ['approved', 'En ligne'], ['rejected', 'Refusées']];
 const when = (iso) => new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeZone: 'Europe/Paris' }).format(new Date(iso));
@@ -16,12 +17,12 @@ export default function CustomerPhotosAdmin() {
   const [tab, setTab] = useState('pending');
   const [page, setPage] = useState(1);
   const [busy, setBusy] = useState(null);
-  const [removing, setRemoving] = useState(null);
+  const [hidden, setHidden] = useState(() => new Set()); // supprimées à l'écran, en attente du délai « Annuler »
   const [toggling, setToggling] = useState(false);
   const [message, setMessage] = useState(null);
   const [error, setError] = useState(null);
   const query = useQuery(() => api.customerPhotos.adminList({ status: tab, page, perPage: 24 }), [tab, page]); // GET /api/admin/customer-photos
-  const list = query.data?.data ?? [];
+  const list = (query.data?.data ?? []).filter((p) => !hidden.has(p.id));
   const meta = query.data?.meta;
   const enabled = query.data?.enabled ?? !!content.features?.customerPhotos;
 
@@ -49,22 +50,26 @@ export default function CustomerPhotosAdmin() {
     setBusy(null);
   };
 
-  const remove = async () => {
-    try {
-      await api.customerPhotos.remove(removing.id); // DELETE /api/admin/customer-photos/{id}
-      setMessage('Photo supprimée.');
-      query.reload();
-      notifyBadges();
-    } catch (err) { setError(err); }
-    setRemoving(null);
+  // Suppression annulable : la photo disparaît tout de suite, le serveur n'est appelé qu'après 6 secondes sans « Annuler »
+  const remove = (p) => {
+    const show = (on) => setHidden((h) => { const n = new Set(h); if (on) n.delete(p.id); else n.add(p.id); return n; });
+    show(false);
+    setMessage(null);
+    scheduleUndo({
+      message: `Photo de ${p.name} supprimée`,
+      commit: async () => { await api.customerPhotos.remove(p.id); query.reload(); notifyBadges(); }, // DELETE /api/admin/customer-photos/{id}
+      onUndo: () => show(true),
+    });
+  };
+  // Refuser / retirer du site : fait tout de suite ; « Annuler » remet la photo dans son état précédent (sans nouvel e-mail)
+  const reject = async (p) => {
+    await moderate(p, 'rejected');
+    setMessage(null); // le bandeau « Annuler » suffit
+    scheduleUndo({ message: `Photo de ${p.name} ${p.status === 'approved' ? 'retirée du site' : 'refusée'}`, onUndo: () => moderate(p, p.status) });
   };
 
   return (
     <>
-      {removing && (
-        <ConfirmDialog title="Supprimer cette photo ?" message="La photo et son fichier seront supprimés définitivement." confirmLabel="Supprimer"
-          onConfirm={remove} onCancel={() => setRemoving(null)} />
-      )}
       <PageHeader title="Photos clients : « Vos galets chez vous »" />
 
       <Card className="mb-6 p-5">
@@ -106,8 +111,8 @@ export default function CustomerPhotosAdmin() {
               <p className="text-xs text-black/70">Envoyée le {when(p.createdAt)}</p>
               <div className="flex flex-wrap gap-2">
                 {p.status !== 'approved' && <Btn onClick={() => moderate(p, 'approved')} loading={busy === p.id}>Valider</Btn>}
-                {p.status !== 'rejected' && <Btn variant="ghost" onClick={() => moderate(p, 'rejected')} disabled={busy === p.id}>{p.status === 'approved' ? 'Retirer du site' : 'Refuser'}</Btn>}
-                <Btn variant="danger" onClick={() => setRemoving(p)} disabled={busy === p.id}>Supprimer</Btn>
+                {p.status !== 'rejected' && <Btn variant="ghost" onClick={() => reject(p)} disabled={busy === p.id}>{p.status === 'approved' ? 'Retirer du site' : 'Refuser'}</Btn>}
+                <Btn variant="danger" onClick={() => remove(p)} disabled={busy === p.id}>Supprimer</Btn>
               </div>
             </div>
           </Card>

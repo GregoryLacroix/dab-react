@@ -3,7 +3,8 @@ import { api } from '../../services/api.js';
 import usePaged, { useDebounced } from '../usePaged.js';
 import ReplyPicker from '../ReplyPicker.jsx';
 import { firstName } from '../replyTemplates.js';
-import { Btn, Card, ConfirmDialog, ErrorBox, Loading, PageHeader, Pagination, formatDate, inputCls } from '../ui.jsx';
+import { scheduleUndo } from '../undo.jsx';
+import { Btn, Card, ErrorBox, Loading, PageHeader, Pagination, formatDate, inputCls } from '../ui.jsx';
 
 const td = 'px-4 py-3';
 const FILTERS = [['pending', 'À modérer'], ['approved', 'Publiés'], ['rejected', 'Refusés'], ['all', 'Tous']];
@@ -20,7 +21,7 @@ export default function Reviews() {
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(null);
   const [reply, setReply] = useState('');
-  const [target, setTarget] = useState(null);
+  const [hidden, setHidden] = useState(() => new Set()); // supprimés à l'écran, en attente du délai « Annuler »
   const [actionError, setActionError] = useState(null);
   const search = useDebounced(q);
 
@@ -35,12 +36,21 @@ export default function Reviews() {
       refresh();
     } catch (err) { setActionError(err); }
   };
-  const remove = async () => {
-    try {
-      await api.reviews.adminRemove(target.id); // DELETE /api/admin/reviews/{id}
-      refresh();
-    } catch (err) { setActionError(err); }
-    setTarget(null);
+  // Suppression annulable : l'avis disparaît tout de suite, le serveur n'est appelé qu'après 6 secondes sans « Annuler »
+  const remove = (r) => {
+    const show = (on) => setHidden((h) => { const n = new Set(h); if (on) n.delete(r.id); else n.add(r.id); return n; });
+    show(false);
+    setOpen(null);
+    scheduleUndo({
+      message: `Avis de ${r.author} supprimé`,
+      commit: async () => { await api.reviews.adminRemove(r.id); refresh(); }, // DELETE /api/admin/reviews/{id}
+      onUndo: () => show(true),
+    });
+  };
+  // Refuser / publier : fait tout de suite ; « Annuler » remet le statut précédent
+  const setStatus = async (r, status) => {
+    await update(r, { status });
+    scheduleUndo({ message: status === 'rejected' ? `Avis de ${r.author} refusé` : `Avis de ${r.author} publié`, onUndo: () => update(r, { status: r.status }) });
   };
   const toggle = (r) => { setOpen(open === r.id ? null : r.id); setReply(r.reply ?? ''); };
 
@@ -57,12 +67,14 @@ export default function Reviews() {
       <div className="mt-4 flex flex-wrap gap-2">
         {r.status !== 'approved' && <Btn onClick={() => update(r, { status: 'approved', reply })}>Publier</Btn>}
         {r.status === 'approved' && <Btn variant="secondary" onClick={() => update(r, { reply })}>Enregistrer la réponse</Btn>}
-        {r.status !== 'rejected' && <Btn variant="secondary" onClick={() => update(r, { status: 'rejected' })}>Refuser</Btn>}
+        {r.status !== 'rejected' && <Btn variant="secondary" onClick={() => setStatus(r, 'rejected')}>Refuser</Btn>}
         {r.status !== 'pending' && <Btn variant="ghost" onClick={() => update(r, { status: 'pending' })}>Remettre à modérer</Btn>}
-        <Btn variant="ghost" className="text-red-700" onClick={() => setTarget(r)}>Supprimer</Btn>
+        <Btn variant="ghost" className="text-red-700" onClick={() => remove(r)}>Supprimer</Btn>
       </div>
     </>
   );
+
+  const items = paged.items.filter((r) => !hidden.has(r.id));
 
   return (
     <>
@@ -84,7 +96,7 @@ export default function Reviews() {
       <Card className={paged.loading && paged.items.length > 0 ? 'opacity-60 transition-opacity' : ''} aria-busy={paged.loading}>
         {/* Téléphone : une carte par avis, texte visible, modération en un geste */}
         <ul className="divide-y divide-sand-200 md:hidden">
-          {paged.items.map((r) => (
+          {items.map((r) => (
             <li key={r.id} className="p-4">
               <div className="flex items-start justify-between gap-2">
                 <p className="min-w-0 font-semibold">{r.productName}<span className="block text-xs font-normal text-black/60">{r.author} · {formatDate(r.createdAt)}</span></p>
@@ -101,7 +113,7 @@ export default function Reviews() {
               {open === r.id && <div className="mt-2 text-sm">{details(r)}</div>}
             </li>
           ))}
-          {!paged.loading && paged.items.length === 0 && <li className="px-4 py-8 text-center">Aucun avis.</li>}
+          {!paged.loading && items.length === 0 && <li className="px-4 py-8 text-center">Aucun avis.</li>}
         </ul>
         <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[720px] text-left text-sm">
@@ -115,7 +127,7 @@ export default function Reviews() {
               </tr>
             </thead>
             <tbody>
-              {paged.items.map((r) => (
+              {items.map((r) => (
                 <Fragment key={r.id}>
                   <tr className="border-t border-sand-200">
                     <td className={td}>
@@ -135,18 +147,14 @@ export default function Reviews() {
                   )}
                 </Fragment>
               ))}
-              {!paged.loading && paged.items.length === 0 && <tr><td colSpan={5} className="px-4 py-8 text-center">Aucun avis.</td></tr>}
+              {!paged.loading && items.length === 0 && <tr><td colSpan={5} className="px-4 py-8 text-center">Aucun avis.</td></tr>}
             </tbody>
           </table>
         </div>
-        {paged.loading && paged.items.length === 0 && <Loading />}
+        {paged.loading && items.length === 0 && <Loading />}
         <Pagination {...paged.pager} />
       </Card>
 
-      {target && (
-        <ConfirmDialog title="Supprimer cet avis ?" message={`L'avis de ${target.author} sur « ${target.productName} » sera supprimé définitivement.`}
-          onCancel={() => setTarget(null)} onConfirm={remove} />
-      )}
     </>
   );
 }
