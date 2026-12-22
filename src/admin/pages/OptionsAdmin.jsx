@@ -4,6 +4,7 @@ import { api } from '../../services/api.js';
 import { setContentCache, useContent } from '../../store/store.js';
 import { Card, ErrorBox, PageHeader } from '../ui.jsx';
 import AppNotifications from '../AppNotifications.jsx';
+import IdleSetting from '../IdleSetting.jsx';
 
 // Toutes les options activables du site, rangées comme le menu. [clé features, nom, ce qui apparaît sur le site, page de réglages]
 const GROUPS = [
@@ -71,6 +72,7 @@ export default function OptionsAdmin() {
 
       <div className="grid gap-6">
         <AppNotifications />
+        <IdleSetting />
         {GROUPS.map(([group, items]) => (
           <Card key={group} className="p-5">
             <h2 className="mb-3 text-lg font-semibold">{group}</h2>

@@ -5,7 +5,32 @@ import { useI18n } from '../i18n/I18nProvider.jsx';
 // - Avertissement 30 s avant la fin, avec un bouton « Rester connecté ».
 // - L'activité est partagée entre les onglets (localStorage) ; un ordinateur mis en veille est déconnecté au réveil.
 export const IDLE_LIMIT_MS = 30 * 60 * 1000;       // clients : 30 minutes
-export const ADMIN_IDLE_LIMIT_MS = 12 * 60 * 1000; // administrateur : 12 minutes
+export const ADMIN_IDLE_LIMIT_MS = 12 * 60 * 1000; // administrateur : 12 minutes par défaut, réglable par appareil (Options du site)
+export const ADMIN_IDLE_CHOICES = [12, 30, 60, 240, 480]; // minutes proposées (8 h au plus)
+const ADMIN_KEY = 'dab-admin-idle-min';
+
+/** Délai d'inactivité de l'administrateur sur CET appareil, en ms */
+export const adminIdleLimit = () => {
+  try {
+    const min = Number(localStorage.getItem(ADMIN_KEY));
+    return ADMIN_IDLE_CHOICES.includes(min) ? min * 60 * 1000 : ADMIN_IDLE_LIMIT_MS;
+  } catch { return ADMIN_IDLE_LIMIT_MS; }
+};
+export const setAdminIdleMinutes = (min) => {
+  try { localStorage.setItem(ADMIN_KEY, String(min)); } catch { /* stockage indisponible */ }
+  window.dispatchEvent(new Event('dab:idle-limit'));
+};
+/** Délai de l'administrateur, mis à jour dès qu'il est changé dans les Options */
+export function useAdminIdleLimit() {
+  const [limit, setLimit] = useState(adminIdleLimit);
+  useEffect(() => {
+    const update = () => setLimit(adminIdleLimit());
+    window.addEventListener('dab:idle-limit', update);
+    window.addEventListener('storage', update); // autre onglet
+    return () => { window.removeEventListener('dab:idle-limit', update); window.removeEventListener('storage', update); };
+  }, []);
+  return limit;
+}
 const WARN_MS = 30 * 1000;
 const KEY = 'dab-last-activity';
 const EVENTS = ['mousedown', 'mousemove', 'keydown', 'scroll', 'touchstart', 'click', 'wheel'];

@@ -34,7 +34,7 @@ export const HELP = [
           ] },
           { h: 'Déconnexion automatique' },
           { list: [
-            'Back-office : après 12 minutes sans activité.',
+            'Back-office : après 12 minutes sans activité par défaut ; réglable pour chaque appareil dans Options du site → « 🔒 Déconnexion automatique » (de 12 minutes à 8 heures).',
             'Clients : après 30 minutes sans activité.',
             'Dans tous les cas, la connexion expire au bout de 7 jours.',
           ] },

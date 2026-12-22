@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { api, getToken, setToken } from '../services/api.js';
-import IdleLogout, { ADMIN_IDLE_LIMIT_MS, IDLE_LIMIT_MS } from '../components/IdleLogout.jsx';
+import IdleLogout, { IDLE_LIMIT_MS, useAdminIdleLimit } from '../components/IdleLogout.jsx';
 import { useI18n } from '../i18n/I18nProvider.jsx';
 
 const AuthContext = createContext(null);
@@ -8,6 +8,7 @@ const AuthContext = createContext(null);
 // Utilisateur connecté (site et back-office) : jeton conservé dans le navigateur, profil rechargé avec GET /api/auth/me
 export function AuthProvider({ children }) {
   const [state, setState] = useState({ user: null, loading: Boolean(getToken()) });
+  const adminIdle = useAdminIdleLimit(); // délai d'inactivité de l'administrateur sur cet appareil
 
   useEffect(() => {
     if (!getToken()) return undefined;
@@ -75,7 +76,7 @@ export function AuthProvider({ children }) {
   return (
     <AuthContext.Provider value={value}>
       {children}
-      <IdleLogout active={Boolean(state.user)} onIdle={onIdle} limitMs={state.user?.isAdmin ? ADMIN_IDLE_LIMIT_MS : IDLE_LIMIT_MS} />
+      <IdleLogout active={Boolean(state.user)} onIdle={onIdle} limitMs={state.user?.isAdmin ? adminIdle : IDLE_LIMIT_MS} />
       {idleNotice && !state.user && (
         <div className="idle" role="alertdialog" aria-modal="true" aria-labelledby="idle-out-title">
           <div className="idle__box">
