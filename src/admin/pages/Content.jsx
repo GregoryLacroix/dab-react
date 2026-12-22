@@ -40,12 +40,22 @@ function ContentEditor({ initial }) {
       </Field>
     );
   };
-  const section = (title, children) => (
-    <Card className="grid gap-4 p-5 md:grid-cols-2">
-      <h2 className="text-lg font-semibold text-black md:col-span-2">{title}</h2>
-      {children}
-    </Card>
-  );
+  // Chaque rubrique s'inscrit dans le sommaire du haut (ancre « content-… ») ; « ↑ Sommaire » y ramène
+  const anchors = [];
+  const slug = (title) => `content-${title.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+  const section = (title, children) => {
+    const id = slug(title);
+    anchors.push({ id, label: title.replace(/\s*\(.*\)\s*$/, '').replace(/^Accueil : /, 'Accueil · ') });
+    return (
+      <Card key={id} id={id} className="grid scroll-mt-28 gap-4 p-5 md:grid-cols-2">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 md:col-span-2">
+          <h2 className="text-lg font-semibold text-black">{title}</h2>
+          <a href="#content-sommaire" onClick={(e) => { e.preventDefault(); goTo('content-sommaire'); }} className="text-xs font-medium text-black/60 underline hover:text-black">↑ Sommaire</a>
+        </div>
+        {children}
+      </Card>
+    );
+  };
   // Curseur de réglage du grossissement (×1,5 à ×5)
   const level = (label, key, hint) => (
     <Field key={key} label={`${label} : ×${String(draft.zoom[key]).replace('.', ',')}`} hint={hint} error={errors[`zoom.${key}`]}>
@@ -122,6 +132,8 @@ function ContentEditor({ initial }) {
       </PageHeader>
 
       <div className="grid gap-6">
+        {/* Sommaire : rendu après les rubriques (pour connaître leur liste) mais affiché en premier (order-first), collé en haut */}
+        <Toc anchors={anchors} />
         {section('Accueil : message temporaire (Noël, Saint-Valentin…)', <>
           <label className="flex items-center gap-2 text-sm font-medium md:col-span-2">
             <input type="checkbox" checked={draft.announcement.enabled} onChange={(e) => update(['announcement', 'enabled'], e.target.checked)} />
@@ -403,5 +415,36 @@ function ContentEditor({ initial }) {
           onCancel={() => setConfirmReset(false)} onConfirm={reset} />
       )}
     </>
+  );
+}
+
+// Défilement doux jusqu'à une rubrique (sans animation si l'utilisateur l'a demandé), puis focus pour le clavier
+// (le sommaire, collé en haut, est toujours « visible » : pour lui, on remonte en haut de la page)
+function goTo(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const behavior = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  if (id === 'content-sommaire') window.scrollTo({ top: 0, behavior });
+  else el.scrollIntoView({ behavior, block: 'start' });
+  el.setAttribute('tabindex', '-1');
+  el.focus({ preventScroll: true });
+}
+
+// Sommaire de « Contenu du site » : un bouton par rubrique. La liste est remplie par les rubriques pendant le rendu
+// de la page ; ce composant s'affiche juste après, elle est donc complète.
+function Toc({ anchors }) {
+  return (
+    <nav id="content-sommaire" aria-label="Sommaire du contenu du site"
+      className="order-first scroll-mt-4 rounded-xl border border-sand-200 bg-sand-50 p-3 shadow-sm md:sticky md:top-0 md:z-10">
+      <p className="mb-2 text-xs font-bold uppercase tracking-wider text-black/70">Aller à</p>
+      <ul className="flex flex-wrap gap-1.5">
+        {anchors.map((a) => (
+          <li key={a.id}>
+            <a href={`#${a.id}`} onClick={(e) => { e.preventDefault(); goTo(a.id); }}
+              className="block rounded-full border border-sand-300 bg-white px-3 py-1 text-xs font-medium text-black hover:border-black">{a.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }
