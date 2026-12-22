@@ -1,6 +1,8 @@
 import { Fragment, useState } from 'react';
 import { api } from '../../services/api.js';
 import usePaged, { useDebounced } from '../usePaged.js';
+import ReplyPicker from '../ReplyPicker.jsx';
+import { firstName } from '../replyTemplates.js';
 import { Btn, Card, ConfirmDialog, ErrorBox, Loading, PageHeader, Pagination, formatDate, inputCls } from '../ui.jsx';
 
 const td = 'px-4 py-3';
@@ -47,7 +49,10 @@ export default function Reviews() {
     <>
       {r.title && <p className="font-semibold">{r.title}</p>}
       <p className="whitespace-pre-line">{r.body}</p>
-      <label className="mt-4 block text-sm font-medium" htmlFor={`reply-${r.id}`}>Réponse publique de la boutique (facultatif)</label>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+        <label className="block text-sm font-medium" htmlFor={`reply-${r.id}`}>Réponse publique de la boutique (facultatif)</label>
+        <ReplyPicker kind="reviews" vars={{ prenom: firstName(r.author), produit: r.productName }} onPick={(text) => setReply((cur) => (cur.trim() ? `${cur.trimEnd()}\n\n${text}` : text).slice(0, 1000))} />
+      </div>
       <textarea id={`reply-${r.id}`} className={`${inputCls} mt-1`} rows={3} maxLength={1000} value={reply} onChange={(e) => setReply(e.target.value)} />
       <div className="mt-4 flex flex-wrap gap-2">
         {r.status !== 'approved' && <Btn onClick={() => update(r, { status: 'approved', reply })}>Publier</Btn>}

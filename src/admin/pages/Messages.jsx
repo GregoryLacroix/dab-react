@@ -3,6 +3,8 @@ import { api } from '../../services/api.js';
 import useQuery from '../../services/useQuery.js';
 import { SUBJECTS, notifyMessagesChanged } from '../../store/store.js';
 import usePaged, { useDebounced } from '../usePaged.js';
+import ReplyPicker from '../ReplyPicker.jsx';
+import { firstName } from '../replyTemplates.js';
 import { Btn, Card, ConfirmDialog, ErrorBox, Loading, PageHeader, Pagination, formatDate, inputCls } from '../ui.jsx';
 
 const td = 'px-4 py-3';
@@ -11,6 +13,8 @@ export default function Messages() {
   const [filter, setFilter] = useState('tous'); // tous | non-lus
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(null);
+  const [draft, setDraft] = useState('');     // réponse préparée pour le message ouvert
+  const [copied, setCopied] = useState(false);
   const [target, setTarget] = useState(null);
   const [actionError, setActionError] = useState(null);
   const search = useDebounced(q);
@@ -32,6 +36,8 @@ export default function Messages() {
   const toggle = (m) => {
     const opening = open !== m.id;
     setOpen(opening ? m.id : null);
+    setDraft('');
+    setCopied(false);
     if (opening && !m.read) setRead(m, true);
   };
   const remove = async () => {
@@ -43,12 +49,22 @@ export default function Messages() {
   };
 
   // Contenu détaillé (texte, réponse, boutons) : sous la ligne du tableau, ou dans la carte sur téléphone
+  const mailto = (m) => `mailto:${m.email}?subject=${encodeURIComponent('Re : ' + (SUBJECTS[m.subject] ?? 'votre message'))}${draft.trim() ? `&body=${encodeURIComponent(draft)}` : ''}`;
+  const copy = async () => { try { await navigator.clipboard.writeText(draft); setCopied(true); } catch { setCopied(false); } };
   const details = (m) => (
     <>
       <p className="whitespace-pre-line">{m.message}</p>
-      <div className="mt-4 flex flex-wrap gap-2">
-        <a className="inline-flex items-center rounded-lg bg-black px-4 py-2 text-sm font-semibold text-white hover:bg-neutral-700"
-          href={`mailto:${m.email}?subject=${encodeURIComponent('Re : ' + (SUBJECTS[m.subject] ?? 'votre message'))}`}>Répondre par e-mail</a>
+      <div className="mt-4 grid gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <label className="text-sm font-medium" htmlFor={`draft-${m.id}`}>Votre réponse (facultatif : préparée ici, envoyée par votre messagerie)</label>
+          <ReplyPicker kind="messages" vars={{ prenom: firstName(m.name) }} onPick={(text) => { setDraft(text); setCopied(false); }} />
+        </div>
+        <textarea id={`draft-${m.id}`} className={inputCls} rows={draft ? 7 : 2} value={draft} onChange={(e) => { setDraft(e.target.value); setCopied(false); }} />
+      </div>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <a className="inline-flex items-center rounded-lg bg-black px-4 py-2 text-sm font-semibold text-white hover:bg-neutral-700" href={mailto(m)}>
+          {draft.trim() ? 'Envoyer par ma messagerie' : 'Répondre par e-mail'}</a>
+        {draft.trim() && <Btn variant="secondary" onClick={copy}>{copied ? '✓ Copiée' : 'Copier la réponse'}</Btn>}
         <Btn variant="secondary" onClick={() => setRead(m, !m.read)}>{m.read ? 'Marquer comme non lu' : 'Marquer comme lu'}</Btn>
         <Btn variant="ghost" className="text-red-700" onClick={() => setTarget(m)}>Supprimer</Btn>
       </div>

@@ -205,6 +205,21 @@ export const HELP = [
         ],
       },
       {
+        id: 'reponses',
+        title: 'Réponses toutes faites',
+        pages: ['/admin/reponses'],
+        blocks: [
+          { p: 'Ventes → **Réponses toutes faites** : vos textes habituels (« Merci pour votre message », « Commande expédiée », « Merci pour votre avis »…), à insérer en un clic depuis le menu **💬 Réponse toute faite…** des pages **Messages**, **Avis** et **Photos de clients**. Quelques modèles sont proposés au départ : modifiez-les, supprimez-les ou ajoutez les vôtres.' },
+          { list: [
+            '`{prenom}` est remplacé par le prénom du client, `{produit}` par le nom du galet (avis et photos), `{boutique}` par « Les galets d’Ambre ». Les boutons « Insérer » les placent à l’endroit du curseur ; l’aperçu montre le résultat.',
+            '« Proposer dans » choisit les pages où la réponse apparaît. Les flèches ↑ ↓ règlent l’ordre du menu.',
+            'Messages : la réponse choisie se retouche dans le cadre, puis **Envoyer par ma messagerie** ouvre votre application d’e-mail avec le texte déjà écrit (ou **Copier la réponse** pour la coller ailleurs).',
+            'Avis et photos : le texte s’ajoute dans le champ de réponse ; relisez puis enregistrez ou publiez comme d’habitude.',
+            'Ces textes ne sont jamais visibles du public. Pensez à **Enregistrer** (ou Ctrl + S) après vos modifications.',
+          ] },
+        ],
+      },
+      {
         id: 'carnets',
         title: 'Carnets de suivi',
         pages: ['/admin/carnets'],

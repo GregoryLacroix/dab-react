@@ -369,6 +369,11 @@ export const api = {
 
   // --- Avis clients : lecture publique, dépôt (acheteur connecté) et modération (admin)
   stockAlert: (productId, email) => request(`/api/products/${productId}/stock-alert`, { method: 'POST', body: { email } }), // « prévenez-moi »
+  // Réponses toutes faites (messages, avis, photos de clients) : jamais visibles du public
+  replyTemplates: {
+    list: () => request('/api/admin/reply-templates'),                                          // { data: [{ id, title, body, kinds }] }
+    save: (items) => request('/api/admin/reply-templates', { method: 'PUT', body: { items } }),  // remplace toute la liste
+  },
   // Notifications du back-office sur cet appareil (appli « Atelier »)
   push: {
     info: () => request('/api/admin/push'),                                                                            // { configured, publicKey, topics: [{ key, label }], devices }

@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { api } from '../../services/api.js';
 import useQuery from '../../services/useQuery.js';
 import { setContentCache, useContent } from '../../store/store.js';
+import ReplyPicker from '../ReplyPicker.jsx';
+import { firstName } from '../replyTemplates.js';
 import { Btn, Card, ConfirmDialog, ErrorBox, Loading, PageHeader, Pagination, inputCls } from '../ui.jsx';
 
 const TABS = [['pending', 'À valider'], ['approved', 'En ligne'], ['rejected', 'Refusées']];
@@ -144,7 +146,11 @@ function ReplyField({ photo, onSaved, onError }) {
   }
   return (
     <div className="grid gap-2">
-      <label className="text-xs font-semibold" htmlFor={`reply-${photo.id}`}>Votre réponse (visible sous la photo)</label>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <label className="text-xs font-semibold" htmlFor={`reply-${photo.id}`}>Votre réponse (visible sous la photo)</label>
+        <ReplyPicker kind="photos" vars={{ prenom: firstName(photo.name), produit: photo.product?.name }}
+          onPick={(t) => setText((cur) => (cur.trim() ? `${cur.trimEnd()}\n\n${t}` : t).slice(0, 500))} />
+      </div>
       <textarea id={`reply-${photo.id}`} className={inputCls} rows={3} maxLength={500} value={text} onChange={(e) => setText(e.target.value)}
         placeholder="Merci Marie ! Il a trouvé un joli coin, ce petit renard 🦊" />
       <div className="flex flex-wrap gap-2">
