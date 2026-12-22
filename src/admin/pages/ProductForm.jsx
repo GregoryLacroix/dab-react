@@ -9,7 +9,7 @@ import { Btn, Card, ConfirmDialog, ErrorBox, Field, LinkBtn, Loading, PageHeader
 
 const MIN_SLOTS = 4; // emplacements photo toujours affichés
 const MAX_SLOTS = 8;
-import { shrinkImage } from '../../services/imageResize.js';
+import { formatBytes, isUnreadablePhoto, shrinkImage } from '../../services/imageResize.js';
 
 const MAX_BYTES = 5 * 1024 * 1024;       // limite du serveur, après réduction
 const MAX_INPUT_BYTES = 30 * 1024 * 1024; // photo d'origine acceptée (réduite dans le navigateur avant l'envoi)
@@ -27,23 +27,37 @@ function fill(list, imgs, start) {
   return out;
 }
 
-function PhotoSlot({ index, img, onPick, onRemove, onMakeMain, disabled }) {
+// Une case photo. Les photos se rangent en les faisant glisser par la poignée ⠿ (souris ou doigt), ou avec les flèches.
+function PhotoSlot({ index, count, img, onPick, onRemove, onMakeMain, onMove, drag, onDragStart, disabled }) {
   const fileInput = <input type="file" accept="image/*" className="sr-only" onChange={onPick} disabled={disabled} />;
+  const dragging = drag?.from === index;
+  const target = drag && drag.over === index && drag.from !== index;
   return (
-    <div className="rounded-xl border border-sand-200 bg-sand-50 p-3">
-      <p className="mb-2 text-sm font-semibold text-black">{index === 0 ? 'Photo principale' : `Photo ${index + 1}`}</p>
+    <div data-slot={index} className={`rounded-xl border bg-sand-50 p-2 transition sm:p-3 ${target ? 'border-black ring-2 ring-black' : 'border-sand-200'} ${dragging ? 'opacity-40' : ''}`}>
+      <div className="mb-2 flex items-center justify-between gap-1">
+        <p className="text-sm font-semibold text-black">{index === 0 ? 'Principale' : `Photo ${index + 1}`}</p>
+        {img && (
+          <button type="button" aria-label={`Déplacer la photo ${index + 1} (faire glisser)`} title="Faire glisser pour changer l’ordre"
+            className="-my-1 cursor-grab touch-none select-none rounded-md px-2 py-1 text-lg leading-none text-black/70 hover:bg-sand-200 active:cursor-grabbing"
+            onPointerDown={(e) => onDragStart(e, index)}>⠿</button>
+        )}
+      </div>
       {img ? (
         <>
-          <div className="overflow-hidden rounded-lg"><ProductImage tone={img.tone} src={img.src} label={img.alt || ''} eager sizes="(min-width: 1280px) 20vw, (min-width: 640px) 40vw, 90vw" /></div>
-          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium">
+          <div className="pointer-events-none overflow-hidden rounded-lg"><ProductImage tone={img.tone} src={img.src} label={img.alt || ''} eager sizes="(min-width: 1280px) 20vw, (min-width: 640px) 40vw, 45vw" /></div>
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium">
+            <span className="flex gap-1">
+              <button type="button" className="rounded-md border border-sand-300 px-2 leading-7 disabled:opacity-30" aria-label="Déplacer vers la gauche" disabled={index === 0} onClick={() => onMove(index, index - 1)}>←</button>
+              <button type="button" className="rounded-md border border-sand-300 px-2 leading-7 disabled:opacity-30" aria-label="Déplacer vers la droite" disabled={index >= count - 1} onClick={() => onMove(index, index + 1)}>→</button>
+            </span>
+            {index > 0 && <button type="button" className="text-black underline hover:no-underline" onClick={onMakeMain}>Principale</button>}
             <label className="cursor-pointer text-black underline hover:no-underline">Remplacer{fileInput}</label>
-            {index > 0 && <button type="button" className="text-black underline hover:no-underline" onClick={onMakeMain}>Mettre en principale</button>}
             <button type="button" className="text-red-700 hover:underline" onClick={onRemove}>Retirer</button>
           </div>
         </>
       ) : (
         <label className="grid aspect-square cursor-pointer place-items-center rounded-lg border-2 border-dashed border-sand-400 text-center text-sm hover:border-black hover:bg-sand-100">
-          <span><span className="block text-3xl leading-none text-black">+</span><span className="mt-1 block">Ajouter une photo</span></span>
+          <span><span className="block text-3xl leading-none text-black">+</span><span className="mt-1 block">Ajouter</span></span>
           {fileInput}
         </label>
       )}
@@ -103,6 +117,11 @@ function ProductEditor({ initial }) {
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);   // envoi de photos
+  const [progress, setProgress] = useState(null);     // { done, total } pendant l'envoi
+  const [uploadInfo, setUploadInfo] = useState(null); // « 3 photos ajoutées (12 Mo réduits à 1,1 Mo) »
+  const [photoError, setPhotoError] = useState('');
+  const [drag, setDrag] = useState(null);             // { from, over } pendant un glisser-déposer
+  const [dropping, setDropping] = useState(false);    // fichiers glissés au-dessus de la zone (ordinateur)
   const [saving, setSaving] = useState(false);
   const [url, setUrl] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -115,32 +134,69 @@ function ProductEditor({ initial }) {
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
   const patchImages = (fn) => setForm((f) => ({ ...f, images: trim(fn(normalize(f.images))) }));
 
-  // Envoi des photos sur le serveur : POST /api/uploads -> { src }
+  // Envoi des photos sur le serveur : POST /api/uploads -> { src }. Chaque photo est d'abord réduite dans le navigateur
+  // (1600 px, comme le serveur) : une photo de téléphone de 5 Mo part en 300 à 500 Ko.
   const load = async (files, start = null) => {
+    files = files.filter((f) => f.type.startsWith('image/') || isUnreadablePhoto(f));
     if (!files.length) return;
-    if (files.some((f) => f.size > MAX_INPUT_BYTES)) return setMessage('Une image dépasse 30 Mo.');
+    if (files.some((f) => f.size > MAX_INPUT_BYTES)) return setPhotoError('Une image dépasse 30 Mo.');
     setBusy(true);
-    setMessage('');
+    setPhotoError('');
+    setUploadInfo(null);
+    let before = 0;
+    let after = 0;
+    const imgs = [];
     try {
-      const imgs = [];
-      for (const original of files) {
-        const file = await shrinkImage(original); // photo de téléphone : réduite à 2400 px avant l'envoi
+      for (const [k, original] of files.entries()) {
+        setProgress({ done: k, total: files.length });
+        const file = await shrinkImage(original);
+        if (isUnreadablePhoto(file)) throw new Error('Photo au format HEIC que ce navigateur ne sait pas convertir : dans l’appareil photo, choisissez le format « JPEG » ou « Le plus compatible », ou prenez la photo avec le bouton 📷 ci-dessous.');
         if (file.size > MAX_BYTES) throw new Error('Une image dépasse encore 5 Mo après réduction : choisissez-en une plus légère.');
         imgs.push({ src: (await api.upload(file)).src, alt: '' });
+        before += original.size;
+        after += file.size;
       }
-      patchImages((l) => fill(l, imgs, start));
+      setUploadInfo(`${imgs.length} photo${imgs.length > 1 ? 's' : ''} ajoutée${imgs.length > 1 ? 's' : ''}${after < before * 0.9 ? ` (${formatBytes(before)} réduits à ${formatBytes(after)} avant l’envoi)` : ''}. Pensez à enregistrer.`);
     } catch (err) {
-      setMessage(err.violations?.file ?? err.message);
+      setPhotoError(err.violations?.file ?? err.message);
     } finally {
+      if (imgs.length) patchImages((l) => fill(l, imgs, start)); // les photos déjà envoyées sont gardées même si une suivante échoue
       setBusy(false);
+      setProgress(null);
     }
+  };
+  const move = (from, to) => patchImages((l) => { const out = [...l]; const [it] = out.splice(from, 1); out.splice(to, 0, it); return out; });
+
+  // Glisser-déposer de l'ordre (pointeur : souris, doigt ou stylet). La case survolée est retrouvée sous le doigt.
+  const startDrag = (e, from) => {
+    if (busy) return;
+    e.preventDefault();
+    const handle = e.currentTarget;
+    handle.setPointerCapture?.(e.pointerId);
+    setDrag({ from, over: from });
+    const over = (ev) => {
+      const slot = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('[data-slot]');
+      if (slot) setDrag((d) => (d ? { ...d, over: Number(slot.dataset.slot) } : d));
+    };
+    const end = (ev) => {
+      handle.removeEventListener('pointermove', over);
+      handle.removeEventListener('pointerup', end);
+      handle.removeEventListener('pointercancel', end);
+      setDrag((d) => {
+        if (d && ev.type === 'pointerup' && d.over !== d.from) move(d.from, d.over);
+        return null;
+      });
+    };
+    handle.addEventListener('pointermove', over);
+    handle.addEventListener('pointerup', end);
+    handle.addEventListener('pointercancel', end);
   };
   const pick = (start) => (e) => { const files = [...e.target.files]; e.target.value = ''; load(files, start); };
   const addUrl = () => {
-    if (!/^(https?:\/\/|\/)/.test(url.trim())) return setMessage('Saisissez une adresse commençant par http(s):// ou /.');
+    if (!/^(https?:\/\/|\/)/.test(url.trim())) return setPhotoError('Saisissez une adresse commençant par http(s):// ou /.');
     patchImages((l) => fill(l, [{ src: url.trim(), alt: '' }], null));
     setUrl('');
-    setMessage('');
+    setPhotoError('');
   };
 
   const submit = async (e) => {
@@ -230,24 +286,39 @@ function ProductEditor({ initial }) {
             </Field>
           </Card>
 
-          <Card className="grid gap-5 p-6">
+          <Card className={`grid gap-5 p-4 sm:p-6 ${dropping ? 'ring-2 ring-black' : ''}`}
+            onDragOver={(e) => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); setDropping(true); } }}
+            onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setDropping(false); }}
+            onDrop={(e) => { if (!e.dataTransfer.files.length) return; e.preventDefault(); setDropping(false); load([...e.dataTransfer.files]); }}>
             <div>
               <h2 className="text-lg font-semibold text-black">Photos</h2>
-              <p className="mt-1 text-sm">Jusqu’à {MAX_SLOTS} photos (5 Mo maximum chacune, envoyées sur le serveur). La première est celle des cartes produit et du slider ; toutes apparaissent dans le carrousel de la fiche produit.</p>
+              <p className="mt-1 text-sm">Jusqu’à {MAX_SLOTS} photos. La première est celle des cartes produit et du slider ; toutes apparaissent dans le carrousel de la fiche produit. Changez l’ordre en faisant glisser la poignée <span aria-hidden="true">⠿</span> (ou avec les flèches). Les photos sont réduites avant l’envoi : rapide même en 4G.</p>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              {normalize(form.images).map((img, i) => (
-                <PhotoSlot key={i} index={i} img={img} disabled={busy} onPick={pick(i)}
+            <div className="flex flex-wrap items-center gap-3">
+              <label className={`inline-flex min-h-[2.75rem] cursor-pointer items-center gap-2 rounded-lg bg-black px-4 py-2 text-sm font-semibold text-white hover:bg-neutral-700 ${busy ? 'pointer-events-none opacity-50' : ''}`}>
+                <span aria-hidden="true">📷</span> Prendre une photo
+                <input type="file" accept="image/*" capture="environment" className="sr-only" disabled={busy} onChange={pick(null)} />
+              </label>
+              <label className={`inline-flex min-h-[2.75rem] cursor-pointer items-center gap-2 rounded-lg border border-black px-4 py-2 text-sm font-semibold text-black hover:bg-sand-200 ${busy ? 'pointer-events-none opacity-50' : ''}`}>
+                <span aria-hidden="true">🖼️</span> Choisir des photos
+                <input type="file" accept="image/*" multiple className="sr-only" disabled={busy} onChange={pick(null)} />
+              </label>
+              <span className="hidden text-sm text-black/60 md:inline">ou glissez des fichiers ici</span>
+            </div>
+            <p className="-mt-2 min-h-[1.25rem] text-sm font-medium" role="status">
+              {progress ? <><span className="spinner spinner--inline" aria-hidden="true" />Envoi de la photo {progress.done + 1} sur {progress.total}…</> : <span className="text-emerald-800">{uploadInfo}</span>}
+            </p>
+            {photoError && <p role="alert" className="-mt-2 rounded-lg bg-red-100 px-4 py-3 text-sm text-red-800">{photoError}</p>}
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+              {normalize(form.images).map((img, i, all) => (
+                <PhotoSlot key={i} index={i} count={all.filter(Boolean).length} img={img} disabled={busy} onPick={pick(i)}
+                  drag={drag} onDragStart={startDrag} onMove={move}
                   onRemove={() => patchImages((l) => l.map((x, k) => (k === i ? null : x)))}
                   onMakeMain={() => patchImages((l) => [l[i], ...l.filter((_, k) => k !== i)])} />
               ))}
             </div>
-            <div className="flex flex-wrap items-center gap-3 border-t border-sand-200 pt-5">
-              <label className={`cursor-pointer rounded-lg border border-black px-4 py-2 text-sm font-semibold text-black hover:bg-sand-200 ${busy ? 'opacity-50' : ''}`}>
-                {busy && <span className="spinner spinner--inline" aria-hidden="true" />}{busy ? 'Envoi en cours…' : 'Ajouter plusieurs photos d’un coup'}
-                <input type="file" accept="image/*" multiple className="sr-only" disabled={busy} onChange={pick(null)} />
-              </label>
-              <div className="flex min-w-[260px] flex-1 gap-2">
+            <div className="flex flex-wrap items-center gap-3 border-t border-sand-200 pt-4">
+              <div className="flex min-w-[240px] flex-1 gap-2">
                 <input className={inputCls} placeholder="ou une adresse d’image (https://…)" aria-label="Adresse d’une image"
                   value={url} onChange={(e) => setUrl(e.target.value)} />
                 <Btn variant="secondary" onClick={addUrl}>Ajouter</Btn>

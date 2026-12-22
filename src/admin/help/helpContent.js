@@ -230,11 +230,19 @@ export const HELP = [
         blocks: [
           { steps: [
             'Boutique → Produits → **Nouveau**.',
-            'Remplissez le nom, la description, le prix, la catégorie, le stock et les photos. Les photos sont réduites et converties automatiquement.',
+            'Remplissez le nom, la description, le prix, la catégorie, le stock et les photos. Les photos sont réduites avant l’envoi, puis converties automatiquement (voir plus bas).',
             'Rubrique Personnalisation, au choix : « Prénom » et/ou couleurs au choix (avec un supplément éventuel), ou « Galet mystère ».',
             'Publiez. Un produit en brouillon reste invisible pour les clients.',
           ] },
           { p: 'Remettre du stock sur un produit épuisé prévient automatiquement les personnes inscrites à l’alerte « retour en stock ».' },
+          { h: 'Les photos' },
+          { list: [
+            '**📷 Prendre une photo** ouvre directement l’appareil photo du téléphone ; **🖼️ Choisir des photos** en ajoute plusieurs d’un coup depuis la galerie. Sur ordinateur, vous pouvez aussi glisser des fichiers sur l’encadré Photos.',
+            'Chaque photo est réduite dans le téléphone avant l’envoi (1600 px, la taille que garde le site) : une photo de 5 à 8 Mo part en 300 à 500 Ko, rapide même en 4G. Le message vert indique le gain.',
+            'Pour changer l’ordre, faites glisser une photo par sa poignée **⠿** (au doigt ou à la souris) sur la case voulue, ou utilisez les flèches ← →. La première case est la photo principale (cartes produit, slider).',
+            'Pensez à **Enregistrer** : l’ordre et les nouvelles photos ne sont pris en compte qu’à l’enregistrement.',
+            'Photo refusée au format HEIC : dans les réglages de l’appareil photo, choisissez « Le plus compatible » (iPhone) ou le format JPEG, ou utilisez le bouton 📷.',
+          ] },
         ],
       },
       {

@@ -70,7 +70,7 @@ function QuoteForm() {
       const data = new FormData();
       Object.entries({ ...form, name: form.name.trim(), email: form.email.trim(), consent: form.consent ? '1' : '', lang }).forEach(([k, v]) => data.append(k, v));
       for (const original of photos) {
-        const file = await shrinkImage(original); // photo de téléphone : réduite avant l'envoi
+        const file = await shrinkImage(original, 2400); // photo du mur : gardée assez grande pour bien voir les détails
         if (file.size > MAX_SENT_BYTES) throw Object.assign(new Error(t('quote.errPhotosSize')), { field: 'photos' });
         data.append('photos[]', file, file.name);
       }
