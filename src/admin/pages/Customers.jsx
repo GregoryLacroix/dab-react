@@ -131,6 +131,7 @@ function CustomerCard({ id, onNoteChange }) {
   if (state.error) return <ErrorBox error={state.error} onRetry={load} />;
   if (!state.data) return <Loading label="Chargement de la fiche…" />;
   const c = state.data;
+  const orders = Array.isArray(c.orders) ? c.orders : []; // liste des commandes (fiche)
   const login = [c.hasPassword && 'mot de passe', ...c.providers.map((p) => PROVIDER[p] ?? p)].filter(Boolean).join(' + ') || '—';
 
   return (
@@ -149,10 +150,10 @@ function CustomerCard({ id, onNoteChange }) {
         </div>
       </div>
       <div>
-        <p className="mb-2 font-semibold">Commandes ({c.orders.length})</p>
-        {c.orders.length === 0 ? <p>Aucune commande.</p> : (
+        <p className="mb-2 font-semibold">Commandes ({orders.length})</p>
+        {orders.length === 0 ? <p>Aucune commande.</p> : (
           <ul className="grid gap-2">
-            {c.orders.map((o) => (
+            {orders.map((o) => (
               <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-sand-200 bg-white px-3 py-2">
                 <Link className="font-semibold text-black underline" to={`/admin/commandes?q=${encodeURIComponent(o.id)}`}>{o.id}</Link>
                 <span className="text-black/70">{formatDate(o.date)}</span>
