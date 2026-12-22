@@ -57,6 +57,7 @@ export default function Footer() {
           {features?.customerPhotos && <Link to={l('/vos-galets')}>{t('nav.customerPhotos')}</Link>}
           {features?.travelers && <Link to={l('/galets-voyageurs')}>{t('nav.travelers')}</Link>}
           {features?.giftFinder && <Link to={l('/trouver-un-cadeau')}>{t('nav.giftFinder')}</Link>}
+          {features?.polls && <Link to={l('/vote')}>{t('nav.poll')}</Link>}
           <Link to={l('/carte-cadeau')}>{t('nav.giftCard')}</Link>
           {quotes && <Link to={l('/devis')}>{t('footer.quote')}</Link>}
           {canInstall && <button type="button" className="link-btn" onClick={install}>{t('pwa.install')}</button>}

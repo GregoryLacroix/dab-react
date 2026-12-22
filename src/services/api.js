@@ -226,6 +226,17 @@ export const api = {
   },
 
   // --- Back-office « Clients » (admin, lecture seule)
+  // --- Vote du prochain motif : public (clé du navigateur = un vote) et back-office
+  polls: {
+    overview: (voter) => request('/api/polls', { query: { voter } }),                              // { enabled, poll, history }
+    vote: (id, body) => request(`/api/polls/${id}/vote`, { method: 'POST', body }),               // { option, voter } -> résultats
+    subscribe: (id, body) => request(`/api/polls/${id}/subscribe`, { method: 'POST', body }),     // { voter, email, consent }
+    adminList: () => request('/api/admin/polls'),                                                 // { enabled, data }
+    create: (body) => request('/api/admin/polls', { method: 'POST', body }),
+    update: (id, body) => request(`/api/admin/polls/${id}`, { method: 'PUT', body }),
+    remove: (id) => request(`/api/admin/polls/${id}`, { method: 'DELETE' }),
+    announce: (id, productId) => request(`/api/admin/polls/${id}/announce`, { method: 'POST', body: { productId } }), // { sent, data }
+  },
   // --- Ma collection (back-office) : nombre de clients par badge, derniers bons offerts
   collection: { stats: () => request('/api/admin/collection') },
   // --- Galet message : rédaction par l'acheteur (lien signé /message/ecrire/{ref}/{clé}), page du destinataire, back-office

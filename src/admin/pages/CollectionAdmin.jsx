@@ -8,7 +8,7 @@ import { Btn, Card, ErrorBox, Field, Loading, PageHeader, euro, formatDate, inpu
 
 // Options du site dont dépendent certains badges (libellé pour le back-office)
 const FEATURE_LABEL = {
-  mystery: 'Galet mystère', monthlyPebble: 'Galet du mois', customerPhotos: 'Vos galets chez vous', referral: 'Parrainage', workshops: 'Ateliers', quotes: 'Devis de fresques',
+  mystery: 'Galet mystère', monthlyPebble: 'Galet du mois', customerPhotos: 'Vos galets chez vous', referral: 'Parrainage', workshops: 'Ateliers', quotes: 'Devis de fresques', polls: 'Vote du prochain motif',
 };
 const name = (id) => fr[`collection.badge.${id}.name`] ?? id;
 const desc = (id) => fr[`collection.badge.${id}.desc`] ?? '';

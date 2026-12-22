@@ -8,6 +8,7 @@ import { Btn, Card, ErrorBox, PageHeader } from '../ui.jsx';
 const INFO = {
   pebbleOfMonth: ['🌟 Galet du mois', 'Si l’option est activée et qu’un galet est programmé pour le mois.'],
   latest: ['🆕 Nouveautés', 'Les dernières créations (titre et nombre dans Contenu du site).'],
+  poll: ['🗳️ Vote du prochain motif', 'Si l’option est activée : le vote en cours, ou le résultat du dernier vote pendant 45 jours.'],
   giftFinder: ['🎁 Trouveur de cadeau', 'Si l’option est activée.'],
   paintStory: ['🎨 Comment je peins un galet', 'Les étapes de création (Contenu du site).'],
   photos: ['📸 Vos galets chez vous', 'Si l’option est activée et qu’il y a au moins 3 photos en ligne.'],

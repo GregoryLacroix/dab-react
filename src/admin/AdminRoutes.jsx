@@ -45,6 +45,7 @@ import SliderAdmin from './pages/SliderAdmin.jsx';
 import Help from './pages/Help.jsx';
 import GiftMessagesAdmin from './pages/GiftMessagesAdmin.jsx';
 import CollectionAdmin from './pages/CollectionAdmin.jsx';
+import PollsAdmin from './pages/PollsAdmin.jsx';
 
 export default function AdminRoutes() {
   // Le back-office reste toujours en thème clair
@@ -75,6 +76,7 @@ export default function AdminRoutes() {
           <Route path="certificats" element={<CertificatesAdmin />} />
           <Route path="galets-messages" element={<GiftMessagesAdmin />} />
           <Route path="collection" element={<CollectionAdmin />} />
+          <Route path="vote" element={<PollsAdmin />} />
           <Route path="trouveur-cadeau" element={<GiftFinderAdmin />} />
           <Route path="carnets" element={<ProgressAdmin />} />
           <Route path="galet-mystere" element={<MysteryAdmin />} />

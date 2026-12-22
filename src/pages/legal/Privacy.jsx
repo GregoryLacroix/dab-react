@@ -13,7 +13,7 @@ export default function Privacy() {
   const rows = [1, 2, 3, 4, 12, 5, 6, 7, 8, 9, 10, 11,
     ...(features.workshops !== false ? [13] : []), ...(features.customerPhotos ? [14] : []), ...(features.travelers ? [15] : []),
     ...(features.referral ? [16] : []), ...(features.progress ? [17] : []), ...(features.certificates ? [18] : []),
-    ...(features.reminders ? [19] : []), ...(features.giftMessages ? [21] : []), ...(OPTIONAL_SERVICES.length > 0 ? [20] : [])];
+    ...(features.reminders ? [19] : []), ...(features.giftMessages ? [21] : []), ...(features.polls ? [22] : []), ...(OPTIONAL_SERVICES.length > 0 ? [20] : [])];
   return (
     <LegalPage title={t('pp.title')} path="/politique-de-confidentialite" description={t('pp.desc')}>
       <h2>{t('pp.h.controller')}</h2>
