@@ -1,8 +1,9 @@
 import { Fragment, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { printGiftMessageCards } from '../../services/giftMessageCard.js';
+import { printOrderBatch } from '../../services/orderPrint.js';
 import { api, fieldErrors } from '../../services/api.js';
-import { ORDER_STATUSES } from '../../store/store.js';
+import { ORDER_STATUSES, useContent } from '../../store/store.js';
 import usePaged, { useDebounced } from '../usePaged.js';
 import { saveBlob } from '../../services/download.js';
 import { Btn, Card, Field, ErrorBox, Loading, PageHeader, Pagination, euro, formatDate, inputCls, statusStyle } from '../ui.jsx';
@@ -22,6 +23,13 @@ export default function Orders() {
   const [refunding, setRefunding] = useState(null); // commande dont on prépare le remboursement (total ou partiel)
   const [ship, setShip] = useState(null); // fenêtre « expédition » : { order, carrier, other, number, url, notify, busy, errors }
   const search = useDebounced(q);
+  // Actions groupées : commandes cochées (gardées d'une page à l'autre), fenêtre d'expédition en lot
+  const [selected, setSelected] = useState({});
+  const [bulkShip, setBulkShip] = useState(false);
+  const [printing, setPrinting] = useState(false);
+  const { features } = useContent();
+  const chosen = Object.values(selected);
+  const toggle = (o) => setSelected((s) => { const n = { ...s }; if (n[o.id]) delete n[o.id]; else n[o.id] = o; return n; });
   // GET /api/orders?status=…&q=…&page=…&perPage=…
   const paged = usePaged((params) => api.orders.list(params), { status: status === 'toutes' ? undefined : status, q: search || undefined });
   // Lien depuis la recherche rapide (?q=…&open=…) : l'élément demandé s'ouvre dès qu'il apparaît dans la liste
@@ -30,6 +38,30 @@ export default function Orders() {
     const hit = openParam && paged.items.find((x) => String(x.id) === openParam);
     if (hit) setOpen(hit.id);
   }, [openParam, paged.items]);
+
+  const pageAll = paged.items.length > 0 && paged.items.every((o) => selected[o.id]);
+  const togglePage = () => setSelected((s) => {
+    const n = { ...s };
+    paged.items.forEach((o) => { if (pageAll) delete n[o.id]; else n[o.id] = o; });
+    return n;
+  });
+  // Bons de préparation + planche de cartes (certificats, galets messages) pour les commandes cochées
+  const printSelection = async () => {
+    setPrinting(true);
+    setActionError(null);
+    let signature = '';
+    try {
+      await printOrderBatch(chosen, {
+        signature: () => signature,
+        loadCertificates: features?.certificates ? async (o) => {
+          const r = await api.certificates.adminList({ q: o.id, perPage: 50 }); // GET /api/admin/certificates?q=CMD-…
+          signature = r.settings?.signature ?? signature;
+          return (r.data ?? []).filter((c) => c.order === o.id && !c.revoked);
+        } : undefined,
+      });
+    } catch (err) { setActionError(err); }
+    setPrinting(false);
+  };
 
   // Ouvre la fenêtre de saisie du suivi (numéro, transporteur) ; vide = expédition sans numéro de suivi
   const openShip = (order) => {
@@ -131,11 +163,26 @@ export default function Orders() {
       {actionError && <div className="mb-4"><ErrorBox error={actionError} /></div>}
       {paged.error && <div className="mb-4"><ErrorBox error={paged.error} onRetry={paged.reload} /></div>}
 
+      {chosen.length > 0 && (
+        <div className="sticky top-0 z-20 mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-black bg-black px-4 py-3 text-white shadow-lg" role="region" aria-label="Actions sur les commandes cochées">
+          <p className="mr-auto text-sm font-semibold">{chosen.length} commande{chosen.length > 1 ? 's' : ''} cochée{chosen.length > 1 ? 's' : ''}</p>
+          <button type="button" onClick={printSelection} disabled={printing} className="rounded-lg bg-white px-3 py-1.5 text-sm font-semibold text-black hover:bg-sand-100 disabled:opacity-60">
+            {printing ? 'Préparation…' : '🖨️ Imprimer bons et cartes'}
+          </button>
+          <button type="button" onClick={() => setBulkShip(true)} className="rounded-lg bg-white px-3 py-1.5 text-sm font-semibold text-black hover:bg-sand-100">📦 Marquer expédiées…</button>
+          <button type="button" onClick={() => setSelected({})} className="rounded-lg px-3 py-1.5 text-sm font-medium underline hover:bg-white/10">Tout décocher</button>
+        </div>
+      )}
+      {bulkShip && (
+        <BulkShip orders={chosen} onClose={() => setBulkShip(false)}
+          onDone={(shippedIds) => { setBulkShip(false); setSelected((s) => { const n = { ...s }; shippedIds.forEach((id) => delete n[id]); return n; }); paged.reload(); }} />
+      )}
       <Card className={paged.loading && paged.items.length > 0 ? 'opacity-60 transition-opacity' : ''} aria-busy={paged.loading}>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[680px] text-left text-sm">
             <thead>
               <tr className="text-black/70">
+                <th className="w-10 py-3 pl-4"><input type="checkbox" className="h-4 w-4" checked={pageAll} onChange={togglePage} aria-label="Cocher toutes les commandes de la page" /></th>
                 <th className="px-4 py-3 font-medium">Commande</th>
                 <th className="px-4 py-3 font-medium">Date</th>
                 <th className="px-4 py-3 font-medium">Client</th>
@@ -146,7 +193,8 @@ export default function Orders() {
             <tbody>
               {paged.items.map((o) => (
                 <Fragment key={o.id}>
-                  <tr className="border-t border-sand-200">
+                  <tr className={`border-t border-sand-200 ${selected[o.id] ? 'bg-sand-100' : ''}`}>
+                    <td className="py-3 pl-4"><input type="checkbox" className="h-4 w-4" checked={!!selected[o.id]} onChange={() => toggle(o)} aria-label={`Cocher ${o.id}`} /></td>
                     <td className={td}>
                       <button type="button" aria-expanded={open === o.id} onClick={() => setOpen(open === o.id ? null : o.id)}
                         className="font-semibold text-black hover:underline">{o.id}</button>
@@ -164,7 +212,7 @@ export default function Orders() {
                   </tr>
                   {open === o.id && (
                     <tr className="bg-sand-50">
-                      <td colSpan={5} className="px-4 py-3">
+                      <td colSpan={6} className="px-4 py-3">
                         <ul className="grid gap-1">
                           {o.items.map((i, k) => (
                             <li key={k} className="flex justify-between gap-4">
@@ -255,7 +303,7 @@ export default function Orders() {
                   )}
                 </Fragment>
               ))}
-              {!paged.loading && paged.items.length === 0 && <tr><td colSpan={5} className="px-4 py-8 text-center">Aucune commande.</td></tr>}
+              {!paged.loading && paged.items.length === 0 && <tr><td colSpan={6} className="px-4 py-8 text-center">Aucune commande.</td></tr>}
             </tbody>
           </table>
         </div>
@@ -362,6 +410,90 @@ function RefundDialog({ order, onDone, onCancel }) {
         <div className="flex justify-end gap-2">
           <Btn variant="ghost" onClick={onCancel} disabled={busy}>Annuler</Btn>
           <Btn type="submit" variant="danger" loading={busy} disabled={tooMuch || nothing}>Rembourser {euro(amount)}</Btn>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+// Expédition en lot : un transporteur et un numéro de suivi (facultatif) par commande, puis une mise à jour à la fois
+// (PATCH /api/orders/{CMD-…}/status, comme pour une seule commande) ; seules les commandes « payée » sont concernées
+function BulkShip({ orders, onClose, onDone }) {
+  const ready = orders.filter((o) => o.status === 'payée' && !o.workshop);
+  const skipped = orders.filter((o) => !ready.includes(o));
+  const [rows, setRows] = useState(() => Object.fromEntries(ready.map((o) => [o.id, { carrier: METHOD_CARRIER[o.shippingCost?.method] ?? 'Colissimo', number: '' }])));
+  const [notify, setNotify] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [results, setResults] = useState(null); // { done: [ids], failed: [{ id, message }] }
+  const setRow = (id, k, v) => setRows((r) => ({ ...r, [id]: { ...r[id], [k]: v } }));
+
+  const run = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    const done = [];
+    const failed = [];
+    for (const [i, o] of ready.entries()) {
+      setProgress(i);
+      const { carrier, number } = rows[o.id];
+      try {
+        await api.orders.setStatus(o.id, 'expédiée', { tracking: number.trim() ? { carrier, number: number.trim(), url: '' } : undefined, notify });
+        done.push(o.id);
+      } catch (err) { failed.push({ id: o.id, message: err.message }); }
+    }
+    setProgress(ready.length);
+    setBusy(false);
+    if (failed.length === 0) onDone(done);
+    else setResults({ done, failed });
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4" onClick={() => !busy && onClose()}>
+      <form role="dialog" aria-modal="true" aria-labelledby="bulk-ship-title" onSubmit={run} noValidate onClick={(e) => e.stopPropagation()}
+        className="grid max-h-[90vh] w-full max-w-2xl gap-4 overflow-y-auto rounded-xl bg-sand-50 p-6 shadow-xl">
+        <h2 id="bulk-ship-title" className="text-lg font-semibold">Marquer {ready.length} commande{ready.length > 1 ? 's' : ''} comme expédiée{ready.length > 1 ? 's' : ''}</h2>
+        {skipped.length > 0 && (
+          <p className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm">
+            Ignorée{skipped.length > 1 ? 's' : ''} (pas au statut « payée ») : {skipped.map((o) => `${o.id} (${o.status})`).join(', ')}.
+          </p>
+        )}
+        {ready.length === 0 ? <p className="text-sm">Aucune commande à expédier dans la sélection.</p> : (
+          <>
+            <p className="text-sm text-black/70">Numéro de suivi facultatif : sans numéro, le client est prévenu de l’expédition sans lien de suivi.</p>
+            <ul className="grid gap-2">
+              {ready.map((o) => (
+                <li key={o.id} className="grid items-center gap-2 rounded-lg border border-sand-200 bg-white p-3 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.3fr)]">
+                  <span className="min-w-0 text-sm"><strong>{o.id}</strong>{o.giftMessage && ' 💌'}<span className="block truncate text-xs text-black/70">{o.customer.name}</span></span>
+                  <select className={inputCls} aria-label={`Transporteur de ${o.id}`} value={rows[o.id].carrier} disabled={busy} onChange={(e) => setRow(o.id, 'carrier', e.target.value)}>
+                    {CARRIERS.filter((c) => c !== 'Autre').map((c) => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                  <input className={inputCls} aria-label={`Numéro de suivi de ${o.id}`} placeholder="N° de suivi (facultatif)" maxLength={60} value={rows[o.id].number} disabled={busy}
+                    onChange={(e) => setRow(o.id, 'number', e.target.value)} />
+                </li>
+              ))}
+            </ul>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={notify} disabled={busy} onChange={(e) => setNotify(e.target.checked)} />
+              Prévenir chaque client par e-mail
+            </label>
+          </>
+        )}
+        {busy && <p className="text-sm font-medium" role="status">Expédition {Math.min(progress + 1, ready.length)} sur {ready.length}…</p>}
+        {results && (
+          <div className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm" role="alert">
+            <p className="font-semibold">{results.done.length} expédiée{results.done.length > 1 ? 's' : ''}, {results.failed.length} en erreur :</p>
+            <ul className="list-disc pl-5">{results.failed.map((f) => <li key={f.id}>{f.id} : {f.message}</li>)}</ul>
+          </div>
+        )}
+        <div className="flex justify-end gap-2">
+          {results
+            ? <Btn onClick={() => onDone(results.done)}>Fermer</Btn>
+            : (
+              <>
+                <Btn variant="ghost" onClick={onClose} disabled={busy}>Annuler</Btn>
+                {ready.length > 0 && <Btn type="submit" loading={busy}>Confirmer l’expédition</Btn>}
+              </>
+            )}
         </div>
       </form>
     </div>

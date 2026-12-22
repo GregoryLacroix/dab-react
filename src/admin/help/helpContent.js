@@ -92,6 +92,13 @@ export const HELP = [
             'Les factures PDF se téléchargent depuis la commande ; le client les retrouve dans Mon compte.',
           ] },
           { p: 'Le bouton **Carnet de suivi** d’une commande payée ouvre son carnet (voir Carnets de suivi).' },
+          { h: 'Préparer plusieurs commandes d’un coup' },
+          { steps: [
+            'Cochez les commandes (la case en haut du tableau coche toute la page ; les coches restent en changeant de page). Astuce : filtrez d’abord sur « payée ».',
+            '**🖨️ Imprimer bons et cartes** : un bon de préparation par commande (adresse, articles et personnalisation à cocher, emballage cadeau et petit mot, rappel des cartes), puis une planche avec toutes les cartes à glisser (certificats, galets messages).',
+            'Une fois les colis prêts : **📦 Marquer expédiées…**, un transporteur et un numéro de suivi (facultatif) par commande, puis Confirmer. Chaque client reçoit son e-mail d’expédition.',
+          ] },
+          { note: 'Seules les commandes au statut « payée » sont expédiées ; les autres de la sélection sont signalées et ignorées.' },
         ],
       },
       {
