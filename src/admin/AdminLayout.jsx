@@ -25,7 +25,7 @@ const GROUPS = [
     ['/admin/avis', 'Avis clients'], ['/admin/photos-clients', 'Photos clients'], ['/admin/galets-voyageurs', 'Galets voyageurs'], ['/admin/collection', 'Ma collection'], ['/admin/vote', 'Vote du prochain motif'], ['/admin/parrainage', 'Parrainage'], ['/admin/rappels', 'Rappel des dates'], ['/admin/newsletter', 'Newsletter'],
   ] },
   { id: 'site', title: 'Site', links: [
-    ['/admin/contenu', 'Contenu du site'], ['/admin/accueil', 'Page d’accueil'], ['/admin/slider', 'Slider d’accueil'], ['/admin/blog', 'Blog'], ['/admin/faq', 'FAQ'], ['/admin/journal', 'Journal d’activité'],
+    ['/admin/options', 'Options du site'], ['/admin/contenu', 'Contenu du site'], ['/admin/accueil', 'Page d’accueil'], ['/admin/slider', 'Slider d’accueil'], ['/admin/blog', 'Blog'], ['/admin/faq', 'FAQ'], ['/admin/journal', 'Journal d’activité'],
   ] },
   // Toujours visible, en bas du menu
   { id: 'help', links: [['/admin/aide', 'Mode d’emploi']] },

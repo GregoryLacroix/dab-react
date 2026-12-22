@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import Announcement, { ANNOUNCEMENT_THEMES, announcementVisible } from '../../components/ui/Announcement.jsx';
 import { api, fieldErrors } from '../../services/api.js';
 import useQuery from '../../services/useQuery.js';
@@ -7,6 +8,8 @@ import { zoomSettings, storyViewSettings, withContentDefaults } from '../../serv
 import { shrinkImage } from '../../services/imageResize.js';
 import { Btn, Card, ConfirmDialog, ErrorBox, Field, LinkBtn, Loading, PageHeader, inputCls } from '../ui.jsx';
 
+// Rubriques modifiées par cette page (les seules envoyées à l'enregistrement)
+const OWN_KEYS = ['hero', 'marquee', 'trust', 'announcement', 'about', 'storyView', 'story', 'latest', 'zoom', 'blocks', 'contact', 'legal', 'footer', 'seo', 'giftWrap', 'bundles'];
 const getIn = (o, path) => path.reduce((x, k) => x[k], o);
 const setIn = (o, [k, ...rest], v) => {
   const copy = Array.isArray(o) ? [...o] : { ...o };
@@ -23,6 +26,13 @@ export default function Content() {
 }
 
 function ContentEditor({ initial }) {
+  // Arrivée par un lien vers une rubrique (#content-…, depuis « À faire aujourd'hui » ou les Options) : on y descend
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (!hash.startsWith('#content-')) return undefined;
+    const id = window.setTimeout(() => goTo(decodeURIComponent(hash.slice(1))), 100);
+    return () => window.clearTimeout(id);
+  }, [hash]);
   const [draft, setDraft] = useState(() => withContentDefaults({ ...structuredClone(initial), zoom: zoomSettings(initial.zoom), storyView: storyViewSettings(initial.storyView) }));
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState({ ok: true, text: '' });
@@ -98,9 +108,9 @@ function ContentEditor({ initial }) {
     setSaving(true);
     setErrors({});
     try {
-      // Le slider se règle dans sa propre page : on ne l'envoie pas ici
-      const { slider, ...rest } = draft; // eslint-disable-line no-unused-vars
-      const saved = await api.content.save(rest); // PUT /api/content
+      // On n'envoie que les rubriques de cette page : les options, l'ordre de l'accueil, le slider, le galet message… se règlent
+      // ailleurs et ne doivent pas être écrasés par une version ancienne restée ouverte ici
+      const saved = await api.content.save(Object.fromEntries(OWN_KEYS.filter((k) => k in draft).map((k) => [k, draft[k]]))); // PUT /api/content
       setContentCache(saved);                     // le site public affiche tout de suite les nouveaux textes
       setDraft(withContentDefaults({ ...structuredClone(saved), zoom: zoomSettings(saved.zoom), storyView: storyViewSettings(saved.storyView) }));
       setStatus({ ok: true, text: 'Modifications enregistrées. Elles sont visibles sur le site.' });
@@ -256,27 +266,10 @@ function ContentEditor({ initial }) {
         </>)}
 
         {section('Fonctionnalités du site', <>
-          <label className="flex items-start gap-2 text-sm font-medium md:col-span-2">
-            <input type="checkbox" className="mt-1" checked={draft.features.realisations !== false} onChange={(e) => update(['features', 'realisations'], e.target.checked)} />
-            <span>
-              Afficher la page « Réalisations »
-              <span className="block font-normal text-black/80">Décoché : la page et ses liens (menu du haut, pied de page) disparaissent. (Même réglage que sur la page Réalisations.)</span>
-            </span>
-          </label>
-          <label className="flex items-start gap-2 text-sm font-medium md:col-span-2">
-            <input type="checkbox" className="mt-1" checked={draft.features.workshops !== false} onChange={(e) => update(['features', 'workshops'], e.target.checked)} />
-            <span>
-              Proposer les ateliers de peinture
-              <span className="block font-normal text-black/80">Décoché : la page Ateliers, son lien du pied de page et les réservations en ligne sont fermés. Les réservations déjà faites restent valables. (Même réglage que sur la page Ateliers.)</span>
-            </span>
-          </label>
-          <label className="flex items-start gap-2 text-sm font-medium md:col-span-2">
-            <input type="checkbox" className="mt-1" checked={draft.features.quotes} onChange={(e) => update(['features', 'quotes'], e.target.checked)} />
-            <span>
-              Proposer « Demander un devis » (fresques sur mesure)
-              <span className="block font-normal text-black/80">Décoché : la page /devis, le lien du pied de page et les boutons « devis » (accueil, réalisations, à propos) disparaissent, et l’API refuse les nouvelles demandes. Les devis déjà envoyés restent consultables et payables.</span>
-            </span>
-          </label>
+          <p className="text-sm md:col-span-2">
+            Les options du site (devis, ateliers, réalisations, galet message, vote…) se gèrent maintenant toutes au même endroit :{' '}
+            <Link to="/admin/options" className="font-semibold underline">Options du site</Link>.
+          </p>
         </>)}
 
         {section('Emballage cadeau', <>

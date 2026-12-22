@@ -1,0 +1,105 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { api } from '../../services/api.js';
+import { setContentCache, useContent } from '../../store/store.js';
+import { Card, ErrorBox, PageHeader } from '../ui.jsx';
+
+// Toutes les options activables du site, rangées comme le menu. [clé features, nom, ce qui apparaît sur le site, page de réglages]
+const GROUPS = [
+  ['Ventes', [
+    ['quotes', 'Devis de fresques', 'Page « Demander un devis », boutons « devis » de l’accueil, des réalisations et de la page À propos.', '/admin/devis'],
+    ['muralSimulator', 'Simulation de fresque', 'Outil « Essayer un motif sur mon mur » sur la page Devis.', '/admin/simulation-fresque'],
+    ['progress', 'Carnets de suivi', 'Étapes en photos dans Mon compte, e-mail au client à chaque étape.', '/admin/carnets'],
+  ]],
+  ['Boutique', [
+    ['certificates', 'Certificats d’authenticité', 'Un certificat avec QR code pour chaque pièce vendue.', '/admin/certificats'],
+    ['giftMessages', 'Galet message', 'Message écrit ou vocal à scanner, proposé après le paiement.', '/admin/galets-messages'],
+    ['giftFinder', 'Trouveur de cadeau', 'Page « Trouver un cadeau », encadré d’accueil et lien en pied de page.', '/admin/trouveur-cadeau'],
+    ['mystery', 'Galet mystère', 'Produits « mystère » avec choix d’un thème.', '/admin/galet-mystere'],
+    ['monthlyPebble', 'Galet du mois', 'Grande carte sur l’accueil et bandeau sur la fiche du galet.', '/admin/galet-du-mois'],
+  ]],
+  ['Atelier', [
+    ['workshops', 'Ateliers de peinture', 'Page Ateliers et réservation en ligne.', '/admin/ateliers'],
+    ['agenda', 'Agenda des marchés', 'Page Agenda et encadré « Prochain marché » sur l’accueil.', '/admin/agenda'],
+    ['realisations', 'Réalisations', 'Galerie des fresques réalisées (menu du haut, pied de page).', '/admin/realisations'],
+  ]],
+  ['Communauté', [
+    ['customerPhotos', 'Vos galets chez vous', 'Galerie de photos de clients, envoi depuis Mon compte.', '/admin/photos-clients'],
+    ['travelers', 'Galets voyageurs', 'Carte des voyages, page de chaque galet, encadré d’accueil.', '/admin/galets-voyageurs'],
+    ['collection', 'Ma collection', 'Onglet vitrine et badges dans Mon compte.', '/admin/collection'],
+    ['polls', 'Vote du prochain motif', 'Page de vote, encadré d’accueil et lien en pied de page.', '/admin/vote'],
+    ['referral', 'Parrainage', 'Code de parrainage dans Mon compte, bon d’achat au parrain.', '/admin/parrainage'],
+    ['reminders', 'Rappel des dates', 'Onglet « Mes dates » dans Mon compte, e-mails de rappel.', '/admin/rappels'],
+  ]],
+  ['Site', [
+    ['blog', 'Blog', 'Page Blog et articles.', '/admin/blog'],
+  ]],
+];
+const DEFAULT_ON = ['quotes', 'workshops', 'realisations'];
+
+// « Options du site » : toutes les cases d'activation au même endroit (même réglage que la case en haut de chaque page)
+export default function OptionsAdmin() {
+  const content = useContent();
+  const [busy, setBusy] = useState(null);
+  const [error, setError] = useState(null);
+  const [done, setDone] = useState(null);
+  const isOn = (key) => { const v = content.features?.[key]; return v === undefined ? DEFAULT_ON.includes(key) : v !== false; };
+  const total = GROUPS.reduce((n, [, items]) => n + items.length, 0);
+  const active = GROUPS.reduce((n, [, items]) => n + items.filter(([k]) => isOn(k)).length, 0);
+
+  const toggle = async (key, label, next) => {
+    setBusy(key);
+    setError(null);
+    setDone(null);
+    try {
+      setContentCache(await api.content.save({ features: { ...content.features, [key]: next } })); // PUT /api/content (options seulement)
+      setDone(`${label} : ${next ? 'activé' : 'désactivé'}.`);
+    } catch (e) { setError(e); }
+    setBusy(null);
+  };
+
+  return (
+    <>
+      <PageHeader title="Options du site" />
+      <p className="mb-2 max-w-3xl text-sm text-black/80">
+        {active} option{active > 1 ? 's' : ''} activée{active > 1 ? 's' : ''} sur {total}. Désactiver une option la retire du site sans rien supprimer :
+        les données restent, prêtes pour une réactivation. Chaque case est la même que celle en haut de la page de l’option.
+      </p>
+      <p className="mb-6 min-h-[1.25rem] text-sm font-medium text-emerald-800" role="status">{done}</p>
+      {error && <div className="mb-4"><ErrorBox error={error} /></div>}
+
+      <div className="grid gap-6">
+        {GROUPS.map(([group, items]) => (
+          <Card key={group} className="p-5">
+            <h2 className="mb-3 text-lg font-semibold">{group}</h2>
+            <ul className="divide-y divide-sand-200">
+              {items.map(([key, label, desc, to]) => {
+                const on = isOn(key);
+                return (
+                  <li key={key} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
+                    <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-3">
+                      <input type="checkbox" className="mt-1 h-5 w-5 shrink-0" checked={on} disabled={busy !== null} onChange={(e) => toggle(key, label, e.target.checked)} />
+                      <span className="min-w-0">
+                        <span className="font-semibold">{label}</span>
+                        <span className={`ml-2 rounded-full px-2 py-0.5 align-middle text-xs font-semibold ${on ? 'bg-emerald-100 text-emerald-900' : 'bg-sand-200 text-black/70'}`}>
+                          {busy === key ? 'Enregistrement…' : on ? 'En ligne' : 'Désactivé'}
+                        </span>
+                        <span className="block text-sm text-black/70">{desc}</span>
+                      </span>
+                    </label>
+                    <Link to={to} className="whitespace-nowrap text-sm font-medium underline">Réglages →</Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </Card>
+        ))}
+      </div>
+
+      <p className="mt-6 text-sm text-black/70">
+        À voir aussi : le <Link to="/admin/contenu#content-accueil-message-temporaire-noel-saint-valentin" className="underline">message temporaire de l’accueil</Link>,
+        le mode <Link to="/admin/bientot" className="underline">Bientôt disponible</Link> et l’<Link to="/admin/accueil" className="underline">ordre des blocs de l’accueil</Link>.
+      </p>
+    </>
+  );
+}

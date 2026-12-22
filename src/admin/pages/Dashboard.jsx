@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { api } from '../../services/api.js';
 import useQuery from '../../services/useQuery.js';
-import { useSiteMode } from '../../store/store.js';
 import { saveBlob } from '../../services/download.js';
+import TodoToday from '../TodoToday.jsx';
 import { Btn, Card, ErrorBox, Loading, PageHeader, StatusBadge, euro, formatDate, statusStyle } from '../ui.jsx';
 import { BarChart, Delta, HBars, ShareBar, Stars } from '../charts.jsx';
 
@@ -40,7 +40,6 @@ export default function Dashboard() {
   const { user } = useAuth();
   const [period, setPeriod] = useState('30');
   const { data: s, error, loading, reload } = useQuery(() => api.stats(), []);                 // GET /api/admin/stats
-  const { active: soonActive } = useSiteMode();
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState(null);
   // Export comptable : ventes et avoirs d'un mois, en CSV (mois précédent par défaut)
@@ -63,11 +62,6 @@ export default function Dashboard() {
   if (loading && !s) return <><PageHeader title="Tableau de bord" /><Loading /></>;
   if (error && !s) return <><PageHeader title="Tableau de bord" /><ErrorBox error={error} onRetry={reload} /></>;
 
-  const todo = [
-    ['Commandes à traiter', s.orders.toHandle, '/admin/commandes'],
-    ['Messages non lus', s.messages.unread, '/admin/messages'],
-    ['Avis à modérer', s.reviews?.pending ?? 0, '/admin/avis'],
-  ];
   const d = a.data;
 
   return (
@@ -80,22 +74,8 @@ export default function Dashboard() {
         </p>
       )}
 
-      {soonActive && (
-        <p className="mb-4 rounded-lg border border-amber-400 bg-amber-50 px-4 py-3 text-sm" role="note">
-          <strong>Le site est en mode « Bientôt disponible » :</strong> les visiteurs ne voient que la page d’attente.{' '}
-          <Link to="/admin/bientot" className="font-semibold underline">Gérer ou ouvrir le site</Link>
-        </p>
-      )}
-
-      {/* À faire maintenant */}
-      <div className="grid gap-3 sm:grid-cols-3">
-        {todo.map(([label, n, to]) => (
-          <Link key={label} to={to} className={`flex items-center justify-between rounded-xl border px-5 py-4 transition hover:shadow-sm ${n > 0 ? 'border-black bg-black text-white' : 'border-sand-200 bg-white/70 text-black'}`}>
-            <span className="text-sm font-medium">{label}</span>
-            <span className="text-3xl font-bold">{n}</span>
-          </Link>
-        ))}
-      </div>
+      {/* À faire aujourd'hui (commandes, devis, avis, rappels…) — remplace les anciennes tuiles et le bandeau « Bientôt disponible » */}
+      <TodoToday name={user?.name?.split(' ')[0]} />
 
       {/* Période */}
       <div className="mb-4 mt-8 flex flex-wrap items-center gap-2">

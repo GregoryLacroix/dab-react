@@ -18,6 +18,8 @@ export const HELP = [
           { p: 'Le menu est rangé en groupes repliables (Ventes, Boutique, Atelier, Communauté, Site) qui se souviennent de leur état dans votre navigateur. Sur téléphone, le bouton **Menu** le déroule.' },
           { p: 'Une **pastille noire** à côté d’un lien indique le nombre d’éléments à traiter : messages non lus, devis, retours, rétractations, avis, photos à valider… Quand un groupe est replié, son titre affiche le total.' },
           { p: 'Sur chaque page, le bouton **?** à côté du titre ouvre l’aide correspondante.' },
+          { h: 'À faire aujourd’hui' },
+          { p: 'En haut du tableau de bord, la liste de tout ce qui attend une action, avec un lien vers la bonne page : commandes à expédier (et cartes galet message à imprimer), devis, retours, rétractations, messages, avis et photos à valider, vote terminé, galet du mois à programmer, atelier de la semaine, mentions légales à compléter… **Urgent** signale une rétractation ou une commande qui attend depuis 3 jours ou plus ; **Pour info** un simple rappel.' },
           { h: 'Le tableau de bord' },
           { list: [
             'Chiffre d’affaires, commandes, panier moyen et clients sur la période choisie, avec les meilleures ventes.',
@@ -36,7 +38,9 @@ export const HELP = [
       {
         id: 'options',
         title: 'Les options activables',
+        pages: ['/admin/options'],
         blocks: [
+          { p: 'Site → **Options du site** rassemble toutes les cases d’activation, rangées comme le menu, avec un lien « Réglages » vers la page de chaque option. Cocher ou décocher enregistre tout de suite.' },
           { p: 'Chaque fonctionnalité optionnelle a une case **Activé** en haut de sa page. Désactiver une option la retire du site sans rien supprimer : les données restent, prêtes pour une réactivation.' },
           { table: {
             head: ['Option', 'Où l’activer', 'Ce qui apparaît sur le site'],
