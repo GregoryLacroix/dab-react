@@ -1,7 +1,7 @@
 // Textes affichés tant que l'API n'a pas répondu (ou si elle est injoignable).
 // Les vrais textes viennent de GET /api/content et se modifient dans le back-office.
 /** Blocs de la page d'accueil, dans l'ordre par défaut */
-export const HOME_SECTION_IDS = ['pebbleOfMonth', 'latest', 'giftFinder', 'paintStory', 'photos', 'reviews', 'travelers', 'trust', 'nextMarket', 'band'];
+export const HOME_SECTION_IDS = ['pebbleOfMonth', 'latest', 'poll', 'giftFinder', 'paintStory', 'photos', 'reviews', 'travelers', 'trust', 'nextMarket', 'band'];
 
 export const DEFAULT_CONTENT = {
   hero: {
@@ -40,11 +40,12 @@ export const DEFAULT_CONTENT = {
   // Galet de l'accueil : 'animation' (peinture au scroll) ou 'photos' (une photo par étape)
   storyView: { mode: 'animation', images: ['', '', ''] },
   // Fonctionnalités activables depuis le back-office
-  features: { quotes: true, workshops: true, realisations: true, agenda: false, blog: false, customerPhotos: false, referral: false, travelers: false, certificates: false, giftFinder: false, progress: false, mystery: false, reminders: false, monthlyPebble: false, muralSimulator: false, giftMessages: false, collection: false },
+  features: { quotes: true, workshops: true, realisations: true, agenda: false, blog: false, customerPhotos: false, referral: false, travelers: false, certificates: false, giftFinder: false, progress: false, mystery: false, reminders: false, monthlyPebble: false, muralSimulator: false, giftMessages: false, collection: false, polls: false },
   muralSimulator: { intro: '', introEn: '', motifs: [] },
   reminders: { intro: '', introEn: '' },
   giftMessages: { voice: true, maxSeconds: 60, intro: '', introEn: '' },
   collection: { rewards: { collector: 0, bigCollector: 0 }, disabled: [] },
+  seo: { description: '', descriptionEn: '' }, // description de l'accueil pour Google (vide : texte par défaut)
   // Page d'accueil : ordre et affichage des blocs (réglables dans le back-office → Page d'accueil)
   homeSections: HOME_SECTION_IDS.map((id) => ({ id, visible: true })),
   // Galet mystère : thèmes et textes viennent de l'API (SiteContent)
@@ -179,6 +180,7 @@ export const withContentDefaults = (c) => ({
   reminders: { ...DEFAULT_CONTENT.reminders, ...c?.reminders },
   muralSimulator: { ...DEFAULT_CONTENT.muralSimulator, ...c?.muralSimulator },
   giftMessages: { ...DEFAULT_CONTENT.giftMessages, ...c?.giftMessages },
+  seo: { ...DEFAULT_CONTENT.seo, ...c?.seo },
   collection: { ...DEFAULT_CONTENT.collection, ...c?.collection, rewards: { ...DEFAULT_CONTENT.collection.rewards, ...c?.collection?.rewards } },
   homeSections: homeSections(c?.homeSections),
   features: { ...DEFAULT_CONTENT.features, ...c?.features },

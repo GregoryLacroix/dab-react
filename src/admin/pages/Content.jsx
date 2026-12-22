@@ -349,6 +349,12 @@ function ContentEditor({ initial }) {
           </div>
         )))}
 
+        {section('Référencement (Google)', <>
+          <p className="text-sm md:col-span-2">Le petit texte qui s’affiche sous le titre du site dans les résultats de Google. Mettez l’essentiel au début (galets peints à la main, fresques…) : au-delà de 135 caractères environ, Google le coupe. Vide : un texte par défaut est utilisé.</p>
+          {t(`Description de l’accueil (${(getIn(draft, ['seo', 'description']) ?? '').length} / 135)`, ['seo', 'description'], { rows: 3 })}
+          {t(`Description en anglais (${(getIn(draft, ['seo', 'descriptionEn']) ?? '').length} / 135)`, ['seo', 'descriptionEn'], { rows: 3 })}
+        </>)}
+
         {section('Page Contact', <>
           <div className="md:col-span-2">{t('Titre', ['contact', 'title'])}</div>
           <div className="md:col-span-2">{t('Texte d’introduction', ['contact', 'text'], { rows: 3 })}</div>

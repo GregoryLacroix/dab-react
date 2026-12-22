@@ -83,7 +83,7 @@ export function toHtml(source) {
   return parseBlocks(source).map((b) => {
     switch (b.type) {
       case 'h2': case 'h3': return `<${b.type}>${inlineHtml(b.text)}</${b.type}>`;
-      case 'img': return `<img src="${esc(b.src)}" alt="${esc(b.alt)}" loading="lazy" style="max-width:100%;height:auto" />`;
+      case 'img': return `<img src="${esc(b.src)}" alt="${esc(b.alt ?? '')}" loading="lazy" style="max-width:100%;height:auto" />`;
       case 'ul': case 'ol': return `<${b.type}>${b.items.map((it) => `<li>${inlineHtml(it)}</li>`).join('')}</${b.type}>`;
       case 'quote': return `<blockquote>${inlineHtml(b.text)}</blockquote>`;
       default: return `<p>${inlineHtml(b.text)}</p>`;

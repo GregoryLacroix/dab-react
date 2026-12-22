@@ -80,7 +80,7 @@ export default function ProductSlider({ products, delay = 5 }) { // delay en sec
                 </div>
               </div>
               <Link to={l(`/produits/${p.id}`)} className="slide__media" tabIndex={-1} aria-hidden="true">
-                <ProductImage tone={img.tone} src={img.src} label="" priority={i === 0} />
+                <ProductImage tone={img.tone} src={img.src} label={p.name} priority={i === 0} />
               </Link>
             </article>
           );

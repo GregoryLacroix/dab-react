@@ -24,7 +24,7 @@ export default function RichText({ source, className = 'richtext' }) {
         switch (b.type) {
           case 'h2': return <h2 key={k}><Inline text={b.text} /></h2>;
           case 'h3': return <h3 key={k}><Inline text={b.text} /></h3>;
-          case 'img': return <figure key={k}><img src={b.src} alt={b.alt} loading="lazy" decoding="async" />{b.alt && <figcaption>{b.alt}</figcaption>}</figure>;
+          case 'img': return <figure key={k}><img src={b.src} alt={b.alt ?? ''} loading="lazy" decoding="async" />{b.alt && <figcaption>{b.alt}</figcaption>}</figure>;
           case 'ul': return <ul key={k}>{b.items.map((it, j) => <li key={j}><Inline text={it} /></li>)}</ul>;
           case 'ol': return <ol key={k}>{b.items.map((it, j) => <li key={j}><Inline text={it} /></li>)}</ol>;
           case 'quote': return <blockquote key={k}><Inline text={b.text} /></blockquote>;

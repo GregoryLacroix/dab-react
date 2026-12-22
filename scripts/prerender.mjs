@@ -144,7 +144,7 @@ for (const lang of ['fr', 'en']) {
   generate({
     path: '/',
     title: t(lang, 'seo.defaultTitle'),
-    description: lang === 'fr' && hero?.text ? hero.text : t(lang, 'seo.defaultDescription'),
+    description: (lang === 'en' ? content?.seo?.descriptionEn : content?.seo?.description) || t(lang, 'seo.defaultDescription'),
     jsonLd: { '@context': 'https://schema.org', '@graph': [
       { '@type': 'Organization', '@id': `${SITE}/#organisation`, name: SITE_NAME, url: SITE, logo: `${SITE}/logo.png`,
         email: content?.contact?.email || undefined, sameAs: content?.contact?.instagram ? [content.contact.instagram] : undefined },

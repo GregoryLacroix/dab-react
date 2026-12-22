@@ -9,6 +9,7 @@ import FeaturedReviews from '../components/FeaturedReviews.jsx';
 import Trust from '../components/ui/Trust.jsx';
 import Announcement from '../components/ui/Announcement.jsx';
 import NextMarket from '../components/NextMarket.jsx';
+import PollTeaser from '../components/PollTeaser.jsx';
 import GiftFinderTeaser from '../components/GiftFinderTeaser.jsx';
 import PebbleOfMonth from '../components/PebbleOfMonth.jsx';
 import { homeSections } from '../services/defaultContent.js';
@@ -27,13 +28,14 @@ import { useI18n } from '../i18n/I18nProvider.jsx';
 
 export default function Home() {
   const { t, l, lang } = useI18n();
-  const { hero, marquee, story, storyView, latest, blocks: allBlocks, contact, features, homeSections: savedSections } = useContent();
+  const { hero, marquee, story, storyView, latest, blocks: allBlocks, contact, features, homeSections: savedSections, seo } = useContent();
   // Demandes de devis désactivées dans le back-office : on retire les boutons qui mènent à /devis
   const quotesOff = features?.quotes === false;
   const toQuote = (to) => /^\/devis\/?$/.test(to ?? '');
   const blocks = quotesOff ? allBlocks.filter((b) => !toQuote(b.to)) : allBlocks;
   useSeo({
-    description: hero.text,
+    // Description pour Google (Contenu du site → Référencement), sinon texte par défaut : courte, l'essentiel en premier
+    description: (lang === 'en' ? seo?.descriptionEn : seo?.description) || t('seo.defaultDescription'),
     path: '/',
     jsonLd: {
       '@context': 'https://schema.org',
@@ -70,6 +72,7 @@ export default function Home() {
         </div>
       </section>
     ),
+    poll: <PollTeaser />,
     giftFinder: <GiftFinderTeaser />,
     paintStory: <PaintStory steps={story} view={storyView} />,
     photos: <HomePhotos />,
