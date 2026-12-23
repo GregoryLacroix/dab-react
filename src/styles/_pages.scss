@@ -178,7 +178,7 @@
   p { margin: 0; }
   .btn { justify-self: start; margin-top: .5rem; }
 }
-.workshop-card__date { font-weight: 600; text-transform: capitalize; }
+.workshop-card__date { font-weight: 600; &::first-letter { text-transform: uppercase; } } // « Jeudi 24 décembre » (pas « Décembre »)
 .workshop-card__place { font-size: .95rem; color: $ink-soft; }
 .workshop-card__price { font-weight: 600; span { font-weight: 400; font-size: .9rem; } }
 .workshop-card__seats { font-size: .9rem; &.is-full { font-weight: 600; } }

@@ -39,7 +39,7 @@ export default function WorkshopView() {
               <dt>{t('ws.where')}</dt><dd>{w.place.name}<br />{w.place.address}</dd>
               <dt>{t('ws.price')}</dt>
               <dd>{money(w.price)} {t('ws.perAdult')}{w.childPrice !== null && <><br />{money(w.childPrice)} {t('ws.perChild')}{w.childNote && ` (${w.childNote})`}</>}</dd>
-              <dt>{t('ws.seats')}</dt><dd>{w.cancelled ? t('ws.cancelled') : w.seatsLeft === 0 ? t('ws.full') : t('ws.seatsLeft', { n: w.seatsLeft })}</dd>
+              <dt>{t('ws.seats')}</dt><dd>{w.cancelled ? t('ws.cancelled') : w.seatsLeft === 0 ? t('ws.full') : t('ws.seatsLeft', { count: w.seatsLeft })}</dd>
             </dl>
             {w.description && w.description.split(/\n{2,}/).map((p, k) => <p key={k} className="workshop-desc">{p}</p>)}
             <p className="note">{t('ws.cancelPolicy')}</p>

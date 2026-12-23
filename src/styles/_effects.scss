@@ -74,7 +74,7 @@ main { flex: 1; }
   &__dot { display: inline-block; width: .16em; height: .16em; margin: 0 .5em; border-radius: 50%; background: $ink; vertical-align: middle; } }
 
 // ===== Histoire du galet (section épinglée)
-.story { height: 340vh; position: relative;
+.story { height: 220vh; position: relative; // (était 340vh : même animation, mais 1,2 écran de défilement en moins)
   &__sticky { position: sticky; top: 0; height: 100svh; overflow: hidden;
     --paint: clamp(0, calc((var(--p, 0) - .08) * 2.4), 1);
     --varnish: clamp(0, calc((var(--p, 0) - .64) * 3.2), 1); }
@@ -162,6 +162,23 @@ main { flex: 1; }
 .header__logout { background: none; border: 0; border-bottom: 2px solid transparent; padding: .3rem 0; cursor: pointer;
   font: inherit; font-weight: 500; color: $ink; &:hover { border-color: $ink; } }
 @include md { .header__nav .header__logout { padding: .9rem .25rem; border-bottom: 1px solid $sand-200; text-align: left; } }
+
+// ---- Sous-menu « Mon compte » (ordinateur) ; sur smartphone, ses liens s'affichent dans la liste du menu
+.header__nav a, .header__account-btn { white-space: nowrap; }
+.header__account { position: relative; }
+.header__account-btn { background: none; border: 0; border-bottom: 2px solid transparent; padding: .3rem 0; cursor: pointer;
+  font: inherit; font-weight: 500; color: $ink; &:hover, &[aria-expanded='true'] { border-color: $ink; } span { font-size: .75em; } }
+@media (min-width: #{$bp-md + 1}) {
+.header .header__nav .header__account-menu { display: none; position: absolute; top: calc(100% + .7rem); right: -.6rem; z-index: 30; min-width: 12.5rem;
+  flex-direction: column; padding: .4rem; border: 1px solid $sand-200; border-radius: $radius; background: $sand-100;
+  box-shadow: 0 16px 30px -18px rgba(0, 0, 0, .45);
+  a, a:hover, a.active, .header__logout { padding: .6rem .75rem; border: 0; border-radius: calc($radius - 4px); text-align: left; text-decoration: none; }
+  a:hover, .header__logout:hover { background: $sand-200; } }
+.header .header__nav .header__account.is-open .header__account-menu { display: flex; } }
+@include md {
+  .header__account-btn { display: none; }
+  .header__account { display: contents; }
+  .header__account-menu { display: contents; } }
 
 // ---- Sélecteur de langue FR / EN (dernier élément du menu)
 .header .header__nav a.header__lang { font-size: .85rem; font-weight: 600; letter-spacing: .04em; line-height: 1;

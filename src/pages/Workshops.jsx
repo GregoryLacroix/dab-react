@@ -61,7 +61,7 @@ function WorkshopCard({ w }) {
         {money(w.price)} <span>{t('ws.perAdult')}</span>
         {w.childPrice !== null && <> · {money(w.childPrice)} <span>{t('ws.perChild')}</span></>}
       </p>
-      <p className={`workshop-card__seats${full ? ' is-full' : ''}`}>{full ? t('ws.full') : t('ws.seatsLeft', { n: w.seatsLeft })}</p>
+      <p className={`workshop-card__seats${full ? ' is-full' : ''}`}>{full ? t('ws.full') : t('ws.seatsLeft', { count: w.seatsLeft })}</p>
       <Button to={l(`/ateliers/${w.id}`)} variant={full ? 'ghost' : undefined}>{full ? t('ws.waitlistCta') : t('ws.bookCta')}</Button>
     </li>
   );

@@ -21,8 +21,9 @@ const MailIcon = () => (
 // Pied de page : bandeau newsletter, puis marque et contact à gauche + trois colonnes de liens, mentions légales en bas
 export default function Footer() {
   const { t, l } = useI18n();
-  const { footer, contact, about, features } = useContent();
+  const { footer, contact, about, features, counts } = useContent();
   const quotes = features?.quotes !== false;
+  const showGallery = features?.realisations !== false && counts?.realisations !== 0; // galerie vide : lien masqué
   const { canInstall, install } = useInstall(); // demandes de devis activées dans le back-office
   const { services, openSettings } = useConsent();
   const { user } = useAuth();
@@ -46,20 +47,25 @@ export default function Footer() {
           </ul>
         </div>
 
+        {/* Deux colonnes au lieu d'une liste de 11 liens : acheter d'un côté, découvrir l'atelier de l'autre */}
         <nav className="footer__col" aria-labelledby="footer-shop">
           <h2 id="footer-shop" className="footer__title">{t('footer.shop')}</h2>
           <Link to={l('/produits')}>{t('nav.shop')}</Link>
-          {about?.enabled && <Link to={l('/a-propos')}>{t('nav.about')}</Link>}
-          {features?.realisations !== false && <Link to={l('/realisations')}>{t('nav.gallery')}</Link>}
+          <Link to={l('/carte-cadeau')}>{t('nav.giftCard')}</Link>
+          {features?.giftFinder && <Link to={l('/trouver-un-cadeau')}>{t('nav.giftFinder')}</Link>}
           {features?.workshops !== false && <Link to={l('/ateliers')}>{t('nav.workshops')}</Link>}
+          {quotes && <Link to={l('/devis')}>{t('footer.quote')}</Link>}
+          {showGallery && <Link to={l('/realisations')}>{t('nav.gallery')}</Link>}
+        </nav>
+
+        <nav className="footer__col" aria-labelledby="footer-workshop">
+          <h2 id="footer-workshop" className="footer__title">{t('footer.workshop')}</h2>
+          {about?.enabled && <Link to={l('/a-propos')}>{t('nav.about')}</Link>}
           {features?.agenda && <Link to={l('/agenda')}>{t('nav.agenda')}</Link>}
           {features?.blog && <Link to={l('/blog')}>{t('nav.blog')}</Link>}
           {features?.customerPhotos && <Link to={l('/vos-galets')}>{t('nav.customerPhotos')}</Link>}
           {features?.travelers && <Link to={l('/galets-voyageurs')}>{t('nav.travelers')}</Link>}
-          {features?.giftFinder && <Link to={l('/trouver-un-cadeau')}>{t('nav.giftFinder')}</Link>}
           {features?.polls && <Link to={l('/vote')}>{t('nav.poll')}</Link>}
-          <Link to={l('/carte-cadeau')}>{t('nav.giftCard')}</Link>
-          {quotes && <Link to={l('/devis')}>{t('footer.quote')}</Link>}
           {canInstall && <button type="button" className="link-btn" onClick={install}>{t('pwa.install')}</button>}
         </nav>
 

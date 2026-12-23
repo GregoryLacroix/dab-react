@@ -16,7 +16,7 @@ export default function RelatedProducts({ productId }) {
     <div className="container related">
       <h2>{t('related.title')}</h2>
       <p>{t('related.lead')}</p>
-      <div className="product-grid">
+      <div className="product-grid product-grid--four">
         {items.map((p, i) => <Reveal key={p.id} delay={i * 90}><ProductCard product={p} /></Reveal>)}
       </div>
     </div>

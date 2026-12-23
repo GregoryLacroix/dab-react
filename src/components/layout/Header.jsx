@@ -11,10 +11,13 @@ export default function Header() {
   const { t, l, otherLang, switchPath } = useI18n();
   const { count } = useCart();
   const { user, logout } = useAuth();
-  const realisations = useContent().features?.realisations !== false; // page « Réalisations » activée dans le back-office
+  const content = useContent();
+  // « Réalisations » : page activée dans le back-office ET au moins une réalisation publiée (counts absent = on l'affiche)
+  const realisations = content.features?.realisations !== false && content.counts?.realisations !== 0;
   const { pathname } = useLocation();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false); // menu déroulant (smartphone)
+  const [account, setAccount] = useState(false); // sous-menu « Mon compte » (ordinateur)
   const headerRef = useRef(null);
 
   // Le header reste toujours visible ; il rétrécit dès qu'on descend.
@@ -28,7 +31,18 @@ export default function Header() {
   // Le menu se referme quand on change de page
   useEffect(() => {
     setOpen(false);
+    setAccount(false);
   }, [pathname]);
+
+  // Sous-menu du compte : se referme avec Échap ou en touchant ailleurs
+  useEffect(() => {
+    if (!account) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') setAccount(false); };
+    const onPointer = (e) => { if (!e.target.closest?.('.header__account')) setAccount(false); };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onPointer);
+    return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', onPointer); };
+  }, [account]);
 
   // ... et avec Échap ou en touchant à l'extérieur du header
   useEffect(() => {
@@ -61,12 +75,18 @@ export default function Header() {
           <NavLink to={l('/produits')}>{t('nav.shop')}</NavLink>
           {realisations && <NavLink to={l('/realisations')}>{t('nav.gallery')}</NavLink>}
           {user ? (
-            <>
-              <NavLink to={l('/favoris')}>{t('fav.nav')}</NavLink>
-              <NavLink to={l('/mon-compte')}>{t('nav.account')}</NavLink>
-              {user.isAdmin && <NavLink to="/admin">{t('nav.admin')}</NavLink>}
-              <button type="button" className="header__logout" onClick={logout}>{t('nav.logout')}</button>
-            </>
+            // Ordinateur : un seul bouton « Mon compte ▾ » qui ouvre un petit menu ; smartphone : les liens restent dans la liste
+            <div className={`header__account ${account ? 'is-open' : ''}`}>
+              <button type="button" className="header__account-btn" aria-expanded={account} aria-controls="account-menu" onClick={() => setAccount((a) => !a)}>
+                {t('nav.account')} <span aria-hidden="true">▾</span>
+              </button>
+              <div id="account-menu" className="header__account-menu">
+                <NavLink to={l('/mon-compte')}>{t('nav.account')}</NavLink>
+                <NavLink to={l('/favoris')}>{t('fav.nav')}</NavLink>
+                {user.isAdmin && <NavLink to="/admin">{t('nav.admin')}</NavLink>}
+                <button type="button" className="header__logout" onClick={logout}>{t('nav.logout')}</button>
+              </div>
+            </div>
           ) : (
             <NavLink to={l('/connexion')}>{t('nav.login')}</NavLink>
           )}

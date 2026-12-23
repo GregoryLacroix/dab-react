@@ -100,6 +100,7 @@ export default {
   'product.view': 'View product',
   'product.add': 'Add to basket',
   'product.soldOut': 'Sold',
+  'product.soldOutNote': 'Already adopted',
   'product.soldOutText': 'This one-of-a-kind piece has found a new home. Browse our other creations, or ask for a custom one.',
 
   // --- Shop
@@ -679,6 +680,7 @@ export default {
   'footer.instagram': 'Instagram (new tab)',
   'footer.mail': 'Send an e-mail',
   'footer.shop': 'The shop',
+  'footer.workshop': 'The workshop',
   'footer.help': 'Help',
   'footer.info': 'Information',
   'trust.label': 'Our promises',
@@ -730,7 +732,9 @@ export default {
   'ws.perAdult': 'per adult',
   'ws.perChild': 'per child',
   'ws.full': 'Full',
-  'ws.seatsLeft': '{n} seat(s) left',
+  'ws.seatsLeft': '{count} seats left',
+  'ws.seatsLeft_one': 'Only one seat left!',
+  'ws.seatsLeft_other': '{count} seats left',
   'ws.bookCta': 'Book',
   'ws.waitlistCta': 'Join the waiting list',
   'ws.privateTitle': 'Private or group workshop',

@@ -45,7 +45,7 @@ export default function ProductCard({ product: raw }) {
         <h3><Link to={l(`/produits/${product.id}`)}>{product.name}</Link></h3>
         <p className="price">{money(product.price)}</p>
         {soldOut(product)
-          ? <Button variant="ghost" disabled>{t('product.soldOut')}</Button>
+          ? <span className="pcard__status">{t('product.soldOutNote')}</span>
           : isCustomizable(raw)
             ? <Button variant="ghost" to={l(`/produits/${product.id}`)}>{raw.mystery ? t('mystery.cta') : t('custom.cta')}</Button>
             : <Button variant="ghost" onClick={() => add(raw)}>{t('product.add')}</Button>}

@@ -100,6 +100,7 @@ export default {
   'product.view': 'Voir le produit',
   'product.add': 'Ajouter au panier',
   'product.soldOut': 'Vendu',
+  'product.soldOutNote': 'Pièce déjà adoptée',
   'product.soldOutText': 'Cette pièce unique a trouvé preneur. Découvrez nos autres créations, ou demandez-en une sur mesure.',
 
   // --- Boutique
@@ -679,6 +680,7 @@ export default {
   'footer.instagram': 'Instagram (nouvel onglet)',
   'footer.mail': 'Envoyer un e-mail',
   'footer.shop': 'La boutique',
+  'footer.workshop': 'L’atelier',
   'footer.help': 'Aide',
   'footer.info': 'Informations',
   'trust.label': 'Nos engagements',
@@ -730,7 +732,9 @@ export default {
   'ws.perAdult': 'par adulte',
   'ws.perChild': 'par enfant',
   'ws.full': 'Complet',
-  'ws.seatsLeft': '{n} place(s) restante(s)',
+  'ws.seatsLeft': '{count} places restantes',
+  'ws.seatsLeft_one': 'Plus qu’une place !',
+  'ws.seatsLeft_other': '{count} places restantes',
   'ws.bookCta': 'Réserver',
   'ws.waitlistCta': 'M’inscrire sur la liste d’attente',
   'ws.privateTitle': 'Atelier privé ou de groupe',
