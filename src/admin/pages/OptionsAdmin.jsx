@@ -20,6 +20,8 @@ const GROUPS = [
     ['mystery', 'Galet mystère', 'Produits « mystère » avec choix d’un thème.', '/admin/galet-mystere'],
     ['monthlyPebble', 'Galet du mois', 'Grande carte sur l’accueil et bandeau sur la fiche du galet.', '/admin/galet-du-mois'],
     ['colorFilter', 'Filtre par couleur', 'Pastilles de couleur dans la boutique (couleurs lues sur la photo principale).', null],
+    ['stickyBuy', 'Barre d’achat sur téléphone', 'Sur la fiche produit, prix et bouton « Ajouter au panier » restent en bas de l’écran quand on fait défiler.', null],
+    ['recentlyViewed', 'Vus récemment', 'Ruban des derniers galets consultés, en bas de la boutique et des fiches (gardé dans le navigateur du visiteur).', null],
     ['realSize', 'Taille réelle', 'Dessin à l’échelle sur la fiche produit : le galet à côté d’une pièce de 2 €.', null],
   ]],
   ['Atelier', [
@@ -40,11 +42,12 @@ const GROUPS = [
     ['vacation', 'Mode vacances', 'Bandeau « atelier fermé » et délai ou pause des commandes, aux dates choisies.', '/admin/vacances'],
     ['animations', 'Animations douces', 'Photo qui s’agrandit de la boutique à la fiche, galet qui « vole » jusqu’au panier.', null],
     ['reviewsAutoplay', 'Avis qui défilent', 'Sur l’accueil, le carrousel des avis (dès 4 avis) avance tout seul, doucement ; décochez pour qu’il ne bouge qu’à la main.', '/admin/accueil'],
+    ['heroInteractive', 'Accueil interactif', 'Les points colorés autour du logo de l’accueil s’écartent au passage de la souris.', null],
     ['seasonal', 'Touche de saison', 'Flocons en hiver, pétales au printemps, feuilles en automne : discrets, selon la date.', null],
     ['showcase', 'Mode vitrine', 'Page /vitrine en plein écran pour une tablette sur votre stand : diaporama et QR code.', '/vitrine'],
   ]],
 ];
-const DEFAULT_ON = ['quotes', 'workshops', 'realisations', 'animations', 'realSize', 'colorFilter', 'showcase', 'reviewsAutoplay'];
+const DEFAULT_ON = ['quotes', 'workshops', 'realisations', 'animations', 'realSize', 'colorFilter', 'showcase', 'reviewsAutoplay', 'stickyBuy', 'recentlyViewed', 'heroInteractive'];
 
 // « Options du site » : toutes les cases d'activation au même endroit (même réglage que la case en haut de chaque page)
 export default function OptionsAdmin() {

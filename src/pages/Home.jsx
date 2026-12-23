@@ -19,7 +19,7 @@ import Marquee from '../components/effects/Marquee.jsx';
 import PaintStory from '../components/effects/PaintStory.jsx';
 import WaveDivider from '../components/effects/WaveDivider.jsx';
 import useScrollVar from '../hooks/useScrollVar.js';
-import logo from '../assets/logo.svg';
+import HeroLogo from '../components/HeroLogo.jsx';
 import { api } from '../services/api.js';
 import useQuery from '../services/useQuery.js';
 import useSeo, { SITE_NAME, SITE_URL } from '../services/seo.js';
@@ -115,7 +115,7 @@ export default function Home() {
             </div>
           </div>
           <div className="hero__art">
-            <img className="hero__logo" src={logo} alt={t('home.logoAlt')} width="500" height="500" decoding="async" />
+            <HeroLogo alt={t('home.logoAlt')} area={heroRef} />
           </div>
         </div>
       </section>

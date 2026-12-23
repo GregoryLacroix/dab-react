@@ -52,6 +52,7 @@ export function flyToCart(fromImg) {
   const target = [document.querySelector('.header__cart'), document.querySelector('.header__toggle')].find(visible);
   if (!target) return Promise.resolve();
   const from = fromImg.getBoundingClientRect();
+  if (from.bottom < 0 || from.top > window.innerHeight) return Promise.resolve(); // photo hors de l'écran : pas d'envol
   const to = target.getBoundingClientRect();
   const size = Math.min(from.width, from.height, 220);
   const clone = document.createElement('img');

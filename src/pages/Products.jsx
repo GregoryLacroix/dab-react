@@ -9,6 +9,7 @@ import { api } from '../services/api.js';
 import useSeo from '../services/seo.js';
 import { useCategories, useContent } from '../store/store.js';
 import useQuery from '../services/useQuery.js';
+import RecentlyViewed from '../components/RecentlyViewed.jsx';
 import { useI18n } from '../i18n/I18nProvider.jsx';
 
 const PAGE = 6; // produits demandés à l'API à chaque lot (scroll infini)
@@ -156,6 +157,7 @@ export default function Products() {
           {hasMore && !status.loading && <Button variant="ghost" onClick={() => setPage((p) => p + 1)}>{t('shop.more')}</Button>}
         </div>
       </div>
+      <RecentlyViewed />
     </section>
   );
 }

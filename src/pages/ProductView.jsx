@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import Carousel from '../components/ui/Carousel.jsx';
 import Button from '../components/ui/Button.jsx';
@@ -20,6 +20,9 @@ import useQuery from '../services/useQuery.js';
 import { cover, useContent } from '../store/store.js';
 import { flyToCart, productPreview } from '../services/motion.js';
 import RealSize from '../components/RealSize.jsx';
+import RecentlyViewed from '../components/RecentlyViewed.jsx';
+import StickyBuyBar from '../components/StickyBuyBar.jsx';
+import { rememberViewed } from '../services/recent.js';
 import { useCart } from '../context/CartContext.jsx';
 import { useI18n } from '../i18n/I18nProvider.jsx';
 
@@ -46,6 +49,8 @@ export default function ProductView() {
   // Déjà vu dans la boutique : affiché tout de suite (transition fluide), remplacé par la réponse de l'API dès qu'elle arrive
   const raw = fetched ?? (error ? null : productPreview(id));
   const product = raw ? loc(raw) : raw; // textes traduits si l'API les fournit
+  const buyRef = useRef(null); // vrai bouton « Ajouter au panier » (la barre collante apparaît quand il sort de l'écran)
+  useEffect(() => { if (fetched) rememberViewed(fetched); }, [fetched]); // « Vus récemment »
   // Avis publiés (note moyenne pour les moteurs de recherche, liste sous la fiche) : un échec n'empêche pas d'afficher le produit
   const reviewsQ = useQuery(() => api.reviews.list(id), [id]);
   const reviews = reviewsQ.data;
@@ -135,11 +140,15 @@ export default function ProductView() {
               </>
             : <>
                 {isCustomizable(raw) && <CustomizeFields product={raw} value={custom} onChange={(v) => { setCustom(v); setCustomErrors({}); }} errors={customErrors} />}
-                <Button onClick={addToCart}>{t('product.add')}</Button><Trust variant="list" />
+                <span ref={buyRef} className="pview__buy"><Button onClick={addToCart}>{t('product.add')}</Button></span><Trust variant="list" />
+                {features.stickyBuy !== false && <StickyBuyBar target={buyRef} product={product} image={cover(product).src}
+                  onAdd={() => (isCustomizable(raw) ? buyRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }) : addToCart())}
+                  label={isCustomizable(raw) ? t('sticky.choose') : t('product.add')} />}
               </>}
         </div>
       </div>
       <RelatedProducts productId={product.id} />
+      <RecentlyViewed excludeId={product.id} />
       {reviews && (
         <div className="container">
           <ProductPhotos productId={product.id} />

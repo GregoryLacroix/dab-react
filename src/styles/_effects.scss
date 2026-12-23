@@ -206,3 +206,8 @@ main { flex: 1; }
 // ---- Touche de saison : couche décorative au-dessus du contenu, ne capte aucun clic
 .seasonal-decor { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 15; pointer-events: none; }
 @media print { .seasonal-decor { display: none; } }
+
+// Logo interactif de l'accueil : les points s'écartent du pointeur (HeroLogo.jsx)
+.hero__logo--live { aspect-ratio: 1;
+  svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  circle[r="15"] { transition: transform .45s cubic-bezier(.2, .8, .2, 1); } }
