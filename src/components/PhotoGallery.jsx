@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { useContent } from '../store/store.js';
 import { useI18n } from '../i18n/I18nProvider.jsx';
@@ -33,8 +34,8 @@ export default function PhotoGallery({ photos, showProduct = true }) {
           </li>
         ))}
       </ul>
-      {current && (
-        <div className="lightbox" onClick={() => setOpen(null)} role="dialog" aria-modal="true" aria-label={t('photos.alt', { name: current.name })}>
+      {current && createPortal(
+        <div className="lightbox lightbox--photo" onClick={() => setOpen(null)} role="dialog" aria-modal="true" aria-label={t('photos.alt', { name: current.name })}>
           <figure onClick={(e) => e.stopPropagation()}>
             <img src={current.image} alt={current.caption || t('photos.alt', { name: current.name })} />
             <figcaption>
@@ -51,7 +52,8 @@ export default function PhotoGallery({ photos, showProduct = true }) {
             </>
           )}
           <button type="button" className="lightbox__close" aria-label={t('photos.close')} onClick={() => setOpen(null)}>×</button>
-        </div>
+        </div>,
+        document.body, // hors de la page : rien ne peut le décaler (animations, sections)
       )}
     </>
   );
