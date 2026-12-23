@@ -5,6 +5,7 @@ import FormField from '../components/ui/FormField.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useCart } from '../context/CartContext.jsx';
 import { cover, useContent } from '../store/store.js';
+import { vacationDate, vacationState } from '../services/vacation.js';
 import ProductImage from '../components/ui/ProductImage.jsx';
 import { api, fieldErrors } from '../services/api.js';
 import { maxQty } from '../services/stock.js';
@@ -19,7 +20,9 @@ export default function Cart() {
   const { t, l, loc, money, lang } = useI18n();
   const { items, total, setQty, remove, clear } = useCart();
   const { user } = useAuth();
-  const { legal, giftWrap: giftCfg, bundles, mystery } = useContent();
+  const content = useContent();
+  const { legal, giftWrap: giftCfg, bundles, mystery } = content;
+  const vacation = vacationState(content); // mode vacances : délai annoncé, ou panier en pause
   const [accept, setAccept] = useState(false);
   const [giftOn, setGiftOn] = useState(false);      // emballage cadeau (option payante)
   const [giftMessage, setGiftMessage] = useState('');
@@ -150,7 +153,7 @@ export default function Cart() {
       if (v.code) setCodeError(v.code);
       const itemMessage = Object.entries(v).find(([key]) => key.startsWith('items'))?.[1];
       setErrors({ name: v.name, email: v.email, terms: v.terms, giftMessage: v.giftMessage, relayPoint: v.relayPoint,
-        form: itemMessage ?? v.giftWrap ?? v.shippingMethod ?? v.country ?? (v.name || v.email || v.code || v.giftMessage || v.relayPoint ? undefined : error.message) });
+        form: itemMessage ?? v.vacation ?? v.giftWrap ?? v.shippingMethod ?? v.country ?? (v.name || v.email || v.code || v.giftMessage || v.relayPoint ? undefined : error.message) });
     } finally {
       setBusy(false);
     }
@@ -277,13 +280,16 @@ export default function Cart() {
           </label>
         </div>
         {errors.form && <p className="notice notice--error" role="alert">{errors.form}</p>}
+        {vacation.state === 'closed' && (
+          <p className="notice notice--vacation" role="status">🏖️ {t(vacation.pause ? 'vacation.cartPause' : 'vacation.cartDelay', { from: vacationDate(vacation.from, lang), to: vacationDate(vacation.to, lang), reopens: vacationDate(vacation.reopens, lang) })}</p>
+        )}
         <div className="cart__summary">
           {giftPrice > 0 && <p className="note">{t('wrap.line')} : {money(giftPrice)}</p>}
           {(discount > 0 || shipping > 0) && <p className="note">{t('promo.subtotal')} {money(total)}{discount > 0 && !zones?.enabled ? ` · ${t('promo.shippingNote')}` : ''}</p>}
           <p>{t('cart.total')} <strong>{money(net)}</strong></p>
           <div className="hero__actions">
             <Button variant="ghost" onClick={clear}>{t('cart.clear')}</Button>
-            <Button onClick={order} loading={busy || redirecting}>{redirecting ? t('cart.redirecting') : busy ? t('sending') : t('cart.order')}</Button>
+            <Button onClick={order} loading={busy || redirecting} disabled={vacation.pause}>{redirecting ? t('cart.redirecting') : busy ? t('sending') : t('cart.order')}</Button>
           </div>
         </div>
         <p className="note">{t('cart.paymentNote')}</p>

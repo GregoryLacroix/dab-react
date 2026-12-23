@@ -371,6 +371,11 @@ export const api = {
 
   // --- Avis clients : lecture publique, dépôt (acheteur connecté) et modération (admin)
   stockAlert: (productId, email) => request(`/api/products/${productId}/stock-alert`, { method: 'POST', body: { email } }), // « prévenez-moi »
+  // Tableau de production (commandes payées à fabriquer)
+  production: {
+    list: () => request('/api/admin/production'),                                                   // { progress, data: [{ id, customer, items, stage, days… }] }
+    move: (ref, stage) => request(`/api/admin/production/${ref}`, { method: 'PATCH', body: { stage } }), // todo | drying | varnish | ready
+  },
   // Réponses toutes faites (messages, avis, photos de clients) : jamais visibles du public
   replyTemplates: {
     list: () => request('/api/admin/reply-templates'),                                          // { data: [{ id, title, body, kinds }] }
@@ -462,6 +467,8 @@ export const api = {
   adminSearch: (q) => request('/api/admin/search', { query: { q } }),            // recherche rapide : { orders, customers, products, quotes }
   todo: () => request('/api/admin/todo'),                                      // « À faire aujourd'hui » : { items: [{ id, emoji, title, detail, count, to, tone }] }
   accountingCsv: (month) => download(`/api/admin/accounting.csv?month=${encodeURIComponent(month)}`), // export comptable d'un mois (Blob CSV)
+  accounting: (year) => request(`/api/admin/accounting${year ? `?year=${year}` : ''}`),       // { year, years, months[], quarters[], total } en euros
+  accountingCsvFor: (period) => download(`/api/admin/accounting.csv?${new URLSearchParams(period)}`), // { month: '2026-11' } | { quarter: '2026-T4' } | { year: '2026' }
   analyticsPdf: (period = '30') => download(`/api/admin/analytics/pdf?period=${encodeURIComponent(period)}`), // statistiques en PDF (Blob)
   analytics: (period = '30') => request('/api/admin/analytics', { query: { period } }), // statistiques détaillées (tableau de bord)
 };

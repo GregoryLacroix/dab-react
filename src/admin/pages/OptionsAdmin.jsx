@@ -35,6 +35,7 @@ const GROUPS = [
   ]],
   ['Site', [
     ['blog', 'Blog', 'Page Blog et articles.', '/admin/blog'],
+    ['vacation', 'Mode vacances', 'Bandeau « atelier fermé » et délai ou pause des commandes, aux dates choisies.', '/admin/vacances'],
   ]],
 ];
 const DEFAULT_ON = ['quotes', 'workshops', 'realisations'];

@@ -8,6 +8,7 @@ import CartDrawer from '../ui/CartDrawer.jsx';
 import { rememberReferral } from '../../services/referral.js';
 import { trackPageView } from '../../config/consent.js';
 import CookieBanner from '../ui/CookieBanner.jsx';
+import VacationBanner from '../ui/VacationBanner.jsx';
 import { PageLoader } from '../ui/Loaders.jsx';
 import { ServerErrorView } from '../ui/ErrorPages.jsx';
 import { RouteErrorBoundary } from '../ErrorBoundary.jsx';
@@ -31,6 +32,7 @@ export default function Layout() {
       <a href="#contenu" className="skip-link">{t('skip')}</a>
       <ScrollProgress />
       <Header />
+      <VacationBanner />
       <main id="contenu" tabIndex={-1}>
         <RouteErrorBoundary fallback={(error) => <ServerErrorView error={error} />}>
           <Suspense fallback={<PageLoader />}><Outlet /></Suspense>

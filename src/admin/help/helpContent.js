@@ -75,6 +75,22 @@ export const HELP = [
         ],
       },
       {
+        id: 'vacances',
+        title: 'Mode vacances',
+        pages: ['/admin/vacances'],
+        blocks: [
+          { p: 'Site → **Mode vacances** (ou la case du même nom dans Options du site) : indiquez le premier et le dernier jour de fermeture, cochez **Activer le mode vacances** et enregistrez. Rien d’autre à faire : le site change tout seul aux dates prévues, et tout redevient normal le lendemain de votre retour.' },
+          { list: [
+            '**Annonce** : un bandeau bleu apparaît sous le menu de toutes les pages quelques jours avant le départ (7 par défaut, réglable ; 0 = pas d’annonce).',
+            '**Les clients peuvent commander** : pendant la fermeture, le bandeau et le panier annoncent que le colis partira à votre retour.',
+            '**Le panier est en pause** : le site reste visible et le panier est gardé, mais « Commander » est désactivé jusqu’à la réouverture (le serveur refuse aussi les commandes). Les ateliers, les demandes de devis et les cartes cadeaux restent possibles.',
+            'Le **petit mot** facultatif s’ajoute à la fin du bandeau (en français et en anglais).',
+            'L’**aperçu** montre les deux bandeaux (annonce puis fermeture) et ce qui est affiché aujourd’hui.',
+          ] },
+          { note: 'Pensez aussi à vos ateliers et marchés pendant l’absence : ils ne sont pas annulés automatiquement.' },
+        ],
+      },
+      {
         id: 'appli-notifications',
         title: 'L’appli Atelier et les notifications',
         pages: ['/admin/options'],
@@ -208,6 +224,43 @@ export const HELP = [
           { p: 'Les messages envoyés avec le formulaire de contact. **Répondre par e-mail** ouvre votre messagerie avec l’adresse du client. Les messages de plus de 12 mois sont supprimés automatiquement.' },
           { h: 'Supprimer… puis Annuler' },
           { p: 'Supprimer un message, un avis ou une photo de client, refuser un avis ou retirer une photo du site ne demande plus de confirmation : c’est fait tout de suite, et un bandeau noir en bas de l’écran propose **Annuler** pendant 6 secondes. Pour une suppression, rien n’est effacé avant la fin du délai : Annuler la fait simplement réapparaître. Si vous quittez le back-office pendant ces 6 secondes, la suppression est envoyée aussitôt (ou, en fermant l’onglet, peut ne pas avoir lieu : l’élément sera toujours là).' },
+        ],
+      },
+      {
+        id: 'production',
+        title: 'Tableau de production',
+        pages: ['/admin/production'],
+        blocks: [
+          { p: 'Ventes → **Production** montre les commandes payées pas encore expédiées (hors ateliers), en quatre colonnes : 🎨 **À peindre** → ⏳ **Séchage** → ✨ **Vernis** → 📦 **Prêt à emballer**. Les plus anciennes sont en haut ; la pastille indique depuis combien de jours la commande est payée (orange à 4 jours, rouge à 7).' },
+          { list: [
+            'Une nouvelle commande avec une personnalisation (prénom, couleur, thème) arrive dans « À peindre » ; une commande de galets déjà peints arrive directement dans « Prêt à emballer ».',
+            'Le gros bouton noir fait passer à l’étape suivante, ← revient en arrière. Sur ordinateur, vous pouvez aussi glisser une carte d’une colonne à l’autre ; sur téléphone, les onglets en haut affichent une colonne à la fois.',
+            'Chaque carte rappelle les articles et leur personnalisation (en violet), l’emballage cadeau 🎁, le mot à glisser 💌, le mode de livraison et votre note privée 🗒️.',
+            'Dans « Prêt à emballer », **📦 Expédier** ouvre la commande pour saisir le transporteur et le suivi : une fois « expédiée », elle quitte le tableau.',
+            'Si le **carnet de suivi** est activé, faire avancer une commande propose d’ajouter l’étape à son carnet (message pré-rempli, photo prise sur le moment, e-mail au client) — ou « Pas cette fois ».',
+          ] },
+          { note: 'Le tableau sert à vous organiser : le client ne le voit pas.' },
+        ],
+      },
+      {
+        id: 'comptabilite',
+        title: 'Comptabilité et déclaration URSSAF',
+        pages: ['/admin/comptabilite'],
+        blocks: [
+          { p: 'Ventes → **Comptabilité** additionne ce que vous avez **encaissé**, mois par mois et trimestre par trimestre, en séparant les deux lignes de la déclaration URSSAF : **ventes de marchandises** (galets, port, emballage cadeau, cartes cadeaux) et **prestations de services** (fresques : acompte et solde ; ateliers).' },
+          { steps: [
+            'Choisissez en haut de l’encadré **🧾 À déclarer** si vous déclarez chaque trimestre ou chaque mois (le choix est retenu).',
+            'L’encadré affiche la dernière période terminée avec les deux montants : **Copier** les met au bon format pour les coller sur autoentrepreneur.urssaf.fr.',
+            'Gardez le **livre des recettes** de la période (bouton ⬇️) : obligatoire en micro-entreprise, il liste chaque encaissement avec sa date, son n° de facture, le client, le montant, le mode de paiement et la catégorie, avec les totaux en bas.',
+          ] },
+          { list: [
+            'Date retenue : celle du paiement, en heure de Paris (une commande payée le 31 mars à 23 h 30 compte en mars).',
+            'Un remboursement est déduit à **sa** date : rembourser en avril une commande de mars diminue avril, pas mars.',
+            'Carte cadeau : comptée quand elle est vendue ; la commande payée ensuite avec la carte ne compte que ce que le client a payé en plus (pas de double comptage).',
+            'Les frais Stripe ne sont pas déduits : on déclare le montant payé par le client.',
+            'Touchez un mois pour télécharger son livre des recettes, ou ⬇️ CSV pour un trimestre ; le bouton du bas donne l’année entière.',
+          ] },
+          { note: 'Ce récapitulatif prépare la déclaration ; en cas de doute sur un cas particulier, demandez à votre comptable ou à l’URSSAF.' },
         ],
       },
       {

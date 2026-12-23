@@ -94,7 +94,7 @@ export default function Dashboard() {
             className="rounded-lg border border-sand-400 px-2 py-1" />
         </label>
         <Btn variant="secondary" loading={csvBusy} onClick={exportCsv}>Télécharger le CSV</Btn>
-        <span className="text-black/70">Factures et avoirs du mois (ouvrable dans Excel), montants TTC.</span>
+        <span className="text-black/70">Factures et avoirs du mois (ouvrable dans Excel), montants TTC. <Link className="font-medium text-black underline" to="/admin/comptabilite">Récapitulatif URSSAF →</Link></span>
       </div>
       {exportError && <div className="mb-4"><ErrorBox error={exportError} /></div>}
 

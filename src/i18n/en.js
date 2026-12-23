@@ -4,6 +4,12 @@
 export default {
   // --- General
   'skip': 'Skip to content',
+  'vacation.upcomingDelay': 'The workshop will be closed from {from} to {to}: orders placed in the meantime will ship from {reopens}.',
+  'vacation.upcomingPause': 'The workshop will be closed from {from} to {to}: order by {last} to receive it before I leave; the shop reopens on {reopens}.',
+  'vacation.closedDelay': 'The workshop is on holiday until {to}: you can still order, your parcel will ship from {reopens}.',
+  'vacation.closedPause': 'The workshop is on holiday until {to}: orders reopen on {reopens}. See you soon!',
+  'vacation.cartPause': 'The shop is paused for the holidays: orders reopen on {reopens}. Your basket is saved.',
+  'vacation.cartDelay': 'Workshop closed from {from} to {to}: your order will ship from {reopens}.',
   'loading': 'Loading…',
   'loading.products': 'Loading products…',
   'loading.product': 'Loading product…',

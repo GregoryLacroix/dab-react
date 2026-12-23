@@ -4,6 +4,12 @@
 export default {
   // --- Général
   'skip': 'Aller au contenu',
+  'vacation.upcomingDelay': 'L’atelier sera fermé du {from} au {to} : les commandes passées pendant ce temps partiront dès le {reopens}.',
+  'vacation.upcomingPause': 'L’atelier sera fermé du {from} au {to} : commandez avant le {last} pour être livré avant mon départ, la boutique rouvre le {reopens}.',
+  'vacation.closedDelay': 'L’atelier est en vacances jusqu’au {to} : vous pouvez commander, votre colis partira dès le {reopens}.',
+  'vacation.closedPause': 'L’atelier est en vacances jusqu’au {to} : les commandes rouvrent le {reopens}. À très vite !',
+  'vacation.cartPause': 'La boutique est en pause pendant les vacances : les commandes rouvrent le {reopens}. Votre panier reste enregistré.',
+  'vacation.cartDelay': 'Atelier fermé du {from} au {to} : votre commande partira dès le {reopens}.',
   'loading': 'Chargement…',
   'loading.products': 'Chargement des produits…',
   'loading.product': 'Chargement du produit…',

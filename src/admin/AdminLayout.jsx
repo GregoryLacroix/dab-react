@@ -15,7 +15,7 @@ import { Btn, Loading } from './ui.jsx';
 const GROUPS = [
   { id: 'home', links: [['/admin', 'Tableau de bord', true]] },
   { id: 'sales', title: 'Ventes', links: [
-    ['/admin/commandes', 'Commandes'], ['/admin/devis', 'Devis'], ['/admin/simulation-fresque', 'Simulation de fresque'], ['/admin/retours', 'Retours'], ['/admin/retractations', 'Rétractations'], ['/admin/clients', 'Clients'], ['/admin/messages', 'Messages'], ['/admin/reponses', 'Réponses toutes faites'], ['/admin/carnets', 'Carnets de suivi'],
+    ['/admin/commandes', 'Commandes'], ['/admin/production', 'Production'], ['/admin/devis', 'Devis'], ['/admin/simulation-fresque', 'Simulation de fresque'], ['/admin/retours', 'Retours'], ['/admin/retractations', 'Rétractations'], ['/admin/clients', 'Clients'], ['/admin/comptabilite', 'Comptabilité'], ['/admin/messages', 'Messages'], ['/admin/reponses', 'Réponses toutes faites'], ['/admin/carnets', 'Carnets de suivi'],
   ] },
   { id: 'shop', title: 'Boutique', links: [
     ['/admin/produits', 'Produits'], ['/admin/categories', 'Catégories'], ['/admin/promos', 'Codes promo & cartes cadeau'], ['/admin/livraison', 'Frais de port'],
@@ -28,7 +28,7 @@ const GROUPS = [
     ['/admin/avis', 'Avis clients'], ['/admin/photos-clients', 'Photos clients'], ['/admin/galets-voyageurs', 'Galets voyageurs'], ['/admin/collection', 'Ma collection'], ['/admin/vote', 'Vote du prochain motif'], ['/admin/parrainage', 'Parrainage'], ['/admin/rappels', 'Rappel des dates'], ['/admin/newsletter', 'Newsletter'],
   ] },
   { id: 'site', title: 'Site', links: [
-    ['/admin/options', 'Options du site'], ['/admin/contenu', 'Contenu du site'], ['/admin/accueil', 'Page d’accueil'], ['/admin/slider', 'Slider d’accueil'], ['/admin/blog', 'Blog'], ['/admin/faq', 'FAQ'], ['/admin/journal', 'Journal d’activité'],
+    ['/admin/options', 'Options du site'], ['/admin/vacances', 'Mode vacances'], ['/admin/contenu', 'Contenu du site'], ['/admin/accueil', 'Page d’accueil'], ['/admin/slider', 'Slider d’accueil'], ['/admin/blog', 'Blog'], ['/admin/faq', 'FAQ'], ['/admin/journal', 'Journal d’activité'],
   ] },
   // Toujours visible, en bas du menu
   { id: 'help', links: [['/admin/aide', 'Mode d’emploi']] },
