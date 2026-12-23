@@ -86,6 +86,7 @@ export const HELP = [
             '**Touche de saison** (désactivée par défaut) : quelques flocons du 1er décembre au 10 janvier, des pétales du 20 mars au 31 mai, des feuilles du 1er octobre au 20 novembre. Rien en été.',
             '**Mode vitrine** (activé) : ouvrez **lesgaletsdambre.com/vitrine** sur une tablette posée sur votre stand, touchez « Plein écran ». Vos créations disponibles (et vos fresques) défilent toutes les 7 secondes avec leur prix, et un grand QR code mène au site. L’écran reste allumé tant que la page est ouverte (tablette branchée de préférence). Ajoutez **?prix=0** à l’adresse pour cacher les prix, **?fresques=0** pour ne montrer que les galets.',
           ] },
+          { p: '**Avis qui défilent** (activé) : dès 4 avis de 4 étoiles et plus, l’accueil les présente dans un ruban (jusqu’à 12) qu’on fait glisser du doigt ou avec les flèches. Il avance tout seul toutes les 6 secondes et s’arrête dès qu’un visiteur le survole, le touche ou appuie sur Pause. Décochez l’option pour qu’il ne bouge qu’à la main. Avec 3 avis ou moins, ils restent affichés en grille.' },
           { note: 'Après la mise en ligne du filtre par couleur, lancez une fois sur le serveur : php bin/console app:products:colors --env=prod (il analyse les produits déjà existants).' },
         ],
       },

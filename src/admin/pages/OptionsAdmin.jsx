@@ -39,11 +39,12 @@ const GROUPS = [
     ['blog', 'Blog', 'Page Blog et articles.', '/admin/blog'],
     ['vacation', 'Mode vacances', 'Bandeau « atelier fermé » et délai ou pause des commandes, aux dates choisies.', '/admin/vacances'],
     ['animations', 'Animations douces', 'Photo qui s’agrandit de la boutique à la fiche, galet qui « vole » jusqu’au panier.', null],
+    ['reviewsAutoplay', 'Avis qui défilent', 'Sur l’accueil, le carrousel des avis (dès 4 avis) avance tout seul, doucement ; décochez pour qu’il ne bouge qu’à la main.', '/admin/accueil'],
     ['seasonal', 'Touche de saison', 'Flocons en hiver, pétales au printemps, feuilles en automne : discrets, selon la date.', null],
     ['showcase', 'Mode vitrine', 'Page /vitrine en plein écran pour une tablette sur votre stand : diaporama et QR code.', '/vitrine'],
   ]],
 ];
-const DEFAULT_ON = ['quotes', 'workshops', 'realisations', 'animations', 'realSize', 'colorFilter', 'showcase'];
+const DEFAULT_ON = ['quotes', 'workshops', 'realisations', 'animations', 'realSize', 'colorFilter', 'showcase', 'reviewsAutoplay'];
 
 // « Options du site » : toutes les cases d'activation au même endroit (même réglage que la case en haut de chaque page)
 export default function OptionsAdmin() {

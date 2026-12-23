@@ -40,7 +40,7 @@ export const DEFAULT_CONTENT = {
   // Galet de l'accueil : 'animation' (peinture au scroll) ou 'photos' (une photo par étape)
   storyView: { mode: 'animation', images: ['', '', ''] },
   // Fonctionnalités activables depuis le back-office
-  features: { quotes: true, workshops: true, realisations: true, agenda: false, blog: false, customerPhotos: false, referral: false, travelers: false, certificates: false, giftFinder: false, progress: false, mystery: false, reminders: false, monthlyPebble: false, muralSimulator: false, giftMessages: false, collection: false, polls: false, vacation: false, animations: true, seasonal: false, realSize: true, colorFilter: true, showcase: true },
+  features: { quotes: true, workshops: true, realisations: true, agenda: false, blog: false, customerPhotos: false, referral: false, travelers: false, certificates: false, giftFinder: false, progress: false, mystery: false, reminders: false, monthlyPebble: false, muralSimulator: false, giftMessages: false, collection: false, polls: false, vacation: false, animations: true, seasonal: false, realSize: true, colorFilter: true, showcase: true, reviewsAutoplay: true },
   muralSimulator: { intro: '', introEn: '', motifs: [] },
   reminders: { intro: '', introEn: '' },
   giftMessages: { voice: true, maxSeconds: 60, intro: '', introEn: '' },
