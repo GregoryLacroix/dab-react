@@ -19,6 +19,8 @@ const GROUPS = [
     ['giftFinder', 'Trouveur de cadeau', 'Page « Trouver un cadeau », encadré d’accueil et lien en pied de page.', '/admin/trouveur-cadeau'],
     ['mystery', 'Galet mystère', 'Produits « mystère » avec choix d’un thème.', '/admin/galet-mystere'],
     ['monthlyPebble', 'Galet du mois', 'Grande carte sur l’accueil et bandeau sur la fiche du galet.', '/admin/galet-du-mois'],
+    ['colorFilter', 'Filtre par couleur', 'Pastilles de couleur dans la boutique (couleurs lues sur la photo principale).', null],
+    ['realSize', 'Taille réelle', 'Dessin à l’échelle sur la fiche produit : le galet à côté d’une pièce de 2 €.', null],
   ]],
   ['Atelier', [
     ['workshops', 'Ateliers de peinture', 'Page Ateliers et réservation en ligne.', '/admin/ateliers'],
@@ -36,9 +38,12 @@ const GROUPS = [
   ['Site', [
     ['blog', 'Blog', 'Page Blog et articles.', '/admin/blog'],
     ['vacation', 'Mode vacances', 'Bandeau « atelier fermé » et délai ou pause des commandes, aux dates choisies.', '/admin/vacances'],
+    ['animations', 'Animations douces', 'Photo qui s’agrandit de la boutique à la fiche, galet qui « vole » jusqu’au panier.', null],
+    ['seasonal', 'Touche de saison', 'Flocons en hiver, pétales au printemps, feuilles en automne : discrets, selon la date.', null],
+    ['showcase', 'Mode vitrine', 'Page /vitrine en plein écran pour une tablette sur votre stand : diaporama et QR code.', '/vitrine'],
   ]],
 ];
-const DEFAULT_ON = ['quotes', 'workshops', 'realisations'];
+const DEFAULT_ON = ['quotes', 'workshops', 'realisations', 'animations', 'realSize', 'colorFilter', 'showcase'];
 
 // « Options du site » : toutes les cases d'activation au même endroit (même réglage que la case en haut de chaque page)
 export default function OptionsAdmin() {
@@ -92,7 +97,8 @@ export default function OptionsAdmin() {
                         <span className="block text-sm text-black/70">{desc}</span>
                       </span>
                     </label>
-                    <Link to={to} className="ml-8 justify-self-start whitespace-nowrap text-sm font-medium underline sm:ml-0">Réglages →</Link>
+                    {to?.startsWith('/admin') ? <Link to={to} className="ml-8 justify-self-start whitespace-nowrap text-sm font-medium underline sm:ml-0">Réglages →</Link>
+                      : to ? <a href={to} target="_blank" rel="noopener" className="ml-8 justify-self-start whitespace-nowrap text-sm font-medium underline sm:ml-0">Ouvrir ↗</a> : null}
                   </li>
                 );
               })}

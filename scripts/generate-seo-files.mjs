@@ -93,6 +93,7 @@ const hidden = ['/panier', '/commande', '/connexion', '/connexion/retour', '/con
 writeFileSync('public/robots.txt', `User-agent: *
 Allow: /
 Disallow: /admin
+Disallow: /vitrine
 ${hidden.map((p) => `Disallow: ${p}`).join('\n')}
 ${hidden.map((p) => `Disallow: ${convertPath(p, 'en')}`).join('\n')}
 # Pages de devis reçues par e-mail (clé personnelle dans l'adresse) : jamais indexées. La page /devis (formulaire) l'est.

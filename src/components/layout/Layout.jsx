@@ -9,6 +9,9 @@ import { rememberReferral } from '../../services/referral.js';
 import { trackPageView } from '../../config/consent.js';
 import CookieBanner from '../ui/CookieBanner.jsx';
 import VacationBanner from '../ui/VacationBanner.jsx';
+import SeasonalDecor from '../effects/SeasonalDecor.jsx';
+import { usePageTransitions } from '../../services/motion.js';
+import { useContent } from '../../store/store.js';
 import { PageLoader } from '../ui/Loaders.jsx';
 import { ServerErrorView } from '../ui/ErrorPages.jsx';
 import { RouteErrorBoundary } from '../ErrorBoundary.jsx';
@@ -18,6 +21,8 @@ export default function Layout() {
   const { pathname, search } = useLocation();
   useEffect(() => { rememberReferral(search); }, [search]); // lien de parrainage : /?parrain=CODE
   const { t } = useI18n();
+  const features = useContent().features ?? {};
+  usePageTransitions(features.animations !== false); // option « Animations douces »
   const isHome = /^\/(en\/?)?$/.test(pathname); // l'accueil a déjà ses vagues (avant la dernière bande)
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -42,6 +47,7 @@ export default function Layout() {
       <Footer />
       <CartDrawer />
       <CookieBanner />
+      {features.seasonal && <SeasonalDecor />}
     </>
   );
 }

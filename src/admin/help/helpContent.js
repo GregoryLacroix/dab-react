@@ -75,6 +75,21 @@ export const HELP = [
         ],
       },
       {
+        id: 'site-plaisir',
+        title: 'Animations, couleurs, taille réelle, saisons et vitrine',
+        blocks: [
+          { p: 'Cinq options du site, chacune avec sa case dans **Options du site** :' },
+          { list: [
+            '**Animations douces** (activée) : en touchant un galet dans la boutique, sa photo s’agrandit jusqu’à la fiche produit, et les pages s’enchaînent en fondu. « Ajouter au panier » fait voler une miniature du galet jusqu’au panier, qui rebondit. Rien ne bouge chez les visiteurs qui ont demandé moins d’animations dans leur téléphone.',
+            '**Filtre par couleur** (activé) : des pastilles (Bleu, Turquoise, Rouge…) sous les catégories de la boutique. Les couleurs sont lues automatiquement sur la **photo principale** à chaque enregistrement d’un produit. Si un galet est mal classé, choisissez une photo principale où le galet remplit bien l’image, puis enregistrez. Les pastilles n’apparaissent qu’à partir de deux couleurs différentes.',
+            '**Taille réelle** (activée) : sur la fiche, le galet est dessiné à l’échelle à côté d’une pièce de 2 €, d’après sa largeur et sa hauteur (à renseigner dans la fiche produit, sinon rien ne s’affiche).',
+            '**Touche de saison** (désactivée par défaut) : quelques flocons du 1er décembre au 10 janvier, des pétales du 20 mars au 31 mai, des feuilles du 1er octobre au 20 novembre. Rien en été.',
+            '**Mode vitrine** (activé) : ouvrez **lesgaletsdambre.com/vitrine** sur une tablette posée sur votre stand, touchez « Plein écran ». Vos créations disponibles (et vos fresques) défilent toutes les 7 secondes avec leur prix, et un grand QR code mène au site. L’écran reste allumé tant que la page est ouverte (tablette branchée de préférence). Ajoutez **?prix=0** à l’adresse pour cacher les prix, **?fresques=0** pour ne montrer que les galets.',
+          ] },
+          { note: 'Après la mise en ligne du filtre par couleur, lancez une fois sur le serveur : php bin/console app:products:colors --env=prod (il analyse les produits déjà existants).' },
+        ],
+      },
+      {
         id: 'vacances',
         title: 'Mode vacances',
         pages: ['/admin/vacances'],

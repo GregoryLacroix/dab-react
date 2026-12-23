@@ -17,7 +17,9 @@ import { isCustomizable } from '../services/custom.js';
 import { api } from '../services/api.js';
 import useSeo, { SITE_URL, absoluteUrl } from '../services/seo.js';
 import useQuery from '../services/useQuery.js';
-import { cover } from '../store/store.js';
+import { cover, useContent } from '../store/store.js';
+import { flyToCart, productPreview } from '../services/motion.js';
+import RealSize from '../components/RealSize.jsx';
 import { useCart } from '../context/CartContext.jsx';
 import { useI18n } from '../i18n/I18nProvider.jsx';
 
@@ -40,7 +42,9 @@ export default function ProductView() {
   const [custom, setCustom] = useState({ name: '', color: '', theme: '', note: '' }); // options choisies pour une pièce personnalisable
   const [customErrors, setCustomErrors] = useState({});
   useEffect(() => { setCustom({ name: '', color: '' }); setCustomErrors({}); }, [id]); // autre produit : on repart de zéro
-  const { data: raw, error, loading, reload } = useQuery(() => api.products.get(id), [id]);
+  const { data: fetched, error, loading, reload } = useQuery(() => api.products.get(id), [id]);
+  // Déjà vu dans la boutique : affiché tout de suite (transition fluide), remplacé par la réponse de l'API dès qu'elle arrive
+  const raw = fetched ?? (error ? null : productPreview(id));
   const product = raw ? loc(raw) : raw; // textes traduits si l'API les fournit
   // Avis publiés (note moyenne pour les moteurs de recherche, liste sous la fiche) : un échec n'empêche pas d'afficher le produit
   const reviewsQ = useQuery(() => api.reviews.list(id), [id]);
@@ -76,8 +80,14 @@ export default function ProductView() {
   } : { title: error?.status === 404 ? t('pview.seoNotFound') : t('pview.seoProduct'), noindex: true });
 
   // Ajout au panier : une pièce personnalisable exige d'abord les options demandées
-  const addToCart = () => {
-    if (!isCustomizable(raw)) return add(raw);
+  const features = useContent().features ?? {};
+  const animations = features.animations !== false;
+  const photoEl = () => document.querySelector('.pview .carousel__slide img.pimg');
+  const addToCart = async () => {
+    if (!isCustomizable(raw)) {
+      if (animations) await flyToCart(photoEl());
+      return add(raw);
+    }
     const errs = {};
     const name = custom.name.trim();
     if (raw.customName && !name) errs.name = t('custom.errName');
@@ -85,6 +95,7 @@ export default function ProductView() {
     if (raw.mystery && !custom.theme) errs.theme = t('mystery.errTheme');
     setCustomErrors(errs);
     if (Object.keys(errs).length) return undefined;
+    if (animations) await flyToCart(photoEl());
     return add(raw, {
       name: raw.customName ? name : null, color: raw.customColors?.length > 0 ? custom.color : null,
       ...(raw.mystery ? { theme: custom.theme, note: custom.note.trim() || null } : {}),
@@ -115,6 +126,7 @@ export default function ProductView() {
               {specs.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
             </dl>
           )}
+          {features.realSize !== false && <RealSize product={product} />}
           {soldOut(product)
             ? <>
                 <p className="notice" role="status"><strong>{t('product.soldOut')}</strong> — {t('product.soldOutText')}</p>

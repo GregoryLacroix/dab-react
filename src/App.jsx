@@ -52,6 +52,7 @@ const NotFound = lazy(() => import('./pages/NotFound.jsx'));
 const ServerError = lazy(() => import('./pages/ServerError.jsx'));
 // Le back-office (et Tailwind) ne se charge que si on visite /admin
 const ImageDiag = lazy(() => import('./pages/ImageDiag.jsx'));
+const Showcase = lazy(() => import('./pages/Showcase.jsx')); // mode vitrine : plein écran, sans menu ni pied de page
 const AdminRoutes = lazy(() => import('./admin/AdminRoutes.jsx'));
 
 // Chaque page existe en français (/produits) et en anglais (/en/shop) : les adresses viennent de i18n/routes.js
@@ -87,6 +88,7 @@ export default function App() {
       <Routes>
         <Route path="/admin/*" element={<Suspense fallback={<PageLoader />}><AdminRoutes /></Suspense>} />
         <Route path="/diag-images" element={<Suspense fallback={<PageLoader />}><ImageDiag /></Suspense>} />
+        <Route path="/vitrine" element={<Suspense fallback={<PageLoader />}><Showcase /></Suspense>} />
         <Route element={<Gate />}>
           {ROUTES.flatMap((r) => LANGS.map((lang) => <Route key={`${r.key}-${lang}`} path={r[lang]} element={PAGES[r.key]} />))}
           <Route path="*" element={<NotFound />} />

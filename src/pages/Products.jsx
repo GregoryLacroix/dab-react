@@ -7,7 +7,8 @@ import { ProductSkeleton, Spinner } from '../components/ui/Loaders.jsx';
 import { ServerErrorView } from '../components/ui/ErrorPages.jsx';
 import { api } from '../services/api.js';
 import useSeo from '../services/seo.js';
-import { useCategories } from '../store/store.js';
+import { useCategories, useContent } from '../store/store.js';
+import useQuery from '../services/useQuery.js';
 import { useI18n } from '../i18n/I18nProvider.jsx';
 
 const PAGE = 6; // produits demandés à l'API à chaque lot (scroll infini)
@@ -22,6 +23,10 @@ export default function Products() {
   const [q, setQ] = useState(params.get('q') ?? '');             // valeur envoyée à l'API (après une courte pause de frappe)
   const [sort, setSort] = useState('');
   const [available, setAvailable] = useState(false);
+  const [color, setColor] = useState(params.get('couleur') ?? params.get('color') ?? ''); // filtre par couleur (option « colorFilter »)
+  const colorFilter = useContent().features?.colorFilter !== false;
+  const colorsQ = useQuery(() => (colorFilter ? api.products.colors() : Promise.resolve({ data: [] })), [colorFilter]);
+  const colorChips = colorsQ.data?.data ?? [];
   const [page, setPage] = useState(1);
   const [items, setItems] = useState([]);
   const [meta, setMeta] = useState(null);
@@ -37,7 +42,7 @@ export default function Products() {
 
   const restart = () => { setPage(1); setItems([]); setMeta(null); };
   const reset = (id) => { setCat(id); restart(); };
-  const filtered = q !== '' || sort !== '' || available;
+  const filtered = q !== '' || sort !== '' || available || color !== '';
   // La recherche part 350 ms après la dernière frappe
   useEffect(() => {
     const v = qInput.trim();
@@ -45,14 +50,14 @@ export default function Products() {
     const id = setTimeout(() => { setQ(v); restart(); }, 350);
     return () => clearTimeout(id);
   }, [qInput]); // eslint-disable-line react-hooks/exhaustive-deps
-  const clearFilters = () => { setQInput(''); setQ(''); setSort(''); setAvailable(false); restart(); };
+  const clearFilters = () => { setQInput(''); setQ(''); setSort(''); setAvailable(false); setColor(''); restart(); };
   useEffect(() => { reset(wanted); }, [wanted]);
 
   // Charge une page de produits ; les suivantes s'ajoutent à la liste
   useEffect(() => {
     let alive = true;
     setStatus({ loading: true, error: null });
-    api.products.list({ category: cat === 'tous' ? undefined : cat, q: q || undefined, sort: sort || undefined, available: available ? 1 : undefined, page, perPage: PAGE }).then(
+    api.products.list({ category: cat === 'tous' ? undefined : cat, q: q || undefined, sort: sort || undefined, available: available ? 1 : undefined, color: color || undefined, page, perPage: PAGE }).then(
       (res) => {
         if (!alive) return;
         setItems((prev) => (page === 1 ? res.data : [...prev, ...res.data]));
@@ -62,7 +67,7 @@ export default function Products() {
       (error) => { if (alive) setStatus({ loading: false, error }); }
     );
     return () => { alive = false; };
-  }, [cat, q, sort, available, page, tick]);
+  }, [cat, q, sort, available, color, page, tick]);
 
   const hasMore = meta !== null && page < meta.pageCount;
 
@@ -88,6 +93,17 @@ export default function Products() {
               aria-pressed={cat === c.id} onClick={() => reset(c.id)}>{c.name}</button>
           ))}
         </div>
+
+        {colorFilter && colorChips.length > 1 && (
+          <div className="color-filter" role="group" aria-label={t('shop.colors')}>
+            {colorChips.map((c) => (
+              <button key={c.key} type="button" className={`color-chip color-chip--${c.key} ${color === c.key ? 'is-active' : ''}`} aria-pressed={color === c.key}
+                title={`${t(`color.${c.key}`)} (${c.count})`} onClick={() => { setColor(color === c.key ? '' : c.key); restart(); }}>
+                <span className="color-chip__dot" aria-hidden="true" /><span className="color-chip__label">{t(`color.${c.key}`)}</span>
+              </button>
+            ))}
+          </div>
+        )}
 
         <div className="shop-tools">
           <label className="shop-tools__search">

@@ -693,3 +693,46 @@
   p { max-width: none; margin: 0 auto; padding: .6rem 1rem; text-align: center; font-size: .95rem; line-height: 1.4; } }
 .notice--vacation { background: #e8f1f6; border-color: #c9dce6; color: #12384a; margin-bottom: 1rem; }
 @media print { .vacation-banner { display: none !important; } }
+
+// Taille réelle (fiche produit) : le galet à l'échelle d'une pièce de 2 €
+.real-size { margin: 1.2rem 0 1.4rem; padding: .9rem 1rem; border: 1px dashed $sand-400; border-radius: $radius; background: $surface-soft;
+  svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+  figcaption { margin-top: .5rem; font-size: .88rem; color: $stone-700; text-align: center; } }
+
+// Filtre par couleur (boutique) : pastilles rondes avec leur nom
+.color-filter { display: flex; flex-wrap: wrap; gap: .5rem; margin: .9rem 0 .2rem; }
+.color-chip { display: inline-flex; align-items: center; gap: .45rem; padding: .3rem .75rem .3rem .35rem; border: 1px solid $sand-400; border-radius: 99px;
+  background: $surface-soft; color: $ink; font: 500 .9rem $font-body; cursor: pointer; transition: border-color .15s, box-shadow .15s;
+  &:hover { border-color: $ink; }
+  &.is-active { border-color: $ink; box-shadow: 0 0 0 2px $ink inset; font-weight: 600; }
+  &__dot { width: 1.25rem; height: 1.25rem; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .15); background: var(--chip); }
+  &--rouge { --chip: #d23a32; } &--orange { --chip: #ec8a2f; } &--jaune { --chip: #ecc634; } &--vert { --chip: #3f9a4f; }
+  &--turquoise { --chip: #2fb3a6; } &--bleu { --chip: #2f66c4; } &--violet { --chip: #8a4fc0; } &--rose { --chip: #ef8fb1; }
+  &--noir { --chip: #1f1b16; } &--blanc { --chip: #ffffff; } }
+@media (max-width: 640px) { .color-filter { flex-wrap: nowrap; overflow-x: auto; padding-bottom: .3rem; scrollbar-width: none; }
+  .color-chip { flex: none; } }
+
+// Mode vitrine (/vitrine) : plein écran sombre, photo floutée en fond, nette au centre, QR code en coin
+.vitrine { position: fixed; inset: 0; overflow: hidden; background: #14110e; color: #fff; font-family: $font-body; cursor: default;
+  &.is-idle { cursor: none; .vitrine__controls { opacity: 0; pointer-events: none; } }
+  &--off, .vitrine__empty { display: grid; place-items: center; height: 100%; margin: 0; font-size: 1.2rem; text-align: center; padding: 2rem; }
+  &__slide { position: absolute; inset: 0; margin: 0; opacity: 0; transition: opacity 1.2s ease;
+    &.is-active { opacity: 1; .vitrine__img { animation: vitrine-zoom 7.5s ease-out both; } } }
+  &__bg { position: absolute; inset: -5%; width: 110%; height: 110%; object-fit: cover; filter: blur(40px) brightness(.45) saturate(1.2); }
+  &__img { position: absolute; inset: 6vh 8vw 16vh; width: calc(100% - 16vw); height: calc(100% - 22vh); object-fit: contain;
+    filter: drop-shadow(0 30px 40px rgba(0, 0, 0, .5)); }
+  &__caption { position: absolute; left: 4vw; bottom: 4vh; display: grid; gap: .3rem; max-width: 60vw; text-shadow: 0 2px 12px rgba(0, 0, 0, .6); }
+  &__title { font: 400 clamp(1.8rem, 4.2vw, 3.6rem)/1.1 $font-display; }
+  &__price { font-size: clamp(1.2rem, 2.4vw, 2rem); font-weight: 600; }
+  &__tag { font-size: clamp(1rem, 2vw, 1.5rem); opacity: .85; }
+  &__qr { position: absolute; right: 3vw; bottom: 3vh; display: grid; justify-items: center; gap: .5rem; padding: .9rem; border-radius: 18px;
+    background: rgba(255, 255, 255, .96); color: #1f1b16; text-align: center; box-shadow: 0 20px 40px -18px rgba(0, 0, 0, .7);
+    img { width: clamp(110px, 16vw, 200px); height: auto; image-rendering: pixelated; }
+    p { display: grid; gap: .1rem; margin: 0; max-width: none; font-size: clamp(.8rem, 1.3vw, 1rem); span { font-weight: 600; } } }
+  &__brand { position: absolute; top: 3vh; left: 4vw; font: 400 clamp(1.3rem, 2.6vw, 2.2rem) $font-display; opacity: .9; text-shadow: 0 2px 10px rgba(0, 0, 0, .5); }
+  &__controls { position: absolute; top: 3vh; right: 3vw; display: flex; gap: .5rem; transition: opacity .4s;
+    button { min-height: 2.75rem; padding: .5rem 1rem; border: 1px solid rgba(255, 255, 255, .5); border-radius: 99px; background: rgba(0, 0, 0, .35);
+      color: #fff; font: 600 .95rem $font-body; cursor: pointer; backdrop-filter: blur(6px); } } }
+@keyframes vitrine-zoom { from { transform: scale(1); } to { transform: scale(1.05); } }
+@media (prefers-reduced-motion: reduce) { .vitrine__slide.is-active .vitrine__img { animation: none; } .vitrine__slide { transition: none; } }
+@media (orientation: portrait) { .vitrine__img { inset: 10vh 5vw 30vh; width: 90vw; height: 60vh; } .vitrine__caption { max-width: 90vw; bottom: 22vh; } }

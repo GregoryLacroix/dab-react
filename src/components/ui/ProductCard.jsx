@@ -8,6 +8,8 @@ import { cover } from '../../store/store.js';
 import FavoriteButton from '../FavoriteButton.jsx';
 import { isCustomizable } from '../../services/custom.js';
 import { useI18n } from '../../i18n/I18nProvider.jsx';
+import { useContent } from '../../store/store.js';
+import { flyToCart, rememberProduct } from '../../services/motion.js';
 
 export default function ProductCard({ product: raw }) {
   const { t, l, loc, money } = useI18n();
@@ -17,6 +19,12 @@ export default function ProductCard({ product: raw }) {
   const img = cover(product);
   const second = product.images?.[1]?.src; // 2e photo : apparaît au survol (souris uniquement), chargée seulement au premier survol
   const [peek, setPeek] = useState(false);
+  const animations = useContent().features?.animations !== false;
+  rememberProduct(raw); // la fiche pourra s'afficher tout de suite au clic
+  const addWithFlight = async () => {
+    if (animations) await flyToCart(ref.current?.querySelector('.pcard__media img'));
+    add(raw);
+  };
 
   // Inclinaison 3D qui suit la souris (souris uniquement, pas au toucher)
   const move = (e) => {
@@ -48,7 +56,7 @@ export default function ProductCard({ product: raw }) {
           ? <span className="pcard__status">{t('product.soldOutNote')}</span>
           : isCustomizable(raw)
             ? <Button variant="ghost" to={l(`/produits/${product.id}`)}>{raw.mystery ? t('mystery.cta') : t('custom.cta')}</Button>
-            : <Button variant="ghost" onClick={() => add(raw)}>{t('product.add')}</Button>}
+            : <Button variant="ghost" onClick={addWithFlight}>{t('product.add')}</Button>}
       </div>
     </article>
   );
