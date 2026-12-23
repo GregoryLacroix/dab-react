@@ -70,7 +70,7 @@ export default function OptionsAdmin() {
       <p className="mb-6 min-h-[1.25rem] text-sm font-medium text-emerald-800" role="status">{done}</p>
       {error && <div className="mb-4"><ErrorBox error={error} /></div>}
 
-      <div className="grid gap-6">
+      <div className="grid min-w-0 gap-6 [&>*]:min-w-0">
         <AppNotifications />
         <IdleSetting />
         {GROUPS.map(([group, items]) => (
@@ -80,18 +80,18 @@ export default function OptionsAdmin() {
               {items.map(([key, label, desc, to]) => {
                 const on = isOn(key);
                 return (
-                  <li key={key} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
+                  <li key={key} className="grid gap-1 py-3 sm:flex sm:items-center sm:gap-4">
                     <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-3">
                       <input type="checkbox" className="mt-1 h-5 w-5 shrink-0" checked={on} disabled={busy !== null} onChange={(e) => toggle(key, label, e.target.checked)} />
                       <span className="min-w-0">
                         <span className="font-semibold">{label}</span>
-                        <span className={`ml-2 rounded-full px-2 py-0.5 align-middle text-xs font-semibold ${on ? 'bg-emerald-100 text-emerald-900' : 'bg-sand-200 text-black/70'}`}>
+                        <span className={`ml-2 inline-block whitespace-nowrap rounded-full px-2 py-0.5 align-middle text-xs font-semibold ${on ? 'bg-emerald-100 text-emerald-900' : 'bg-sand-200 text-black/70'}`}>
                           {busy === key ? 'Enregistrement…' : on ? 'En ligne' : 'Désactivé'}
                         </span>
                         <span className="block text-sm text-black/70">{desc}</span>
                       </span>
                     </label>
-                    <Link to={to} className="whitespace-nowrap text-sm font-medium underline">Réglages →</Link>
+                    <Link to={to} className="ml-8 justify-self-start whitespace-nowrap text-sm font-medium underline sm:ml-0">Réglages →</Link>
                   </li>
                 );
               })}
