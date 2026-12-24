@@ -52,6 +52,7 @@ import AccountingAdmin from './pages/AccountingAdmin.jsx';
 import ProductionBoard from './pages/ProductionBoard.jsx';
 import VacationAdmin from './pages/VacationAdmin.jsx';
 import HiddenPebbleAdmin from './pages/HiddenPebbleAdmin.jsx';
+import RicochetAdmin from './pages/RicochetAdmin.jsx';
 
 export default function AdminRoutes() {
   // Le back-office reste toujours en thème clair
@@ -89,6 +90,7 @@ export default function AdminRoutes() {
           <Route path="production" element={<ProductionBoard />} />
           <Route path="vacances" element={<VacationAdmin />} />
           <Route path="galet-cache" element={<HiddenPebbleAdmin />} />
+          <Route path="ricochets" element={<RicochetAdmin />} />
           <Route path="trouveur-cadeau" element={<GiftFinderAdmin />} />
           <Route path="carnets" element={<ProgressAdmin />} />
           <Route path="galet-mystere" element={<MysteryAdmin />} />

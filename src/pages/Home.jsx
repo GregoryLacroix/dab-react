@@ -11,6 +11,7 @@ import Announcement from '../components/ui/Announcement.jsx';
 import NextMarket from '../components/NextMarket.jsx';
 import PollTeaser from '../components/PollTeaser.jsx';
 import HiddenPebbleTeaser from '../components/HiddenPebbleTeaser.jsx';
+import RicochetTeaser from '../components/RicochetTeaser.jsx';
 import GiftFinderTeaser from '../components/GiftFinderTeaser.jsx';
 import PebbleOfMonth from '../components/PebbleOfMonth.jsx';
 import { homeSections } from '../services/defaultContent.js';
@@ -75,6 +76,7 @@ export default function Home() {
     ),
     poll: <PollTeaser />,
     hiddenPebble: <HiddenPebbleTeaser />,
+    ricochet: <RicochetTeaser />,
     giftFinder: <GiftFinderTeaser />,
     paintStory: <PaintStory steps={story} view={storyView} />,
     photos: <HomePhotos />,

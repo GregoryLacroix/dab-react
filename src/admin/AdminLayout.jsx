@@ -25,7 +25,7 @@ const GROUPS = [
     ['/admin/ateliers', 'Ateliers'], ['/admin/agenda', 'Agenda des marchés'], ['/admin/realisations', 'Réalisations'],
   ] },
   { id: 'community', title: 'Communauté', links: [
-    ['/admin/avis', 'Avis clients'], ['/admin/photos-clients', 'Photos clients'], ['/admin/galets-voyageurs', 'Galets voyageurs'], ['/admin/collection', 'Ma collection'], ['/admin/vote', 'Vote du prochain motif'], ['/admin/galet-cache', 'Galet caché'], ['/admin/parrainage', 'Parrainage'], ['/admin/rappels', 'Rappel des dates'], ['/admin/newsletter', 'Newsletter'],
+    ['/admin/avis', 'Avis clients'], ['/admin/photos-clients', 'Photos clients'], ['/admin/galets-voyageurs', 'Galets voyageurs'], ['/admin/collection', 'Ma collection'], ['/admin/vote', 'Vote du prochain motif'], ['/admin/galet-cache', 'Galet caché'], ['/admin/ricochets', 'Défi ricochets'], ['/admin/parrainage', 'Parrainage'], ['/admin/rappels', 'Rappel des dates'], ['/admin/newsletter', 'Newsletter'],
   ] },
   { id: 'site', title: 'Site', links: [
     ['/admin/options', 'Options du site'], ['/admin/vacances', 'Mode vacances'], ['/admin/contenu', 'Contenu du site'], ['/admin/accueil', 'Page d’accueil'], ['/admin/slider', 'Slider d’accueil'], ['/admin/blog', 'Blog'], ['/admin/faq', 'FAQ'], ['/admin/journal', 'Journal d’activité'],

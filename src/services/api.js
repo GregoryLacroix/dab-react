@@ -316,6 +316,12 @@ export const api = {
     moderate: (id, body) => request(`/api/admin/travelers/sightings/${id}`, { method: 'PATCH', body }),
     removeSighting: (id) => request(`/api/admin/travelers/sightings/${id}`, { method: 'DELETE' }),
   },
+  ricochet: {
+    info: () => request('/api/ricochet'),                                                          // { enabled, month, leaderboard, mine, lastMonth, … }
+    throw: (power) => request('/api/ricochet/throw', { method: 'POST', body: { power } }),          // { skips, best, rank, throwsLeft, record }
+    admin: () => request('/api/admin/ricochet'),                                                   // { enabled, settings, month, leaderboard, winners }
+    resend: (month, rank) => request('/api/admin/ricochet/resend', { method: 'POST', body: { month, rank } }), // { sent, email, error }
+  },
   hiddenPebble: {
     info: () => request('/api/hidden-pebble'),                                                     // { enabled, winners, amount, minOrder, remaining, weekEnds, hint, mine }
     here: (page, id) => request('/api/hidden-pebble/here', { query: id ? { page, id } : { page } }), // { here, x, y, token, remaining }

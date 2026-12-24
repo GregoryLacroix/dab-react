@@ -36,7 +36,11 @@ function buildPath(width, power, skips) {
   return arcs;
 }
 
-export default function Ricochets() {
+// Props (toutes facultatives) :
+// - onThrow(power) → Promise<{ skips } | null> : lancer calculé par le serveur (défi du mois) ; null ou erreur → lancer libre local
+// - onResult(skips, info) : appelé quand le galet a coulé (info = réponse du serveur, ou null en jeu libre)
+// - title, hint, footer : textes et contenu propres à la page ; localBest : afficher le record du navigateur (jeu libre)
+export default function Ricochets({ onThrow = null, onResult = null, title = null, hint = null, footer = null, localBest = true, headingLevel = 2 } = {}) {
   const { t } = useI18n();
   const { theme } = useTheme();
   const canvas = useRef(null);
@@ -48,6 +52,11 @@ export default function Ricochets() {
   const [result, setResult] = useState(null);
   const [best, setBest] = useState(readBest);
   const [record, setRecord] = useState(false);
+  const info = useRef(null);            // réponse du serveur pour le lancer en cours
+  const resultCb = useRef(onResult);
+  const localBestRef = useRef(localBest);
+  localBestRef.current = localBest;
+  resultCb.current = onResult;
 
   const draw = useCallback(() => {
     const c = canvas.current;
@@ -159,9 +168,14 @@ export default function Ricochets() {
           s.phase = 'sunk';
           const n = s.count;
           setResult(n);
-          setRecord(n > readBest());
           setPhase('done');
-          if (n > readBest()) { try { localStorage.setItem(BEST_KEY, String(n)); } catch { /* stockage indisponible */ } setBest(n); }
+          if (info.current) setRecord(!!info.current.record); // défi : record du mois, décidé par le serveur
+          else if (!localBestRef.current) setRecord(false); // entraînement d'un joueur du défi : pas de « record » local trompeur
+          else {
+            setRecord(n > readBest());
+            if (n > readBest()) { try { localStorage.setItem(BEST_KEY, String(n)); } catch { /* stockage indisponible */ } setBest(n); }
+          }
+          resultCb.current?.(n, info.current);
         }
       }
     }
@@ -183,18 +197,30 @@ export default function Ricochets() {
 
   const press = () => {
     const s = state.current;
-    if (s.phase === 'charging' || s.phase === 'flying') return;
+    if (s.phase === 'charging' || s.phase === 'flying' || s.phase === 'waiting') return;
     Object.assign(s, { phase: 'charging', t0: performance.now(), power: 0, pebble: null, count: 0 });
     setPhase('charging'); setResult(null); setRecord(false);
     kick();
   };
-  const release = () => {
+  const fly = (power, skips) => {
     const s = state.current;
-    if (s.phase !== 'charging') return;
-    const skips = skipsFor(s.power);
-    Object.assign(s, { phase: 'flying', arcs: buildPath(canvas.current.clientWidth, s.power, skips), arcIndex: 0, arcT: 0, last: performance.now() });
+    if (!canvas.current) return; // page quittée pendant la réponse du serveur
+    Object.assign(s, { phase: 'flying', arcs: buildPath(canvas.current.clientWidth, power, skips), arcIndex: 0, arcT: 0, last: performance.now() });
     setPhase('flying');
     kick();
+  };
+  const release = async () => {
+    const s = state.current;
+    if (s.phase !== 'charging') return;
+    const power = s.power;
+    info.current = null;
+    if (!onThrow) { fly(power, skipsFor(power)); return; }
+    s.phase = 'waiting'; // jauge figée le temps de la réponse du serveur
+    setPhase('waiting');
+    let answer = null;
+    try { answer = await onThrow(power); } catch { answer = null; }
+    info.current = answer;
+    fly(power, answer ? answer.skips : skipsFor(power));
   };
   const key = (e) => {
     if (e.key !== ' ' && e.key !== 'Enter') return;
@@ -206,21 +232,22 @@ export default function Ricochets() {
   const message = result === null ? null : result === 0 ? t('ricochet.plouf') : t('ricochet.result', { count: result });
   return (
     <section className="ricochet" aria-labelledby="ricochet-title">
-      <h2 id="ricochet-title">{t('ricochet.title')}</h2>
-      <p className="ricochet__hint">{t('ricochet.hint')}</p>
+      {headingLevel === 2 ? <h2 id="ricochet-title">{title ?? t('ricochet.title')}</h2> : <h3 id="ricochet-title">{title ?? t('ricochet.title')}</h3>}
+      <p className="ricochet__hint">{hint ?? t('ricochet.hint')}</p>
       <canvas ref={canvas} className="ricochet__lake" height={H} aria-hidden="true"
         onPointerDown={(e) => { try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* sans capture */ } press(); }} onPointerUp={release} onPointerCancel={release}
         onContextMenu={(e) => e.preventDefault()} />
       <div className="ricochet__bar">
         <button type="button" className="btn btn--ghost ricochet__btn" onPointerDown={press} onPointerUp={release} onPointerLeave={release}
           onContextMenu={(e) => e.preventDefault()} onKeyDown={key} onKeyUp={key} aria-pressed={phase === 'charging'}>
-          {phase === 'charging' ? t('ricochet.release') : t('ricochet.throw')}
+          {phase === 'charging' ? t('ricochet.release') : phase === 'waiting' ? '…' : t('ricochet.throw')}
         </button>
         <p className="ricochet__score" role="status" aria-live="polite">
           {message && <strong>{message}{record ? ` ${t('ricochet.record')}` : ''}</strong>}
-          {best > 0 && <span>{t('ricochet.best', { count: best })}</span>}
+          {localBest && best > 0 && <span>{t('ricochet.best', { count: best })}</span>}
         </p>
       </div>
+      {footer}
     </section>
   );
 }

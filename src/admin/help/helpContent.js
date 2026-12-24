@@ -625,6 +625,29 @@ export const HELP = [
         ],
       },
       {
+        id: 'defi-ricochets',
+        title: 'Défi ricochets du mois',
+        pages: ['/admin/ricochets'],
+        blocks: [
+          { p: 'Un concours mensuel : sur la page « Défi ricochets », les clients connectés font ricocher un galet. Leur meilleur lancer du mois compte au classement ; le 1er du mois suivant, les meilleurs reçoivent automatiquement un bon d’achat par e-mail.' },
+          { h: 'Mettre en route' },
+          { steps: [
+            'Cochez **Activer le défi ricochets du mois**.',
+            'Réglez le nombre de **gagnants par mois** (1 par défaut), le **bon d’achat** (10 €), le **minimum d’articles** (25 €), sa **validité** (30 jours) et les **lancers comptés par jour** (10).',
+            '**Enregistrer**. La page « Défi ricochets » (lien en pied de page), un encart sur l’accueil (Site → Page d’accueil pour le déplacer ou le masquer) et un lien sous le jeu de la page 404 apparaissent.',
+          ] },
+          { h: 'Pourquoi on ne peut pas tricher facilement' },
+          { list: [
+            'Le navigateur envoie seulement la force du lancer ; c’est le serveur qui calcule le nombre de ricochets, avec une part de hasard. Impossible d’envoyer « 50 ricochets ».',
+            'Seuls les lancers des comptes connectés comptent, dans la limite du nombre par jour, avec au moins 2 secondes entre deux lancers.',
+            'Le classement public montre seulement le prénom et l’initiale du nom.',
+          ] },
+          { h: 'Les gagnants' },
+          { p: 'Le 1er du mois, au premier passage sur le site, les bons du mois écoulé sont créés (vrais codes promo à usage unique, visibles aussi dans Codes promo & cartes cadeau) et envoyés par e-mail. À égalité, le premier à avoir atteint le score gagne. **Renvoyer l’e-mail** renvoie tout de suite le bon et affiche le résultat.' },
+          { note: 'Les visiteurs non connectés peuvent jouer en mode entraînement : leurs lancers ne comptent pas. Budget maximal : gagnants × montant par mois.' },
+        ],
+      },
+      {
         id: 'parrainage',
         title: 'Parrainage',
         pages: ['/admin/parrainage'],

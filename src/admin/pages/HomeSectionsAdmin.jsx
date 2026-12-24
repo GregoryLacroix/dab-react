@@ -10,6 +10,7 @@ const INFO = {
   latest: ['🆕 Nouveautés', 'Les dernières créations (titre et nombre dans Contenu du site).'],
   poll: ['🗳️ Vote du prochain motif', 'Si l’option est activée : le vote en cours, ou le résultat du dernier vote pendant 45 jours.'],
   hiddenPebble: ['🔎 Galet caché', 'Si le jeu est activé : annonce le jeu, les bons restants de la semaine et mène à l’indice.'],
+  ricochet: ['🪨 Défi ricochets', 'Si le défi est activé : le défi du mois, le record en cours et un lien pour jouer.'],
   giftFinder: ['🎁 Trouveur de cadeau', 'Si l’option est activée.'],
   paintStory: ['🎨 Comment je peins un galet', 'Les étapes de création (Contenu du site).'],
   photos: ['📸 Vos galets chez vous', 'Si l’option est activée et qu’il y a au moins 3 photos en ligne.'],

@@ -34,6 +34,7 @@ const Traveler = lazy(() => import('./pages/Traveler.jsx'));
 const CertificatePage = lazy(() => import('./pages/Certificate.jsx'));
 const GiftFinder = lazy(() => import('./pages/GiftFinder.jsx'));
 const HiddenPebblePage = lazy(() => import('./pages/HiddenPebblePage.jsx'));
+const RicochetChallenge = lazy(() => import('./pages/RicochetChallenge.jsx'));
 const ProgressPage = lazy(() => import('./pages/Progress.jsx'));
 const GiftMessageWrite = lazy(() => import('./pages/GiftMessageWrite.jsx'));
 const GiftMessagePage = lazy(() => import('./pages/GiftMessage.jsx'));
@@ -58,7 +59,7 @@ const AdminRoutes = lazy(() => import('./admin/AdminRoutes.jsx'));
 
 // Chaque page existe en français (/produits) et en anglais (/en/shop) : les adresses viennent de i18n/routes.js
 const PAGES = {
-  home: <Home />, shop: <Products />, product: <ProductView />, cart: <Cart />, gallery: <Gallery />, tracking: <Tracking />, faq: <Faq />, about: <About />, giftCard: <GiftCard />, workshops: <Workshops />, workshop: <WorkshopView />, agenda: <Agenda />, blog: <Blog />, blogPost: <BlogPost />, customerPhotos: <CustomerPhotos />, travelers: <Travelers />, traveler: <Traveler />, certificate: <CertificatePage />, giftFinder: <GiftFinder />, hiddenPebble: <HiddenPebblePage />, progress: <ProgressPage />, giftMessageWrite: <GiftMessageWrite />, giftMessage: <GiftMessagePage />, poll: <PollPage />, withdrawal: <Withdrawal />, order: <OrderResult />, contact: <Contact />,
+  home: <Home />, shop: <Products />, product: <ProductView />, cart: <Cart />, gallery: <Gallery />, tracking: <Tracking />, faq: <Faq />, about: <About />, giftCard: <GiftCard />, workshops: <Workshops />, workshop: <WorkshopView />, agenda: <Agenda />, blog: <Blog />, blogPost: <BlogPost />, customerPhotos: <CustomerPhotos />, travelers: <Travelers />, traveler: <Traveler />, certificate: <CertificatePage />, giftFinder: <GiftFinder />, hiddenPebble: <HiddenPebblePage />, ricochetChallenge: <RicochetChallenge />, progress: <ProgressPage />, giftMessageWrite: <GiftMessageWrite />, giftMessage: <GiftMessagePage />, poll: <PollPage />, withdrawal: <Withdrawal />, order: <OrderResult />, contact: <Contact />,
   login: <Login />, oauth: <OAuthReturn />, twofactor: <TwoFactorVerify />, quote: <QuoteRequest />, quotePay: <QuotePay />, forgot: <ForgotPassword />, reset: <ResetPassword />, register: <Register />, account: <Account />, favorites: <Favorites />,
   legal: <LegalNotice />, privacy: <Privacy />, terms: <Terms />, error: <ServerError />,
 };

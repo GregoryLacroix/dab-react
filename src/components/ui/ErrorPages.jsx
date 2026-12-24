@@ -69,7 +69,8 @@ export const isChunkError = (e) => /dynamically imported module|Importing a modu
 /** Page 404 (adresse inconnue, produit supprimé…). compact : version réduite à l'intérieur d'une page. */
 export function NotFoundView({ title, text, compact = false }) {
   const { t, l } = useI18n();
-  const ricochet = useContent().features?.ricochet !== false;
+  const features = useContent().features ?? {};
+  const ricochet = features.ricochet !== false;
   const categories = useCategories();
   useSeo({ title: t('err.seoNotFound'), noindex: true });
   return (
@@ -89,7 +90,7 @@ export function NotFoundView({ title, text, compact = false }) {
         </nav>
       )}
       <p className="note">{t('err.question', {}, [(c) => <Link to={l('/contact')}>{c}</Link>])}</p>
-      {!compact && ricochet && <Ricochets />}
+      {!compact && ricochet && <Ricochets footer={features.ricochetChallenge ? <p className="ricochet__challenge"><Link to={l('/defi-ricochets')}>{t('rc.from404')} →</Link></p> : null} />}
     </section>
   );
 }

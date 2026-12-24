@@ -1,7 +1,7 @@
 // Textes affichés tant que l'API n'a pas répondu (ou si elle est injoignable).
 // Les vrais textes viennent de GET /api/content et se modifient dans le back-office.
 /** Blocs de la page d'accueil, dans l'ordre par défaut */
-export const HOME_SECTION_IDS = ['pebbleOfMonth', 'latest', 'poll', 'hiddenPebble', 'giftFinder', 'paintStory', 'photos', 'reviews', 'travelers', 'trust', 'nextMarket', 'band'];
+export const HOME_SECTION_IDS = ['pebbleOfMonth', 'latest', 'poll', 'hiddenPebble', 'ricochet', 'giftFinder', 'paintStory', 'photos', 'reviews', 'travelers', 'trust', 'nextMarket', 'band'];
 
 export const DEFAULT_CONTENT = {
   hero: {
@@ -40,8 +40,9 @@ export const DEFAULT_CONTENT = {
   // Galet de l'accueil : 'animation' (peinture au scroll) ou 'photos' (une photo par étape)
   storyView: { mode: 'animation', images: ['', '', ''] },
   // Fonctionnalités activables depuis le back-office
-  features: { quotes: true, workshops: true, realisations: true, agenda: false, blog: false, customerPhotos: false, referral: false, travelers: false, certificates: false, giftFinder: false, progress: false, mystery: false, reminders: false, monthlyPebble: false, muralSimulator: false, giftMessages: false, collection: false, polls: false, vacation: false, animations: true, seasonal: false, realSize: true, colorFilter: true, showcase: true, reviewsAutoplay: true, stickyBuy: true, recentlyViewed: true, heroInteractive: true, quickView: true, ricochet: true, hiddenPebble: false },
+  features: { quotes: true, workshops: true, realisations: true, agenda: false, blog: false, customerPhotos: false, referral: false, travelers: false, certificates: false, giftFinder: false, progress: false, mystery: false, reminders: false, monthlyPebble: false, muralSimulator: false, giftMessages: false, collection: false, polls: false, vacation: false, animations: true, seasonal: false, realSize: true, colorFilter: true, showcase: true, reviewsAutoplay: true, stickyBuy: true, recentlyViewed: true, heroInteractive: true, quickView: true, ricochet: true, hiddenPebble: false, ricochetChallenge: false },
   hiddenPebble: { winners: 5, amount: 5, minOrder: 25, validDays: 30, page: 'auto' }, // galet caché : gagnants par semaine, bon, minimum, validité, cachette
+  ricochetChallenge: { winners: 1, amount: 10, minOrder: 25, validDays: 30, dailyThrows: 10 }, // défi ricochets : gagnants du mois, bon, minimum, validité, lancers comptés par jour
   seasonMode: 'auto', // touche de saison : « auto » = selon la date, ou winter / spring / autumn
   muralSimulator: { intro: '', introEn: '', motifs: [] },
   reminders: { intro: '', introEn: '' },

@@ -43,6 +43,7 @@ try {
     }
     if (features.giftFinder) paths.push('/trouver-un-cadeau'); // trouveur de cadeau activé
     if (features.hiddenPebble) paths.push('/galet-cache'); // jeu du galet caché activé
+    if (features.ricochetChallenge) paths.push('/defi-ricochets'); // défi ricochets activé
   } catch { /* contenu indisponible : liste par défaut */ }
   // Blog : liste et articles publiés, si le blog est activé
   try {
