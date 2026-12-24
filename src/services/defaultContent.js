@@ -1,7 +1,7 @@
 // Textes affichés tant que l'API n'a pas répondu (ou si elle est injoignable).
 // Les vrais textes viennent de GET /api/content et se modifient dans le back-office.
 /** Blocs de la page d'accueil, dans l'ordre par défaut */
-export const HOME_SECTION_IDS = ['pebbleOfMonth', 'latest', 'poll', 'giftFinder', 'paintStory', 'photos', 'reviews', 'travelers', 'trust', 'nextMarket', 'band'];
+export const HOME_SECTION_IDS = ['pebbleOfMonth', 'latest', 'poll', 'hiddenPebble', 'giftFinder', 'paintStory', 'photos', 'reviews', 'travelers', 'trust', 'nextMarket', 'band'];
 
 export const DEFAULT_CONTENT = {
   hero: {

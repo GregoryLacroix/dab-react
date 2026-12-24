@@ -614,7 +614,7 @@ export const HELP = [
             'Cochez **Activer le jeu du galet caché**.',
             'Réglez le nombre de **gagnants par semaine** (5 par défaut), le **montant du bon** (5 €), le **minimum d’articles** pour l’utiliser (25 €) et sa **validité** (30 jours).',
             '**Cachette** : laissez « Tirée au sort chaque semaine » (conseillé). Vous pouvez aussi imposer une page, par exemple pour mettre en avant les cartes cadeaux.',
-            '**Enregistrer**. La page « Le galet caché » (lien en pied de page) explique le jeu, donne l’indice de la semaine et le règlement.',
+            '**Enregistrer**. La page « Le galet caché » (lien en pied de page) explique le jeu, donne l’indice de la semaine et le règlement. Sur l’accueil, un encart « Jeu de la semaine » annonce le jeu et les bons restants (Site → Page d’accueil pour le déplacer ou le masquer).',
           ] },
           { p: 'L’indice est automatique : le nom de la page (« Il se cache dans la boutique… ») ou, pour une fiche produit, l’initiale du galet. Le jeu consiste à repérer le mini galet sur la page : il frémit de temps en temps.' },
           { p: 'Le tirage est fait par le serveur : la réponse n’est pas dans le code du site. La carte « Cette semaine » vous montre où il est, avec un lien pour aller le voir.' },
