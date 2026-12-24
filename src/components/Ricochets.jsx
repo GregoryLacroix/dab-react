@@ -231,6 +231,9 @@ export default function Ricochets({ onThrow = null, onResult = null, title = nul
     info.current = answer;
     fly(power, answer ? answer.skips : skipsFor(power));
   };
+  // Le pointeur est « retenu » par l'élément appuyé : le lâcher compte même si le doigt ou la souris glisse en dehors
+  // (avant, un bouton qui rétrécissait sous la souris lançait le galet tout seul).
+  const grab = (e) => { try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* capture indisponible : pointerup suffit */ } };
   const key = (e) => {
     if (e.key !== ' ' && e.key !== 'Enter') return;
     e.preventDefault();
@@ -244,10 +247,11 @@ export default function Ricochets({ onThrow = null, onResult = null, title = nul
       {headingLevel === 2 ? <h2 id="ricochet-title">{title ?? t('ricochet.title')}</h2> : <h3 id="ricochet-title">{title ?? t('ricochet.title')}</h3>}
       <p className="ricochet__hint">{hint ?? t('ricochet.hint')}</p>
       <canvas ref={canvas} className="ricochet__lake" height={H} aria-hidden="true"
-        onPointerDown={(e) => { try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* sans capture */ } press(); }} onPointerUp={release} onPointerCancel={release}
+        onPointerDown={(e) => { if (e.button !== 0) return; grab(e); press(); }} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}
         onContextMenu={(e) => e.preventDefault()} />
       <div className="ricochet__bar">
-        <button type="button" className="btn btn--ghost ricochet__btn" onPointerDown={press} onPointerUp={release} onPointerLeave={release}
+        <button type="button" className="btn btn--ghost ricochet__btn"
+          onPointerDown={(e) => { if (e.button !== 0) return; grab(e); press(); }} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}
           onContextMenu={(e) => e.preventDefault()} onKeyDown={key} onKeyUp={key} aria-pressed={phase === 'charging'}>
           {phase === 'charging' ? t('ricochet.release') : phase === 'waiting' ? '…' : t('ricochet.throw')}
         </button>
