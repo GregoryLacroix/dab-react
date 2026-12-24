@@ -22,6 +22,7 @@ export default function HiddenPebbleAdmin() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
   const [done, setDone] = useState('');
+  const [resent, setResent] = useState({}); // « semaine-rang » → { busy } ou { ok, text }
   const dirty = JSON.stringify([on, v]) !== baseline;
   const savedKey = JSON.stringify(saved());
   useEffect(() => {
@@ -41,6 +42,19 @@ export default function HiddenPebbleAdmin() {
     setSaving(false);
   };
   useUnsavedChanges(dirty, () => { if (!saving) save(); });
+
+  const resend = async (f) => {
+    const key = `${f.week}-${f.rank}`;
+    setResent((r) => ({ ...r, [key]: { busy: true } }));
+    try {
+      const res = await api.hiddenPebble.resend(f.week, f.rank);
+      setResent((r) => ({ ...r, [key]: res.sent
+        ? { ok: true, text: `E-mail envoyé à ${res.email}. S’il n’arrive pas d’ici quelques minutes, regardez les onglets Promotions et Spam.` }
+        : { ok: false, text: `Envoi refusé par le serveur d’e-mail${res.error ? ` : ${res.error}` : '.'}` } }));
+    } catch (e) {
+      setResent((r) => ({ ...r, [key]: { ok: false, text: e.message } }));
+    }
+  };
 
   const cur = q.data?.current;
   const curPath = cur ? (cur.page === 'product' ? `/produits/${cur.productId}` : PATHS[cur.page]) : null;
@@ -111,6 +125,12 @@ export default function HiddenPebbleAdmin() {
                   <span className="block text-xs text-black/60">{formatDate(f.foundAt)} · {PAGE_LABELS[f.page] ?? f.page}</span></span>
                 <span className="flex items-center gap-2"><code className="rounded bg-sand-100 px-2 py-0.5">{f.code}</code>
                   <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${f.used ? 'bg-emerald-100 text-emerald-900' : 'bg-sand-200 text-black/70'}`}>{f.used ? 'Utilisé' : 'Pas encore utilisé'}</span></span>
+                <span className="sm:col-span-3 flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <Btn variant="ghost" className="!px-3 !py-1 text-xs" loading={resent[`${f.week}-${f.rank}`]?.busy} onClick={() => resend(f)}>Renvoyer l’e-mail</Btn>
+                  {resent[`${f.week}-${f.rank}`]?.text && (
+                    <span role="status" className={`text-xs ${resent[`${f.week}-${f.rank}`].ok ? 'text-emerald-800' : 'text-red-700'}`}>{resent[`${f.week}-${f.rank}`].text}</span>
+                  )}
+                </span>
               </li>
             ))}
           </ul>

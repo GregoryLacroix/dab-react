@@ -620,6 +620,7 @@ export const HELP = [
           { p: 'Le tirage est fait par le serveur : la réponse n’est pas dans le code du site. La carte « Cette semaine » vous montre où il est, avec un lien pour aller le voir.' },
           { h: 'Les gagnants' },
           { p: 'La liste montre qui a trouvé le galet, quand, le code remis et s’il a déjà servi. Les bons sont de vrais codes promo (montant fixe, une seule utilisation) : vous les retrouvez aussi dans Codes promo & cartes cadeau.' },
+          { p: '**Renvoyer l’e-mail** : envoie tout de suite l’e-mail du bon au gagnant (sans file d’attente) et affiche le résultat. Si le serveur d’e-mail le refuse, la raison s’affiche en rouge. S’il est « envoyé » mais n’arrive pas, il est sûrement dans l’onglet Promotions ou dans les spams (Gmail classe souvent les codes de réduction en Promotions).' },
           { note: 'Un gain par personne et par semaine, et jamais plus de gagnants que prévu, même si deux personnes cliquent en même temps. Au-delà, le galet reste visible et annonce que tous les bons sont partis. Budget maximal : gagnants × montant par semaine, seulement si tous les bons sont utilisés.' },
         ],
       },

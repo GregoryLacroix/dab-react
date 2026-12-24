@@ -321,6 +321,7 @@ export const api = {
     here: (page, id) => request('/api/hidden-pebble/here', { query: id ? { page, id } : { page } }), // { here, x, y, token, remaining }
     claim: (token, lang) => request('/api/hidden-pebble/claim', { method: 'POST', body: { token, lang } }), // { code, amount, minOrder, endsAt }
     admin: () => request('/api/admin/hidden-pebble'),                                              // { enabled, settings, pages, current, finds }
+    resend: (week, rank) => request('/api/admin/hidden-pebble/resend', { method: 'POST', body: { week, rank } }), // { sent, email, error }
   },
   referral: {
     admin: () => request('/api/admin/referral'),                                          // { enabled, settings, data: [commandes de filleuls] }
