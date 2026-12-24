@@ -5,6 +5,8 @@ import useSeo from '../../services/seo.js';
 import { PALETTE } from '../../config/palette.js';
 import { Gradient, OUTLINE, ring } from './pebbleArt.jsx';
 import { useCategories } from '../../store/store.js';
+import { useContent } from '../../store/store.js';
+import Ricochets from '../Ricochets.jsx';
 import { useI18n } from '../../i18n/I18nProvider.jsx';
 
 // Ligne de cassure (page 500)
@@ -67,6 +69,7 @@ export const isChunkError = (e) => /dynamically imported module|Importing a modu
 /** Page 404 (adresse inconnue, produit supprimé…). compact : version réduite à l'intérieur d'une page. */
 export function NotFoundView({ title, text, compact = false }) {
   const { t, l } = useI18n();
+  const ricochet = useContent().features?.ricochet !== false;
   const categories = useCategories();
   useSeo({ title: t('err.seoNotFound'), noindex: true });
   return (
@@ -86,6 +89,7 @@ export function NotFoundView({ title, text, compact = false }) {
         </nav>
       )}
       <p className="note">{t('err.question', {}, [(c) => <Link to={l('/contact')}>{c}</Link>])}</p>
+      {!compact && ricochet && <Ricochets />}
     </section>
   );
 }

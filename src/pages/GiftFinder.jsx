@@ -17,7 +17,7 @@ export default function GiftFinder() {
   const { t, l, lang } = useI18n();
   const tr = (o, key) => (lang === 'en' && o?.[`${key}En`]) || o?.[key] || '';
   const enabled = !!features?.giftFinder && gf?.questions?.length > 0;
-  useSeo({ title: tr(gf, 'title') || t('gift.title'), description: tr(gf, 'intro') || t('gift.teaserText'), path: '/trouver-un-cadeau', noindex: !enabled });
+  useSeo({ title: tr(gf, 'title') || t('giftFinder.title'), description: tr(gf, 'intro') || t('gift.teaserText'), path: '/trouver-un-cadeau', noindex: !enabled });
 
   // Étapes : les questions de l'admin, puis le budget et la personnalisation (si demandés)
   const steps = useMemo(() => [
@@ -60,7 +60,7 @@ export default function GiftFinder() {
   const restart = () => { setChoices({}); setResult(null); setStep(0); setError(false); };
 
   if (!enabled) {
-    return <section className="section container"><h1>{t('gift.title')}</h1><p className="notice">{t('gift.disabled')}</p></section>;
+    return <section className="section container"><h1>{t('giftFinder.title')}</h1><p className="notice">{t('gift.disabled')}</p></section>;
   }
 
   const current = steps[step];
@@ -72,7 +72,7 @@ export default function GiftFinder() {
   return (
     <section className="section gift-finder" ref={top}>
       <div className="container">
-        <h1>{tr(gf, 'title') || t('gift.title')}</h1>
+        <h1>{tr(gf, 'title') || t('giftFinder.title')}</h1>
         {tr(gf, 'intro') && <p className="lead">{tr(gf, 'intro')}</p>}
 
         {current && (

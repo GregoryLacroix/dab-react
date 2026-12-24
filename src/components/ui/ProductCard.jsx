@@ -10,6 +10,7 @@ import { isCustomizable } from '../../services/custom.js';
 import { useI18n } from '../../i18n/I18nProvider.jsx';
 import { useContent } from '../../store/store.js';
 import { flyToCart, rememberProduct } from '../../services/motion.js';
+import QuickView from '../QuickView.jsx';
 
 export default function ProductCard({ product: raw }) {
   const { t, l, loc, money } = useI18n();
@@ -19,7 +20,9 @@ export default function ProductCard({ product: raw }) {
   const img = cover(product);
   const second = product.images?.[1]?.src; // 2e photo : apparaît au survol (souris uniquement), chargée seulement au premier survol
   const [peek, setPeek] = useState(false);
-  const animations = useContent().features?.animations !== false;
+  const features = useContent().features ?? {};
+  const animations = features.animations !== false;
+  const [quick, setQuick] = useState(false); // aperçu rapide ouvert
   rememberProduct(raw); // la fiche pourra s'afficher tout de suite au clic
   const addWithFlight = async () => {
     if (animations) await flyToCart(ref.current?.querySelector('.pcard__media img'));
@@ -49,6 +52,10 @@ export default function ProductCard({ product: raw }) {
         {!soldOut(product) && raw.mystery && <span className="sold-badge mystery-badge">🎁 {t('mystery.badge')}</span>}
       </Link>
       <FavoriteButton productId={product.id} name={product.name} />
+      {features.quickView !== false && (
+        <button type="button" className="pcard__quick" onClick={() => setQuick(true)} aria-haspopup="dialog">{t('qv.open')}<span className="sr-only"> : {product.name}</span></button>
+      )}
+      {quick && <QuickView product={raw} onClose={() => setQuick(false)} />}
       <div className="pcard__body">
         <h3><Link to={l(`/produits/${product.id}`)}>{product.name}</Link></h3>
         <p className="price">{money(product.price)}</p>
