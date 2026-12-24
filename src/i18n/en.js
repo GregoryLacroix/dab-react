@@ -511,7 +511,7 @@ export default {
   'rc.skips_one': "{count} skip",
   'rc.skips_other': "{count} skips",
   'rc.rule1': "Aim well",
-  'rc.rule1Text': "The right moment is when the gauge nears the mark. Too strong: splash!",
+  'rc.rule1Text': "The right moment is when the gauge reaches the mark: the more precise you are, the more it skips (up to 20). Too strong: splash!",
   'rc.rule2': "Counted throws",
   'rc.rule2Text': "With your account, {count} throws a day count. Only your best throw of the month is kept.",
   'rc.rule3': "The prize",

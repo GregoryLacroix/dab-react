@@ -511,7 +511,7 @@ export default {
   'rc.skips_one': "{count} ricochet",
   'rc.skips_other': "{count} ricochets",
   'rc.rule1': "Visez juste",
-  'rc.rule1Text': "Le bon moment, c’est quand la jauge arrive près du trait. Trop fort : plouf !",
+  'rc.rule1Text': "Le bon moment, c’est quand la jauge arrive sur le trait : plus vous êtes précis, plus ça ricoche (jusqu’à 20). Trop fort : plouf !",
   'rc.rule2': "Lancers comptés",
   'rc.rule2Text': "Avec votre compte, {count} lancers par jour comptent. Seul votre meilleur lancer du mois est retenu.",
   'rc.rule3': "Le gain",

@@ -638,7 +638,7 @@ export const HELP = [
           ] },
           { h: 'Pourquoi on ne peut pas tricher facilement' },
           { list: [
-            'Le navigateur envoie seulement la force du lancer ; c’est le serveur qui calcule le nombre de ricochets, avec une part de hasard. Impossible d’envoyer « 50 ricochets ».',
+            'Le navigateur envoie seulement la force du lancer ; c’est le serveur qui calcule le nombre de ricochets, avec une part de hasard. Impossible d’envoyer « 50 ricochets ». Maximum : 20, pour un lâcher pile sur le trait (à quelques millisecondes près) avec un peu de chance ; la précision départage les meilleurs.',
             'Seuls les lancers des comptes connectés comptent, dans la limite du nombre par jour, avec au moins 2 secondes entre deux lancers.',
             'Le classement public montre seulement le prénom et l’initiale du nom.',
           ] },

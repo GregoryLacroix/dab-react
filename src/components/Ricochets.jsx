@@ -11,11 +11,19 @@ const DOTS = ['#c1c8e4', '#b2decf', '#dbe9c5', '#f8d4bc', '#f6b2af', '#f4979f'];
 
 const readBest = () => { try { return Number(localStorage.getItem(BEST_KEY)) || 0; } catch { return 0; } };
 
-/** Nombre de ricochets selon la force (0 à 1) : idéal vers 0,8 ; trop fort, le galet plonge. */
+/**
+ * Nombre de ricochets selon la force (0 à 1), même formule que le serveur du défi : courbe raide autour de l'idéal (0,8),
+ * bonus de précision (+2 à moins de 0,015 du trait, +1 à moins de 0,035), chance ±1, plafond 20 ; trop fort (> 0,97) : plouf.
+ */
+export const MAX_SKIPS = 20;
+/** Force de la jauge après t ms d'appui (aller-retour en 2,2 s) */
+const powerAt = (t) => (1 - Math.cos((t / 1100) * Math.PI)) / 2;
 export function skipsFor(power, luck = Math.random()) {
-  if (power > 0.97) return 0;
-  const quality = Math.max(0, 1 - Math.abs(power - 0.8) / 0.75);
-  return Math.max(0, Math.round(quality ** 1.6 * 11 + (luck - 0.5) * 2));
+  if (power > 0.97 || power < 0) return 0;
+  const d = Math.abs(power - 0.8);
+  const quality = Math.max(0, 1 - d / 0.75);
+  const bonus = d < 0.015 ? 2 : d < 0.035 ? 1 : 0;
+  return Math.min(MAX_SKIPS, Math.max(0, Math.round(quality ** 2.2 * 17 + bonus + (luck - 0.5) * 2)));
 }
 
 /** Trajectoire : un arc de lancer puis des arcs de plus en plus courts ; renvoie les points de contact et les arcs. */
@@ -147,7 +155,7 @@ export default function Ricochets({ onThrow = null, onResult = null, title = nul
     const s = state.current;
     const now = performance.now();
     if (s.phase === 'charging') {
-      s.power = (1 - Math.cos(((now - s.t0) / 1100) * Math.PI)) / 2; // va-et-vient
+      s.power = powerAt(now - s.t0); // va-et-vient
     } else if (s.phase === 'flying') {
       const arc = s.arcs[s.arcIndex];
       const speed = 0.0026 * (1 + (s.arcs.length - s.arcIndex) * 0.06);
@@ -212,7 +220,8 @@ export default function Ricochets({ onThrow = null, onResult = null, title = nul
   const release = async () => {
     const s = state.current;
     if (s.phase !== 'charging') return;
-    const power = s.power;
+    const power = powerAt(performance.now() - s.t0); // force au moment exact du lâcher (pas à la dernière image affichée)
+    s.power = power;
     info.current = null;
     if (!onThrow) { fly(power, skipsFor(power)); return; }
     s.phase = 'waiting'; // jauge figée le temps de la réponse du serveur
