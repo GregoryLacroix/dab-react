@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { prefersReducedMotion } from '../../services/motion.js';
 import { useTheme } from '../../services/theme.js';
+import { useContent } from '../../store/store.js';
 
 // Touche de saison (option « seasonal ») : cristaux de neige et petites touches de Noël (étoiles dorées, houx, mini galets
 // peints) en hiver, pétales au printemps, feuilles en automne. Couleurs adaptées au thème : bien visibles sur le sable clair
@@ -8,7 +9,9 @@ import { useTheme } from '../../services/theme.js';
 // Très discret : peu d'éléments, lents, derrière rien de cliquable ; arrêté si l'onglet est caché ou si le visiteur
 // préfère moins d'animations. Rien en été ni hors des périodes.
 // Le souffle de la souris (ou du doigt) pousse les flocons, pétales et feuilles qu'elle frôle, dans le sens du geste.
-export function seasonFor(date = new Date()) {
+// mode : « auto » (selon la date) ou une saison imposée depuis Options du site (winter, spring, autumn).
+export function seasonFor(date = new Date(), mode = 'auto') {
+  if (['winter', 'spring', 'autumn'].includes(mode)) return mode;
   const md = (date.getMonth() + 1) * 100 + date.getDate(); // 1225 = 25 décembre
   if (md >= 1201 || md <= 110) return 'winter';
   if (md >= 320 && md <= 531) return 'spring';
@@ -96,10 +99,11 @@ const SIZE = { crystal: [5, 9], star: [4, 6.5], holly: [5, 7], pebble: [4.5, 6.5
 export default function SeasonalDecor() {
   const canvas = useRef(null);
   const { theme } = useTheme();
+  const mode = useContent().seasonMode ?? 'auto';
   const dark = useRef(theme === 'dark');
   dark.current = theme === 'dark'; // lu à chaque image : changer de thème recolore sans tout relancer
   useEffect(() => {
-    const season = seasonFor();
+    const season = seasonFor(new Date(), mode);
     if (!season || prefersReducedMotion()) return undefined;
     const c = canvas.current;
     const ctx = c.getContext('2d');
@@ -165,6 +169,6 @@ export default function SeasonalDecor() {
     window.addEventListener('pointermove', onMove, { passive: true });
     document.addEventListener('visibilitychange', onVis);
     return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', resize); window.removeEventListener('pointermove', onMove); document.removeEventListener('visibilitychange', onVis); };
-  }, []);
+  }, [mode]); // relancé si la saison choisie change
   return <canvas ref={canvas} className="seasonal-decor" aria-hidden="true" />;
 }

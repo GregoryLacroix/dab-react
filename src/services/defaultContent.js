@@ -41,6 +41,7 @@ export const DEFAULT_CONTENT = {
   storyView: { mode: 'animation', images: ['', '', ''] },
   // Fonctionnalités activables depuis le back-office
   features: { quotes: true, workshops: true, realisations: true, agenda: false, blog: false, customerPhotos: false, referral: false, travelers: false, certificates: false, giftFinder: false, progress: false, mystery: false, reminders: false, monthlyPebble: false, muralSimulator: false, giftMessages: false, collection: false, polls: false, vacation: false, animations: true, seasonal: false, realSize: true, colorFilter: true, showcase: true, reviewsAutoplay: true, stickyBuy: true, recentlyViewed: true, heroInteractive: true, quickView: true, ricochet: true },
+  seasonMode: 'auto', // touche de saison : « auto » = selon la date, ou winter / spring / autumn
   muralSimulator: { intro: '', introEn: '', motifs: [] },
   reminders: { intro: '', introEn: '' },
   giftMessages: { voice: true, maxSeconds: 60, intro: '', introEn: '' },

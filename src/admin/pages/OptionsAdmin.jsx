@@ -6,6 +6,9 @@ import { Card, ErrorBox, PageHeader } from '../ui.jsx';
 import AppNotifications from '../AppNotifications.jsx';
 import IdleSetting from '../IdleSetting.jsx';
 
+// Choix de la Touche de saison : [valeur, nom, icône]
+const SEASONS = [['auto', 'Selon la date', '📅'], ['winter', 'Hiver', '❄️'], ['spring', 'Printemps', '🌸'], ['autumn', 'Automne', '🍂']];
+
 // Toutes les options activables du site, rangées comme le menu. [clé features, nom, ce qui apparaît sur le site, page de réglages]
 const GROUPS = [
   ['Ventes', [
@@ -45,7 +48,7 @@ const GROUPS = [
     ['reviewsAutoplay', 'Avis qui défilent', 'Sur l’accueil, le carrousel des avis (dès 4 avis) avance tout seul, doucement ; décochez pour qu’il ne bouge qu’à la main.', '/admin/accueil'],
     ['heroInteractive', 'Accueil interactif', 'Les points colorés autour du logo de l’accueil s’écartent au passage de la souris.', null],
     ['ricochet', 'Mini-jeu de ricochets', 'Sur la page « introuvable » (404), un petit jeu de ricochets pour faire sourire au lieu de frustrer.', null],
-    ['seasonal', 'Touche de saison', 'Flocons en hiver, pétales au printemps, feuilles en automne : discrets, selon la date.', null],
+    ['seasonal', 'Touche de saison', 'Flocons et touches de Noël en hiver, pétales au printemps, feuilles en automne : discrets. Selon la date, ou la saison de votre choix.', null],
     ['showcase', 'Mode vitrine', 'Page /vitrine en plein écran pour une tablette sur votre stand : diaporama et QR code.', '/vitrine'],
   ]],
 ];
@@ -68,6 +71,18 @@ export default function OptionsAdmin() {
     try {
       setContentCache(await api.content.save({ features: { ...content.features, [key]: next } })); // PUT /api/content (options seulement)
       setDone(`${label} : ${next ? 'activé' : 'désactivé'}.`);
+    } catch (e) { setError(e); }
+    setBusy(null);
+  };
+
+  // Saison de la « Touche de saison » : selon la date, ou imposée
+  const chooseSeason = async (mode) => {
+    setBusy('seasonal');
+    setError(null);
+    setDone(null);
+    try {
+      setContentCache(await api.content.save({ seasonMode: mode }));
+      setDone(`Touche de saison : ${SEASONS.find(([k]) => k === mode)[1].toLowerCase()}.`);
     } catch (e) { setError(e); }
     setBusy(null);
   };
@@ -105,6 +120,22 @@ export default function OptionsAdmin() {
                     </label>
                     {to?.startsWith('/admin') ? <Link to={to} className="ml-8 justify-self-start whitespace-nowrap text-sm font-medium underline sm:ml-0">Réglages →</Link>
                       : to ? <a href={to} target="_blank" rel="noopener" className="ml-8 justify-self-start whitespace-nowrap text-sm font-medium underline sm:ml-0">Ouvrir ↗</a> : null}
+                    {key === 'seasonal' && (
+                      <fieldset className="ml-8 min-w-0 sm:ml-0 sm:shrink-0" disabled={busy !== null || !on}>
+                        <legend className="sr-only">Saison affichée</legend>
+                        <div className="flex flex-wrap gap-1.5">
+                          {SEASONS.map(([k, name, icon]) => {
+                            const current = (content.seasonMode ?? 'auto') === k;
+                            return (
+                              <button key={k} type="button" onClick={() => !current && chooseSeason(k)} aria-pressed={current}
+                                className={`whitespace-nowrap rounded-full border px-3 py-1 text-sm font-medium disabled:opacity-50 ${current ? 'border-black bg-black text-white' : 'border-sand-300 bg-white hover:border-black'}`}>
+                                <span aria-hidden="true">{icon}</span> {name}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </fieldset>
+                    )}
                   </li>
                 );
               })}
