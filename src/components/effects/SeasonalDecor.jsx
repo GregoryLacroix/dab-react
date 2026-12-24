@@ -4,7 +4,8 @@ import { useTheme } from '../../services/theme.js';
 import { useContent } from '../../store/store.js';
 
 // Touche de saison (option « seasonal ») : cristaux de neige et petites touches de Noël (étoiles dorées, houx, mini galets
-// peints) en hiver, pétales au printemps, feuilles en automne. Couleurs adaptées au thème : bien visibles sur le sable clair
+// peints) en hiver ; pétales, fleurs de cerisier, pâquerettes et papillons au printemps ; feuilles (érable, chêne, ginkgo)
+// et glands en automne ; quelques mini galets peints à chaque saison. Couleurs adaptées au thème : bien visibles sur le sable clair
 // comme sur le fond sombre.
 // Très discret : peu d'éléments, lents, derrière rien de cliquable ; arrêté si l'onglet est caché ou si le visiteur
 // préfère moins d'animations. Rien en été ni hors des périodes.
@@ -22,14 +23,19 @@ export function seasonFor(date = new Date(), mode = 'auto') {
 // Mélange par saison : [type, proportion]. Couleurs : [thème clair, thème sombre]
 const MIX = {
   winter: [['crystal', 0.74], ['star', 0.1], ['holly', 0.08], ['pebble', 0.08]],
-  spring: [['petal', 1]],
-  autumn: [['leaf', 1]],
+  spring: [['petal', 0.4], ['blossom', 0.24], ['daisy', 0.16], ['butterfly', 0.12], ['pebble', 0.08]],
+  autumn: [['leaf', 0.28], ['maple', 0.26], ['oak', 0.2], ['ginkgo', 0.12], ['acorn', 0.08], ['pebble', 0.06]],
 };
 const SPEED = { winter: [0.35, 0.8], spring: [0.4, 0.9], autumn: [0.5, 1.0] };
 const COLORS = {
   crystal: [['#8fb0cf', '#a7c1da', '#7d9fc2'], ['#ffffff', '#eef4fb', '#dde9f5']],   // bleu glacier sur le sable, blanc sur le sombre
   petal: [['#ec9db2', '#e7889f', '#f2b2c2'], ['#f7c6d0', '#fbd9e1', '#f3b3c3']],
   leaf: [['#d9772a', '#c45a22', '#dca13a', '#a94b23'], ['#e0893a', '#c9642b', '#e8b04a', '#b5552a']],
+  blossom: [['#f2a7bb', '#ffffff', '#f6c1cf', '#e98aa5'], ['#f7c6d0', '#ffffff', '#fbd9e1', '#f2a7bb']],
+  butterfly: [['#5b8fd6', '#e5a32e', '#e07a4f', '#9a6fd0'], ['#7aa8ea', '#f0b84a', '#ee9068', '#b38ce0']],
+  maple: [['#c8361f', '#e0612a', '#b52a24', '#e88a2c'], ['#e0533a', '#f07a3c', '#d9473c', '#f4a03e']],
+  oak: [['#a8692c', '#8c5a2b', '#c58a35', '#7d6a2e'], ['#c4843f', '#a8723a', '#dba44a', '#9c8540']],
+  ginkgo: [['#e3b52a', '#d9a21f', '#efc94a'], ['#f2c94c', '#e9b83a', '#f7d86a']],
   pebble: [['#3f9a8a', '#2f66c4', '#d23a32', '#8a4fc0', '#e5a32e'], ['#4fb8a6', '#5a8ee6', '#e0574f', '#a874d8', '#f0b84a']],
 };
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
@@ -93,8 +99,103 @@ function drawLeaf(ctx, p, dark) {
   ctx.beginPath(); ctx.moveTo(-r * 1.6, 0); ctx.quadraticCurveTo(0, -r * 1.1, r * 1.6, 0); ctx.quadraticCurveTo(0, r * 1.1, -r * 1.6, 0); ctx.fill();
   ctx.strokeStyle = 'rgba(90,40,10,.45)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-r * 1.5, 0); ctx.lineTo(r * 1.5, 0); ctx.stroke();
 }
-const DRAW = { crystal: drawCrystal, star: drawStar, holly: drawHolly, pebble: drawPebble, petal: drawPetal, leaf: drawLeaf };
-const SIZE = { crystal: [5, 9], star: [4, 6.5], holly: [5, 7], pebble: [4.5, 6.5], petal: [3.5, 6.5], leaf: [4, 7] };
+// Printemps : fleur de cerisier à 5 pétales, pâquerette, papillon qui bat des ailes
+function drawBlossom(ctx, p, dark) {
+  const r = p.r;
+  ctx.fillStyle = p.color;
+  if (!dark) { ctx.shadowColor = 'rgba(170,90,110,.35)'; ctx.shadowBlur = 2; }
+  for (let i = 0; i < 5; i += 1) {
+    const a = (i * Math.PI * 2) / 5;
+    ctx.beginPath(); ctx.ellipse(Math.cos(a) * r * 0.62, Math.sin(a) * r * 0.62, r * 0.62, r * 0.42, a, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.shadowColor = 'transparent';
+  ctx.fillStyle = dark ? '#f2cf6a' : '#d9a62e';
+  ctx.beginPath(); ctx.arc(0, 0, r * 0.28, 0, Math.PI * 2); ctx.fill();
+}
+function drawDaisy(ctx, p, dark) {
+  const r = p.r;
+  ctx.fillStyle = '#ffffff';
+  ctx.strokeStyle = dark ? 'transparent' : 'rgba(120,110,95,.55)'; ctx.lineWidth = 0.8; // contour discret : visible sur le sable clair
+  for (let i = 0; i < 11; i += 1) {
+    const a = (i * Math.PI * 2) / 11;
+    ctx.beginPath(); ctx.ellipse(Math.cos(a) * r * 0.7, Math.sin(a) * r * 0.7, r * 0.55, r * 0.2, a, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  }
+  ctx.fillStyle = '#efb734'; ctx.beginPath(); ctx.arc(0, 0, r * 0.36, 0, Math.PI * 2); ctx.fill();
+}
+function drawButterfly(ctx, p, dark, t) {
+  const r = p.r; const flap = 0.25 + 0.75 * Math.abs(Math.sin(t / 140 + p.sway * 5)); // ailes qui battent
+  ctx.rotate(-p.rot * 0.85); // reste presque droit au lieu de tournoyer
+  ctx.fillStyle = p.color;
+  for (const side of [-1, 1]) {
+    ctx.save(); ctx.scale(side * flap, 1);
+    ctx.beginPath(); ctx.ellipse(r * 0.75, -r * 0.45, r * 0.8, r * 0.6, -0.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(r * 0.6, r * 0.5, r * 0.55, r * 0.42, 0.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.arc(r * 0.9, -r * 0.55, r * 0.18, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = p.color;
+  }
+  ctx.fillStyle = dark ? '#e8dfd2' : '#2b2420';
+  ctx.beginPath(); ctx.ellipse(0, 0, r * 0.14, r * 0.85, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = 0.8;
+  ctx.beginPath(); ctx.moveTo(0, -r * 0.8); ctx.lineTo(-r * 0.35, -r * 1.3); ctx.moveTo(0, -r * 0.8); ctx.lineTo(r * 0.35, -r * 1.3); ctx.stroke();
+}
+// Automne : feuille d'érable, de chêne, de ginkgo, gland
+const VEIN = 'rgba(80,35,10,.45)';
+function drawMaple(ctx, p, dark) {
+  const r = p.r * 1.35;
+  ctx.fillStyle = p.color; ctx.globalAlpha = dark ? 0.88 : 0.95;
+  ctx.beginPath();
+  for (let i = 0; i <= 60; i += 1) {
+    const a = (i / 60) * Math.PI * 2 - Math.PI / 2;
+    const lobes = 0.5 + 0.5 * Math.abs(Math.cos(2.5 * (a + Math.PI / 2))) ** 0.7; // 5 pointes
+    const teeth = i % 3 === 0 ? 1.08 : 0.97;                                     // petites dents
+    const base = a > Math.PI * 0.35 && a < Math.PI * 0.65 ? 0.35 : 1;            // creux vers la tige
+    const rr = r * lobes * teeth * base;
+    ctx[i ? 'lineTo' : 'moveTo'](Math.cos(a) * rr, Math.sin(a) * rr);
+  }
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = VEIN; ctx.lineWidth = 0.9; ctx.beginPath();
+  for (const a of [-Math.PI / 2, -Math.PI / 2 + 1.26, -Math.PI / 2 - 1.26]) { ctx.moveTo(0, r * 0.15); ctx.lineTo(Math.cos(a) * r * 0.8, Math.sin(a) * r * 0.8); }
+  ctx.moveTo(0, r * 0.15); ctx.lineTo(0, r * 0.75); ctx.stroke();
+}
+function drawOak(ctx, p, dark) {
+  const r = p.r;
+  ctx.fillStyle = p.color; ctx.globalAlpha = dark ? 0.88 : 0.95;
+  ctx.beginPath();
+  for (let i = 0; i <= 64; i += 1) {
+    const a = (i / 64) * Math.PI * 2;
+    const wave = 0.5 + 0.5 * Math.abs(Math.cos(a * 4.5)) ** 0.6; // lobes arrondis bien marqués du chêne
+    const taper = 0.55 + 0.45 * Math.abs(Math.sin(a));             // plus étroite vers la pointe et la tige
+    ctx[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r * 1.8, Math.sin(a) * r * 1.05 * wave * taper);
+  }
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = VEIN; ctx.lineWidth = 0.9;
+  ctx.beginPath(); ctx.moveTo(-r * 2.1, 0); ctx.lineTo(r * 1.6, 0); ctx.stroke();
+}
+function drawGinkgo(ctx, p, dark) {
+  const r = p.r * 1.3;
+  ctx.fillStyle = p.color; ctx.globalAlpha = dark ? 0.88 : 0.95;
+  ctx.beginPath(); ctx.moveTo(0, r * 0.55);
+  ctx.arc(0, r * 0.55, r * 1.15, -Math.PI * 0.82, -Math.PI * 0.53);
+  ctx.lineTo(0, -r * 0.25); // échancrure au milieu
+  ctx.arc(0, r * 0.55, r * 1.15, -Math.PI * 0.47, -Math.PI * 0.18);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = VEIN; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(0, r * 0.55); ctx.lineTo(0, r * 1.05); ctx.stroke();
+}
+function drawAcorn(ctx, p, dark) {
+  const r = p.r;
+  ctx.fillStyle = dark ? '#c99a5e' : '#b07a3c';
+  ctx.beginPath(); ctx.ellipse(0, r * 0.25, r * 0.62, r * 0.85, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.beginPath(); ctx.ellipse(-r * 0.2, r * 0.25, r * 0.15, r * 0.45, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = dark ? '#8c6a45' : '#6b4a2b';
+  ctx.beginPath(); ctx.ellipse(0, -r * 0.35, r * 0.78, r * 0.45, 0, Math.PI, Math.PI * 2); ctx.lineTo(r * 0.78, -r * 0.3); ctx.lineTo(-r * 0.78, -r * 0.3); ctx.fill();
+  ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = 1.4; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(0, -r * 0.75); ctx.lineTo(r * 0.15, -r * 1.1); ctx.stroke();
+}
+const DRAW = { crystal: drawCrystal, star: drawStar, holly: drawHolly, pebble: drawPebble, petal: drawPetal, leaf: drawLeaf,
+  blossom: drawBlossom, daisy: drawDaisy, butterfly: drawButterfly, maple: drawMaple, oak: drawOak, ginkgo: drawGinkgo, acorn: drawAcorn };
+const SIZE = { crystal: [5, 9], star: [4, 6.5], holly: [5, 7], pebble: [4.5, 6.5], petal: [3.5, 6.5], leaf: [4, 7],
+  blossom: [5, 7.5], daisy: [5, 7.5], butterfly: [5, 7], maple: [5, 8], oak: [4.5, 6.5], ginkgo: [5, 7.5], acorn: [4, 5.5] };
 
 export default function SeasonalDecor() {
   const canvas = useRef(null);
@@ -116,7 +217,7 @@ export default function SeasonalDecor() {
     const make = (top) => {
       const type = typeFor(season);
       const palette = COLORS[type];
-      return { type, x: rnd(0, w), y: top ? rnd(-h, 0) : rnd(0, h), r: rnd(...SIZE[type]), vy: rnd(...SPEED[season]) * (type === 'star' ? 0.8 : 1),
+      return { type, x: rnd(0, w), y: top ? rnd(-h, 0) : rnd(0, h), r: rnd(...SIZE[type]), vy: rnd(...SPEED[season]) * (type === 'star' ? 0.8 : type === 'butterfly' ? 0.55 : type === 'acorn' ? 1.35 : 1),
         sway: rnd(0, Math.PI * 2), rot: rnd(0, Math.PI * 2), vr: rnd(-0.02, 0.02) * (type === 'crystal' ? 0.6 : 1), vx: 0, wy: 0,
         colors: palette ? [pick(palette[0]), pick(palette[1])] : null, color: null };
     };
