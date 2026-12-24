@@ -40,7 +40,8 @@ export const DEFAULT_CONTENT = {
   // Galet de l'accueil : 'animation' (peinture au scroll) ou 'photos' (une photo par étape)
   storyView: { mode: 'animation', images: ['', '', ''] },
   // Fonctionnalités activables depuis le back-office
-  features: { quotes: true, workshops: true, realisations: true, agenda: false, blog: false, customerPhotos: false, referral: false, travelers: false, certificates: false, giftFinder: false, progress: false, mystery: false, reminders: false, monthlyPebble: false, muralSimulator: false, giftMessages: false, collection: false, polls: false, vacation: false, animations: true, seasonal: false, realSize: true, colorFilter: true, showcase: true, reviewsAutoplay: true, stickyBuy: true, recentlyViewed: true, heroInteractive: true, quickView: true, ricochet: true },
+  features: { quotes: true, workshops: true, realisations: true, agenda: false, blog: false, customerPhotos: false, referral: false, travelers: false, certificates: false, giftFinder: false, progress: false, mystery: false, reminders: false, monthlyPebble: false, muralSimulator: false, giftMessages: false, collection: false, polls: false, vacation: false, animations: true, seasonal: false, realSize: true, colorFilter: true, showcase: true, reviewsAutoplay: true, stickyBuy: true, recentlyViewed: true, heroInteractive: true, quickView: true, ricochet: true, hiddenPebble: false },
+  hiddenPebble: { winners: 5, amount: 5, minOrder: 25, validDays: 30, page: 'auto' }, // galet caché : gagnants par semaine, bon, minimum, validité, cachette
   seasonMode: 'auto', // touche de saison : « auto » = selon la date, ou winter / spring / autumn
   muralSimulator: { intro: '', introEn: '', motifs: [] },
   reminders: { intro: '', introEn: '' },

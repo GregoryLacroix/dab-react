@@ -12,6 +12,7 @@ export const ROUTES = [
   { key: 'gallery', fr: '/realisations',                  en: '/en/gallery' },        // galerie des fresques réalisées
   { key: 'workshops', fr: '/ateliers',                   en: '/en/workshops' },      // ateliers de peinture : dates et réservation
   { key: 'workshop',  fr: '/ateliers/:id',               en: '/en/workshops/:id' },  // une session : détail, réservation, liste d'attente
+  { key: 'hiddenPebble', fr: '/galet-cache',                en: '/en/hidden-pebble' },           // jeu du galet caché : indice et règlement (activable)
   { key: 'poll',     fr: '/vote',                          en: '/en/vote' },                    // vote du prochain motif (activable)
   { key: 'giftFinder', fr: '/trouver-un-cadeau',            en: '/en/gift-finder' },             // trouveur de cadeau (activable)
   { key: 'withdrawal', fr: '/retractation',               en: '/en/withdrawal' },              // « Renoncer au contrat ici » (obligatoire, sans compte)
@@ -78,6 +79,12 @@ export function convertPath(path, to) {
 }
 
 /** Adresse française de référence à partir d'une adresse dans n'importe quelle langue */
+/** Clé de route et paramètre (:id…) d'une adresse, ex. { key: 'product', param: '12' } ; null si inconnue */
+export function routeOf(pathname) {
+  const m = MATCHERS.find((x) => x.re.test(pathname));
+  return m ? { key: m.key, param: pathname.match(m.re)[1] ?? null } : null;
+}
+
 export const toFrench = (path) => convertPath(path, 'fr');
 /** Adresse dans la langue demandée, à partir d'une adresse française de référence */
 export const localizePath = (path, lang) => (lang === 'en' ? convertPath(path, 'en') : path);

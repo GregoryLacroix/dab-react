@@ -42,6 +42,7 @@ try {
       if (features[key] === false && paths.includes(path)) paths.splice(paths.indexOf(path), 1);
     }
     if (features.giftFinder) paths.push('/trouver-un-cadeau'); // trouveur de cadeau activé
+    if (features.hiddenPebble) paths.push('/galet-cache'); // jeu du galet caché activé
   } catch { /* contenu indisponible : liste par défaut */ }
   // Blog : liste et articles publiés, si le blog est activé
   try {

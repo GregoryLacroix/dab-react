@@ -316,6 +316,12 @@ export const api = {
     moderate: (id, body) => request(`/api/admin/travelers/sightings/${id}`, { method: 'PATCH', body }),
     removeSighting: (id) => request(`/api/admin/travelers/sightings/${id}`, { method: 'DELETE' }),
   },
+  hiddenPebble: {
+    info: () => request('/api/hidden-pebble'),                                                     // { enabled, winners, amount, minOrder, remaining, weekEnds, hint, mine }
+    here: (page, id) => request('/api/hidden-pebble/here', { query: id ? { page, id } : { page } }), // { here, x, y, token, remaining }
+    claim: (token, lang) => request('/api/hidden-pebble/claim', { method: 'POST', body: { token, lang } }), // { code, amount, minOrder, endsAt }
+    admin: () => request('/api/admin/hidden-pebble'),                                              // { enabled, settings, pages, current, finds }
+  },
   referral: {
     admin: () => request('/api/admin/referral'),                                          // { enabled, settings, data: [commandes de filleuls] }
   },

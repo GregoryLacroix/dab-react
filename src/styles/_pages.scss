@@ -383,7 +383,8 @@
 // Galets voyageurs : règle du jeu, carte, liste, page d'un galet, carnet de voyage
 .travel-rules { list-style: none; margin: 1.5rem 0; padding: 0; display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   li { padding: 1rem; border: 1px solid $sand-200; border-radius: 14px; background: $surface; }
-  span { display: block; font-size: 1.6rem; margin-bottom: .3rem; } }
+  span { display: block; font-size: 1.6rem; margin-bottom: .3rem; }
+  strong { display: block; margin-bottom: .2rem; } } // titre sur sa ligne (sinon « Ouvrez l’œilSi… » collés)
 .travel-stats { font-weight: 600; margin: .5rem 0 1rem; }
 .travel-map { width: 100%; border-radius: 16px; overflow: hidden; border: 1px solid $sand-200; margin: 1rem 0 1.5rem; z-index: 0; position: relative; }
 .travel-list { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
@@ -790,3 +791,36 @@
   p { margin: 0; max-width: none; font-weight: 600; } &__zone { font-weight: 400; color: $stone-700; }
   &__bar { display: block; height: 8px; border-radius: 99px; background: $sand-200; overflow: hidden;
     span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, $pal-2, $pal-5); transition: width .5s ease; } } }
+
+// ===== Galet caché : le mini galet posé dans la zone de contenu, ses confettis, la fenêtre du gain et la page du jeu
+#contenu { position: relative; }
+.hidden-pebble { position: absolute; z-index: 4; width: 30px; height: 23px; padding: 0; margin: -11px 0 0 -15px; border: 0; background: none; cursor: pointer;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .25)); transition: transform .2s ease; animation: hpPeek 7s ease-in-out infinite;
+  svg { display: block; width: 100%; height: 100%; }
+  &:hover, &:focus-visible { transform: scale(1.35) rotate(-8deg); }
+  &:focus-visible { outline: 2px solid $ink; outline-offset: 4px; border-radius: 50%; } }
+@keyframes hpPeek { 0%, 86%, 100% { rotate: 0deg; } 90% { rotate: -14deg; } 94% { rotate: 10deg; } } // petit frémissement toutes les 7 s
+.hp-confetti { position: fixed; z-index: 1000; width: 0; height: 0; pointer-events: none;
+  span { position: absolute; width: 8px; height: 5px; border-radius: 2px; animation: hpBurst 1.1s cubic-bezier(.15, .7, .3, 1) forwards; } }
+@keyframes hpBurst { from { transform: translate(0, 0) rotate(0); opacity: 1; } to { transform: translate(var(--dx), calc(var(--dy) + 70px)) rotate(var(--r)); opacity: 0; } }
+.hp-dialog { width: min(440px, calc(100vw - 2rem)); padding: 2rem 1.6rem 1.6rem; border: 1px solid $sand-200; border-radius: 18px; background: $surface; color: $ink;
+  text-align: center; box-shadow: 0 30px 70px -20px rgba(0, 0, 0, .5);
+  &::backdrop { background: rgba(20, 16, 12, .55); backdrop-filter: blur(3px); }
+  &[open] { animation: qvIn .25s ease; display: grid; gap: .8rem; justify-items: center; }
+  h2 { margin: 0; font-size: 1.7rem; } p { margin: 0; }
+  &__art { width: 74px; svg { display: block; width: 100%; } animation: hpHop 1s ease; }
+  &__code { font: 700 1.5rem/1 $font-body; letter-spacing: .12em; padding: .8rem 1.2rem; border: 2px dashed #c9a96e; border-radius: 12px; user-select: all; }
+  &__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; } }
+@keyframes hpHop { 0% { transform: translateY(14px) scale(.6); opacity: 0; } 60% { transform: translateY(-6px) scale(1.08); opacity: 1; } 100% { transform: none; } }
+.hp-page .lead { max-width: 62ch; }
+.hp-hint { display: flex; gap: 1.4rem; align-items: flex-start; margin: 1.6rem 0 2rem; padding: 1.4rem; border: 1px solid $sand-200; border-radius: 18px; background: $surface-soft; max-width: 760px;
+  &__art { flex: none; width: 86px; svg { display: block; width: 100%; } }
+  h2 { margin: 0 0 .4rem; font-size: 1.5rem; }
+  p { margin: .35rem 0; }
+  &__text { font-size: 1.15rem; }
+  &__left { font-weight: 600; } }
+@media (max-width: 560px) { .hp-hint { flex-direction: column; } }
+.hp-terms { max-width: 760px; margin-top: 2rem; padding: 1rem 1.2rem; border: 1px solid $sand-200; border-radius: 14px;
+  summary { cursor: pointer; font-weight: 600; }
+  ol { margin: .8rem 0 0; padding-left: 1.3rem; display: grid; gap: .45rem; font-size: .93rem; color: $stone-700; } }
+@media (prefers-reduced-motion: reduce) { .hidden-pebble, .hp-dialog__art { animation: none; } .hp-confetti span { animation-duration: .01s; } }

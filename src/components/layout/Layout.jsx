@@ -10,6 +10,7 @@ import { trackPageView } from '../../config/consent.js';
 import CookieBanner from '../ui/CookieBanner.jsx';
 import VacationBanner from '../ui/VacationBanner.jsx';
 import SeasonalDecor from '../effects/SeasonalDecor.jsx';
+import HiddenPebble from '../HiddenPebble.jsx';
 import { usePageTransitions } from '../../services/motion.js';
 import { useContent } from '../../store/store.js';
 import { PageLoader } from '../ui/Loaders.jsx';
@@ -42,6 +43,7 @@ export default function Layout() {
         <RouteErrorBoundary fallback={(error) => <ServerErrorView error={error} />}>
           <Suspense fallback={<PageLoader />}><Outlet /></Suspense>
         </RouteErrorBoundary>
+        <HiddenPebble />
       </main>
       {!isHome && <WaveDivider />}
       <Footer />

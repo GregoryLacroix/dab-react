@@ -38,6 +38,7 @@ const GROUPS = [
     ['travelers', 'Galets voyageurs', 'Carte des voyages, page de chaque galet, encadré d’accueil.', '/admin/galets-voyageurs'],
     ['collection', 'Ma collection', 'Onglet vitrine et badges dans Mon compte.', '/admin/collection'],
     ['polls', 'Vote du prochain motif', 'Page de vote, encadré d’accueil et lien en pied de page.', '/admin/vote'],
+    ['hiddenPebble', 'Galet caché', 'Chaque semaine, un mini galet se cache sur une page : les premiers qui le trouvent gagnent un bon d’achat. Page « Le galet caché » et lien en pied de page.', '/admin/galet-cache'],
     ['referral', 'Parrainage', 'Code de parrainage dans Mon compte, bon d’achat au parrain.', '/admin/parrainage'],
     ['reminders', 'Rappel des dates', 'Onglet « Mes dates » dans Mon compte, e-mails de rappel.', '/admin/rappels'],
   ]],

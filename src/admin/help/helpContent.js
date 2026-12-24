@@ -604,6 +604,26 @@ export const HELP = [
         ],
       },
       {
+        id: 'galet-cache',
+        title: 'Galet caché',
+        pages: ['/admin/galet-cache'],
+        blocks: [
+          { p: 'Un petit jeu pour faire visiter le site : chaque semaine, du lundi au dimanche soir, un mini galet peint se cache sur une page. Les premiers clients **connectés** qui cliquent dessus gagnent un bon d’achat à usage unique, affiché à l’écran (confettis !) et envoyé par e-mail.' },
+          { h: 'Mettre en route' },
+          { steps: [
+            'Cochez **Activer le jeu du galet caché**.',
+            'Réglez le nombre de **gagnants par semaine** (5 par défaut), le **montant du bon** (5 €), le **minimum d’articles** pour l’utiliser (25 €) et sa **validité** (30 jours).',
+            '**Cachette** : laissez « Tirée au sort chaque semaine » (conseillé). Vous pouvez aussi imposer une page, par exemple pour mettre en avant les cartes cadeaux.',
+            '**Enregistrer**. La page « Le galet caché » (lien en pied de page) explique le jeu, donne l’indice de la semaine et le règlement.',
+          ] },
+          { p: 'L’indice est automatique : le nom de la page (« Il se cache dans la boutique… ») ou, pour une fiche produit, l’initiale du galet. Le jeu consiste à repérer le mini galet sur la page : il frémit de temps en temps.' },
+          { p: 'Le tirage est fait par le serveur : la réponse n’est pas dans le code du site. La carte « Cette semaine » vous montre où il est, avec un lien pour aller le voir.' },
+          { h: 'Les gagnants' },
+          { p: 'La liste montre qui a trouvé le galet, quand, le code remis et s’il a déjà servi. Les bons sont de vrais codes promo (montant fixe, une seule utilisation) : vous les retrouvez aussi dans Codes promo & cartes cadeau.' },
+          { note: 'Un gain par personne et par semaine, et jamais plus de gagnants que prévu, même si deux personnes cliquent en même temps. Au-delà, le galet reste visible et annonce que tous les bons sont partis. Budget maximal : gagnants × montant par semaine, seulement si tous les bons sont utilisés.' },
+        ],
+      },
+      {
         id: 'parrainage',
         title: 'Parrainage',
         pages: ['/admin/parrainage'],

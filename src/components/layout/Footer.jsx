@@ -66,6 +66,7 @@ export default function Footer() {
           {features?.customerPhotos && <Link to={l('/vos-galets')}>{t('nav.customerPhotos')}</Link>}
           {features?.travelers && <Link to={l('/galets-voyageurs')}>{t('nav.travelers')}</Link>}
           {features?.polls && <Link to={l('/vote')}>{t('nav.poll')}</Link>}
+          {features?.hiddenPebble && <Link to={l('/galet-cache')}>{t('nav.hiddenPebble')}</Link>}
           {canInstall && <button type="button" className="link-btn" onClick={install}>{t('pwa.install')}</button>}
         </nav>
 
