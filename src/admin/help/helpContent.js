@@ -621,7 +621,9 @@ export const HELP = [
           { p: '**Recadrer en carré autour du galet** (coché) centre le galet avec une petite marge : idéal pour les cartes de la boutique.' },
           { h: 'N’importe quelle photo' },
           { p: 'Boutique → **Détourage de photo** : choisissez ou déposez une photo, détourez-la puis **Télécharger en PNG** (ou WebP, plus léger) : pour vos réseaux sociaux, un flyer, une étiquette…' },
-          { note: 'Le détourage automatique marche le mieux avec un galet photographié sur un **fond uni** (papier, drap, plan de travail clair), sans objet autour. Sur un fond chargé, comptez quelques coups de pinceau.' },
+          { h: 'Détourage IA' },
+          { p: 'Pour un fond chargé (herbe, sable, bois, tissu à motifs) ou un galet de la même couleur que le fond, choisissez **✨ Détourage IA** : une intelligence artificielle repère le galet comme sujet principal de la photo. La première fois, elle se télécharge (environ 5 Mo, quelques secondes), puis elle reste en mémoire. Réglez le **Seuil de l’IA** (plus haut : contour plus serré) ; le pinceau, le contour et les aperçus fonctionnent de la même façon. Tout se passe dans votre navigateur : aucune photo n’est envoyée à un service extérieur.' },
+          { note: 'Le mode **Fond uni** reste le plus précis pour un galet photographié sur papier, drap ou plan de travail clair. L’IA travaille sur une image réduite : sur les contours très fins, un passage de pinceau peut être utile.' },
         ],
       },
       {

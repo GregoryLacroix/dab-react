@@ -1,0 +1,10 @@
+Modèle d'IA du détourage (back-office, « ✨ Détourage IA »)
+
+Déposez ici le fichier u2netp.onnx (environ 4,6 Mo), téléchargé depuis le dépôt officiel de rembg :
+https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx
+
+Modèle : U²-Net-p, Xuebin Qin et al. — licence Apache 2.0 (usage commercial autorisé) — https://github.com/xuebinqin/U-2-Net
+Fichier ONNX distribué par le projet rembg (Daniel Gatis, licence MIT).
+
+Le fichier est servi par le site lui-même (https://votre-site/models/u2netp.onnx) et n'est téléchargé
+que dans le back-office, quand on clique sur « ✨ Détourage IA ».

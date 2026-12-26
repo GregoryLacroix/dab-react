@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../services/api.js';
 import { autoMask, contentBox, finalAlpha, suggestTolerance } from './cutout.js';
+import { aiProbability, maskFromProbability } from './aiCutout.js';
 import { Btn, ErrorBox } from './ui.jsx';
 
 // Éditeur de détourage (back-office) : fond retiré automatiquement depuis les bords, réglages (tolérance, contour),
@@ -34,6 +35,10 @@ export default function CutoutEditor({ source, onSave = null, onClose = null, fi
   const [ready, setReady] = useState(false);
   const [error, setError] = useState(null);
   const [tol, setTol] = useState(22);
+  const [method, setMethod] = useState('classic'); // 'classic' (fond uni) | 'ai'
+  const [aiThreshold, setAiThreshold] = useState(50); // seuil IA en %
+  const [aiState, setAiState] = useState(null);       // null | { progress } pendant le chargement / calcul
+  const sourceImg = useRef(null);
   const [soft, setSoft] = useState(1);
   const [shrink, setShrink] = useState(1);
   const [brush, setBrush] = useState(null); // null | 'erase' | 'keep'
@@ -78,8 +83,9 @@ export default function CutoutEditor({ source, onSave = null, onClose = null, fi
       const small = document.createElement('canvas'); small.width = sw; small.height = sh;
       const sctx = small.getContext('2d', { willReadFrequently: true }); sctx.drawImage(img, 0, 0, sw, sh);
       const t0 = suggestTolerance(sctx.getImageData(0, 0, sw, sh).data, sw, sh);
-      work.current = { w, h, data, auto: autoMask(data, w, h, t0), edits: new Uint8Array(w * h), alpha: null };
-      setTol(t0);
+      work.current = { w, h, data, auto: autoMask(data, w, h, t0), edits: new Uint8Array(w * h), alpha: null, prob: null };
+      sourceImg.current = tmp;
+      setTol(t0); setMethod('classic');
       undo.current = []; setUndoCount(0);
       setReady(true);
     }).catch((e) => alive && setError(e));
@@ -89,9 +95,26 @@ export default function CutoutEditor({ source, onSave = null, onClose = null, fi
   // Tolérance : nouveau masque automatique (léger délai pendant que le curseur bouge)
   useEffect(() => {
     if (!ready) return undefined;
-    const id = setTimeout(() => { const W = work.current; W.auto = autoMask(W.data, W.w, W.h, tol); schedule(); }, 120);
+    const id = setTimeout(() => {
+      const W = work.current;
+      W.auto = method === 'ai' && W.prob ? maskFromProbability(W.prob, aiThreshold / 100) : autoMask(W.data, W.w, W.h, tol);
+      schedule();
+    }, method === 'ai' ? 30 : 120);
     return () => clearTimeout(id);
-  }, [tol, ready, schedule]);
+  }, [tol, aiThreshold, method, ready, schedule]);
+
+  // Détourage IA : probabilités calculées une fois par photo, puis seuil réglable
+  const runAi = async () => {
+    const W = work.current;
+    setError(null);
+    if (W.prob) { setMethod('ai'); return; }
+    setAiState({ progress: 0 });
+    try {
+      W.prob = await aiProbability(sourceImg.current, W.w, W.h, (p) => setAiState({ progress: p }));
+      setMethod('ai');
+    } catch (e) { setError(e); }
+    setAiState(null);
+  };
   useEffect(() => { if (ready) schedule(); }, [soft, shrink, ready, schedule]);
 
   // Pinceau
@@ -202,10 +225,22 @@ export default function CutoutEditor({ source, onSave = null, onClose = null, fi
       <div className="grid content-start gap-4 text-sm">
         <fieldset className="grid gap-3 rounded-xl border border-sand-300 p-3" disabled={!ready}>
           <legend className="px-1 font-semibold">Détourage automatique</legend>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Méthode">
+            <button type="button" className={chip(method === 'classic')} aria-pressed={method === 'classic'} onClick={() => setMethod('classic')}>Fond uni</button>
+            <button type="button" className={chip(method === 'ai')} aria-pressed={method === 'ai'} onClick={runAi} disabled={!!aiState}>✨ Détourage IA</button>
+          </div>
+          {aiState && <p role="status" className="text-xs">{aiState.progress < 1 ? `Chargement de l’IA… ${Math.round(aiState.progress * 100)} %` : 'L’IA analyse la photo…'}</p>}
+          {method === 'ai' ? (
+            <label className="grid gap-1">Seuil de l’IA : {aiThreshold} %
+              <input type="range" min="5" max="95" value={aiThreshold} onChange={(e) => setAiThreshold(Number(e.target.value))} />
+              <span className="text-xs text-black/60">L’IA repère le galet quel que soit le fond. Plus haut : contour plus serré ; plus bas : garde davantage autour.</span>
+            </label>
+          ) : (
           <label className="grid gap-1">Tolérance : {tol}
             <input type="range" min="5" max="80" value={tol} onChange={(e) => setTol(Number(e.target.value))} />
             <span className="text-xs text-black/60">Réglée automatiquement à l’ouverture. Plus haut : efface davantage autour du galet ; plus bas si le galet est pâle et s’efface.</span>
           </label>
+          )}
           <label className="grid gap-1">Rogner le bord : {shrink} px
             <input type="range" min="0" max="4" value={shrink} onChange={(e) => setShrink(Number(e.target.value))} />
           </label>

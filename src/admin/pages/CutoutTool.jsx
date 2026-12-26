@@ -11,7 +11,7 @@ export default function CutoutTool() {
   return (
     <>
       <PageHeader title="Détourage de photo" />
-      <p className="mb-4 max-w-3xl text-sm text-black/80">Retirez le fond d’une photo (idéal : galet photographié sur un fond uni) et téléchargez-la en PNG ou WebP transparent. La photo reste dans votre navigateur. Pour une photo de produit, utilisez plutôt le bouton « ✂️ Détourer » de la fiche : elle y est enregistrée directement.</p>
+      <p className="mb-4 max-w-3xl text-sm text-black/80">Retirez le fond d’une photo (« Fond uni » pour un galet sur papier ou drap, « ✨ Détourage IA » pour un fond chargé) et téléchargez-la en PNG ou WebP transparent. La photo reste dans votre navigateur. Pour une photo de produit, utilisez plutôt le bouton « ✂️ Détourer » de la fiche : elle y est enregistrée directement.</p>
       <Card className="p-4 sm:p-5">
         {!file ? (
           <div role="button" tabIndex={0} onClick={() => input.current?.click()} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && input.current?.click()}
