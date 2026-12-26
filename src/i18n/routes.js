@@ -12,6 +12,7 @@ export const ROUTES = [
   { key: 'gallery', fr: '/realisations',                  en: '/en/gallery' },        // galerie des fresques réalisées
   { key: 'workshops', fr: '/ateliers',                   en: '/en/workshops' },      // ateliers de peinture : dates et réservation
   { key: 'workshop',  fr: '/ateliers/:id',               en: '/en/workshops/:id' },  // une session : détail, réservation, liste d'attente
+  { key: 'colorMatch', fr: '/assortir',                    en: '/en/match-my-home' },           // assortir à mon intérieur : couleurs d'une photo -> galets (activable)
   { key: 'ricochetChallenge', fr: '/defi-ricochets',       en: '/en/stone-skipping' },          // défi ricochets du mois : jeu, classement, règlement (activable)
   { key: 'hiddenPebble', fr: '/galet-cache',                en: '/en/hidden-pebble' },           // jeu du galet caché : indice et règlement (activable)
   { key: 'poll',     fr: '/vote',                          en: '/en/vote' },                    // vote du prochain motif (activable)

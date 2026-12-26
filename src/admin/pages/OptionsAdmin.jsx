@@ -26,6 +26,7 @@ const GROUPS = [
     ['stickyBuy', 'Barre d’achat sur téléphone', 'Sur la fiche produit, prix et bouton « Ajouter au panier » restent en bas de l’écran quand on fait défiler.', null],
     ['quickView', 'Aperçu rapide', 'Dans la boutique, au survol d’une carte (ordinateur), une pastille ouvre photos, prix et description sans quitter la liste.', null],
     ['recentlyViewed', 'Vus récemment', 'Ruban des derniers galets consultés, en bas de la boutique et des fiches (gardé dans le navigateur du visiteur).', null],
+    ['colorMatch', 'Assortir à mon intérieur', 'Page où le visiteur prend sa pièce en photo : ses couleurs sont lues dans son navigateur et les galets assortis s’affichent, avec « Le voir chez moi ». Lien au-dessus des pastilles de couleur de la boutique.', null],
     ['realSize', 'Taille réelle', 'Dessin à l’échelle sur la fiche produit : le galet à côté d’une pièce de 2 €.', null],
   ]],
   ['Atelier', [
@@ -54,7 +55,7 @@ const GROUPS = [
     ['showcase', 'Mode vitrine', 'Page /vitrine en plein écran pour une tablette sur votre stand : diaporama et QR code.', '/vitrine'],
   ]],
 ];
-const DEFAULT_ON = ['quotes', 'workshops', 'realisations', 'animations', 'realSize', 'colorFilter', 'showcase', 'reviewsAutoplay', 'stickyBuy', 'recentlyViewed', 'heroInteractive', 'quickView', 'ricochet'];
+const DEFAULT_ON = ['quotes', 'workshops', 'realisations', 'animations', 'realSize', 'colorFilter', 'showcase', 'reviewsAutoplay', 'stickyBuy', 'recentlyViewed', 'heroInteractive', 'quickView', 'ricochet', 'colorMatch'];
 
 // « Options du site » : toutes les cases d'activation au même endroit (même réglage que la case en haut de chaque page)
 export default function OptionsAdmin() {

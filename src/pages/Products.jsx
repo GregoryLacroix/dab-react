@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import ProductCard from '../components/ui/ProductCard.jsx';
 import Reveal from '../components/effects/Reveal.jsx';
 import Button from '../components/ui/Button.jsx';
@@ -15,7 +15,7 @@ import { useI18n } from '../i18n/I18nProvider.jsx';
 const PAGE = 6; // produits demandés à l'API à chaque lot (scroll infini)
 
 export default function Products() {
-  const { t } = useI18n();
+  const { t, l } = useI18n();
   const categories = useCategories();
   const [params] = useSearchParams();
   const wanted = params.get('categorie') ?? params.get('category') ?? 'tous'; // /produits?categorie=fresques (en anglais : /en/shop?category=fresques)
@@ -25,8 +25,10 @@ export default function Products() {
   const [sort, setSort] = useState('');
   const [available, setAvailable] = useState(false);
   const [color, setColor] = useState(params.get('couleur') ?? params.get('color') ?? ''); // filtre par couleur (option « colorFilter »)
-  const colorFilter = useContent().features?.colorFilter !== false;
-  const colorsQ = useQuery(() => (colorFilter ? api.products.colors() : Promise.resolve({ data: [] })), [colorFilter]);
+  const features = useContent().features ?? {};
+  const colorFilter = features.colorFilter !== false;
+  const colorMatch = features.colorMatch !== false; // lien « Assortir à mon intérieur » (si des galets ont leurs couleurs)
+  const colorsQ = useQuery(() => (colorFilter || colorMatch ? api.products.colors() : Promise.resolve({ data: [] })), [colorFilter, colorMatch]);
   const colorChips = colorsQ.data?.data ?? [];
   const [page, setPage] = useState(1);
   const [items, setItems] = useState([]);
@@ -95,6 +97,9 @@ export default function Products() {
           ))}
         </div>
 
+        {colorMatch && colorChips.some((c) => c.count > 0) && (
+          <p className="cm-entry"><Link to={l('/assortir')}>📷 {t('cm.entry')}</Link> <span className="note">{t('cm.entryHint')}</span></p>
+        )}
         {colorFilter && colorChips.length > 1 && (
           <div className="color-filter" role="group" aria-label={t('shop.colors')}>
             {colorChips.map((c) => (
