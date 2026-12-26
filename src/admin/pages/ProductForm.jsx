@@ -53,7 +53,7 @@ function PhotoSlot({ index, count, img, onPick, onRemove, onMakeMain, onMove, on
             </span>
             {index > 0 && <button type="button" className="text-black underline hover:no-underline" onClick={onMakeMain}>Principale</button>}
             <label className="cursor-pointer text-black underline hover:no-underline">Remplacer{fileInput}</label>
-            {onCutout && /\/uploads\//.test(img.src ?? '') && <button type="button" className="text-black underline hover:no-underline" onClick={onCutout}>✂️ Détourer</button>}
+            {onCutout && /\/uploads\//.test(img.src ?? '') && <button type="button" className="text-black underline hover:no-underline" onClick={onCutout}>✂️ Retoucher</button>}
             <button type="button" className="text-red-700 hover:underline" onClick={onRemove}>Retirer</button>
           </div>
         </>
@@ -143,7 +143,7 @@ function ProductEditor({ initial, copyOf = null }) {
     const { src } = await api.upload(file); // POST /api/uploads
     patchImages((l) => l.map((x, k) => (k === cutout.index ? { ...(x ?? {}), src } : x)));
     setCutout(null);
-    setUploadInfo('Photo détourée. Pensez à enregistrer le produit.');
+    setUploadInfo('Photo retouchée. Pensez à enregistrer le produit.');
   };
   const [drag, setDrag] = useState(null);             // { from, over } pendant un glisser-déposer
   const [dropping, setDropping] = useState(false);    // fichiers glissés au-dessus de la zone (ordinateur)
@@ -453,7 +453,7 @@ function ProductEditor({ initial, copyOf = null }) {
           <div role="dialog" aria-modal="true" aria-labelledby="cutout-title" className="mx-auto max-w-6xl rounded-xl bg-sand-50 p-4 shadow-xl sm:p-6" onClick={(e) => e.stopPropagation()}
             onKeyDown={(e) => e.key === 'Escape' && setCutout(null)}>
             <div className="mb-4 flex items-start justify-between gap-4">
-              <h2 id="cutout-title" className="text-lg font-semibold text-black">Détourer la photo {cutout.index === 0 ? 'principale' : cutout.index + 1}</h2>
+              <h2 id="cutout-title" className="text-lg font-semibold text-black">Retoucher la photo {cutout.index === 0 ? 'principale' : cutout.index + 1}</h2>
               <button type="button" className="rounded-full px-3 text-2xl leading-none" aria-label="Fermer" onClick={() => setCutout(null)}>×</button>
             </div>
             <CutoutEditor source={cutout.src} onSave={saveCutout} onClose={() => setCutout(null)} fileName={`galet-${form.name ? form.name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : 'detoure'}`} />

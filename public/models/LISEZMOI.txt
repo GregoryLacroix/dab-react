@@ -8,3 +8,13 @@ Fichier ONNX distribué par le projet rembg (Daniel Gatis, licence MIT).
 
 Le fichier est servi par le site lui-même (https://votre-site/models/u2netp.onnx) et n'est téléchargé
 que dans le back-office, quand on clique sur « ✨ Détourage IA ».
+
+---------------------------------------------------------------------------------------------------------
+
+Modèle d'IA de la netteté (back-office, « ✨ Netteté IA »)
+
+Déposez ici le fichier realesr-general-x4v3.onnx (environ 4,6 Mo) :
+https://huggingface.co/jonathanst29/tinier-upscale-models/resolve/main/realesr-general-x4v3.onnx
+
+Modèle : Real-ESRGAN « general x4v3 » (SRVGGNetCompact), Xintao Wang et al. — licence BSD-3-Clause (usage commercial
+autorisé) — https://github.com/xinntao/Real-ESRGAN — export ONNX des poids officiels (entrée RGB 0–1, sortie × 4).

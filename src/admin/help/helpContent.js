@@ -606,13 +606,13 @@ export const HELP = [
       },
       {
         id: 'detourage',
-        title: 'Détourage de photo',
+        title: 'Retouche de photo (netteté, détourage)',
         pages: ['/admin/detourage'],
         blocks: [
           { p: 'Retirez le fond d’une photo pour ne garder que le galet, sur fond transparent : il ressort mieux dans la boutique et se pose joliment sur la photo des clients dans « Le voir chez moi ». Tout se fait dans votre navigateur.' },
           { h: 'Sur une fiche produit' },
           { steps: [
-            'Sous la photo, cliquez sur **✂️ Détourer**.',
+            'Sous la photo, cliquez sur **✂️ Retoucher**.',
             'Le fond est retiré automatiquement à partir des bords de la photo. Réglez la **Tolérance** si nécessaire : plus haut, elle efface davantage autour du galet.',
             '**Rogner le bord** enlève le liseré de couleur du fond ; **Adoucir le contour** évite un bord en escalier.',
             'Retouchez au **pinceau** : « Effacer » pour le fond oublié, « Garder » pour rendre une partie du galet effacée par erreur. **↶ Annuler** revient en arrière.',
@@ -620,7 +620,11 @@ export const HELP = [
           ] },
           { p: '**Recadrer en carré autour du galet** (coché) centre le galet avec une petite marge : idéal pour les cartes de la boutique.' },
           { h: 'N’importe quelle photo' },
-          { p: 'Boutique → **Détourage de photo** : choisissez ou déposez une photo, détourez-la puis **Télécharger en PNG** (ou WebP, plus léger) : pour vos réseaux sociaux, un flyer, une étiquette…' },
+          { p: 'Boutique → **Retouche de photo** : choisissez ou déposez une photo, détourez-la puis **Télécharger en PNG** (ou WebP, plus léger) : pour vos réseaux sociaux, un flyer, une étiquette…' },
+          { h: 'Netteté' },
+          { p: '**✨ Netteté IA** reconstruit les détails d’une photo un peu floue, petite ou prise en faible lumière (bruit). La première fois, l’IA se télécharge (environ 5 Mo), puis le calcul prend de quelques secondes (avec carte graphique) à une minute environ (sans). Réglez l’**Intensité de l’IA** si le résultat paraît trop « lisse » ou artificiel, et comparez avec le curseur **Avant / Après**. La **Netteté classique** accentue légèrement les contours, instantanément.' },
+          { p: 'Pour seulement rendre une photo plus nette, sans retirer le fond : choisissez **Sans détourage**.' },
+          { note: 'L’IA améliore une photo un peu douce ; elle ne peut pas sauver une photo vraiment floue (bougé fort, mise au point sur le fond) : elle inventerait une texture artificielle. Dans ce cas, mieux vaut reprendre la photo.' },
           { h: 'Détourage IA' },
           { p: 'Pour un fond chargé (herbe, sable, bois, tissu à motifs) ou un galet de la même couleur que le fond, choisissez **✨ Détourage IA** : une intelligence artificielle repère le galet comme sujet principal de la photo. La première fois, elle se télécharge (environ 5 Mo, quelques secondes), puis elle reste en mémoire. Réglez le **Seuil de l’IA** (plus haut : contour plus serré) ; le pinceau, le contour et les aperçus fonctionnent de la même façon. Tout se passe dans votre navigateur : aucune photo n’est envoyée à un service extérieur.' },
           { note: 'Le mode **Fond uni** reste le plus précis pour un galet photographié sur papier, drap ou plan de travail clair. L’IA travaille sur une image réduite : sur les contours très fins, un passage de pinceau peut être utile.' },
