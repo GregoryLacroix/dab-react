@@ -605,6 +605,26 @@ export const HELP = [
         ],
       },
       {
+        id: 'detourage',
+        title: 'Détourage de photo',
+        pages: ['/admin/detourage'],
+        blocks: [
+          { p: 'Retirez le fond d’une photo pour ne garder que le galet, sur fond transparent : il ressort mieux dans la boutique et se pose joliment sur la photo des clients dans « Le voir chez moi ». Tout se fait dans votre navigateur.' },
+          { h: 'Sur une fiche produit' },
+          { steps: [
+            'Sous la photo, cliquez sur **✂️ Détourer**.',
+            'Le fond est retiré automatiquement à partir des bords de la photo. Réglez la **Tolérance** si nécessaire : plus haut, elle efface davantage autour du galet.',
+            '**Rogner le bord** enlève le liseré de couleur du fond ; **Adoucir le contour** évite un bord en escalier.',
+            'Retouchez au **pinceau** : « Effacer » pour le fond oublié, « Garder » pour rendre une partie du galet effacée par erreur. **↶ Annuler** revient en arrière.',
+            'Vérifiez sur l’aperçu **Damier**, **Clair** et **Sombre**, puis **Enregistrer dans la fiche** : la photo détourée remplace l’ancienne. Pensez à enregistrer le produit.',
+          ] },
+          { p: '**Recadrer en carré autour du galet** (coché) centre le galet avec une petite marge : idéal pour les cartes de la boutique.' },
+          { h: 'N’importe quelle photo' },
+          { p: 'Boutique → **Détourage de photo** : choisissez ou déposez une photo, détourez-la puis **Télécharger en PNG** (ou WebP, plus léger) : pour vos réseaux sociaux, un flyer, une étiquette…' },
+          { note: 'Le détourage automatique marche le mieux avec un galet photographié sur un **fond uni** (papier, drap, plan de travail clair), sans objet autour. Sur un fond chargé, comptez quelques coups de pinceau.' },
+        ],
+      },
+      {
         id: 'galet-cache',
         title: 'Galet caché',
         pages: ['/admin/galet-cache'],

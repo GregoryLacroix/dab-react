@@ -476,6 +476,7 @@ export const api = {
   },
 
   // --- Photos et tableau de bord (admin)
+  uploadFile: (src) => download(`/api/admin/upload-file?src=${encodeURIComponent(src)}`), // photo déjà envoyée, en Blob (outil de détourage)
   upload: (file) => { const form = new FormData(); form.append('file', file); return request('/api/uploads', { method: 'POST', form }); },
   stats: () => request('/api/admin/stats'),
   adminSearch: (q) => request('/api/admin/search', { query: { q } }),            // recherche rapide : { orders, customers, products, quotes }

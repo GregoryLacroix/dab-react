@@ -10,6 +10,7 @@ import { Btn, Card, ConfirmDialog, ErrorBox, Field, LinkBtn, Loading, PageHeader
 const MIN_SLOTS = 4; // emplacements photo toujours affichés
 const MAX_SLOTS = 8;
 import { formatBytes, isUnreadablePhoto, shrinkImage } from '../../services/imageResize.js';
+import CutoutEditor from '../CutoutEditor.jsx';
 
 const MAX_BYTES = 5 * 1024 * 1024;       // limite du serveur, après réduction
 const MAX_INPUT_BYTES = 30 * 1024 * 1024; // photo d'origine acceptée (réduite dans le navigateur avant l'envoi)
@@ -28,7 +29,7 @@ function fill(list, imgs, start) {
 }
 
 // Une case photo. Les photos se rangent en les faisant glisser par la poignée ⠿ (souris ou doigt), ou avec les flèches.
-function PhotoSlot({ index, count, img, onPick, onRemove, onMakeMain, onMove, drag, onDragStart, disabled }) {
+function PhotoSlot({ index, count, img, onPick, onRemove, onMakeMain, onMove, onCutout, drag, onDragStart, disabled }) {
   const fileInput = <input type="file" accept="image/*" className="sr-only" onChange={onPick} disabled={disabled} />;
   const dragging = drag?.from === index;
   const target = drag && drag.over === index && drag.from !== index;
@@ -52,6 +53,7 @@ function PhotoSlot({ index, count, img, onPick, onRemove, onMakeMain, onMove, dr
             </span>
             {index > 0 && <button type="button" className="text-black underline hover:no-underline" onClick={onMakeMain}>Principale</button>}
             <label className="cursor-pointer text-black underline hover:no-underline">Remplacer{fileInput}</label>
+            {onCutout && /\/uploads\//.test(img.src ?? '') && <button type="button" className="text-black underline hover:no-underline" onClick={onCutout}>✂️ Détourer</button>}
             <button type="button" className="text-red-700 hover:underline" onClick={onRemove}>Retirer</button>
           </div>
         </>
@@ -135,6 +137,14 @@ function ProductEditor({ initial, copyOf = null }) {
   const [progress, setProgress] = useState(null);     // { done, total } pendant l'envoi
   const [uploadInfo, setUploadInfo] = useState(null); // « 3 photos ajoutées (12 Mo réduits à 1,1 Mo) »
   const [photoError, setPhotoError] = useState('');
+  const [cutout, setCutout] = useState(null); // détourage en cours : { index, src }
+  // Photo détourée : envoyée comme une nouvelle photo (WebP/PNG transparent), elle remplace l'ancienne à la même place
+  const saveCutout = async (file) => {
+    const { src } = await api.upload(file); // POST /api/uploads
+    patchImages((l) => l.map((x, k) => (k === cutout.index ? { ...(x ?? {}), src } : x)));
+    setCutout(null);
+    setUploadInfo('Photo détourée. Pensez à enregistrer le produit.');
+  };
   const [drag, setDrag] = useState(null);             // { from, over } pendant un glisser-déposer
   const [dropping, setDropping] = useState(false);    // fichiers glissés au-dessus de la zone (ordinateur)
   const [saving, setSaving] = useState(false);
@@ -335,7 +345,8 @@ function ProductEditor({ initial, copyOf = null }) {
                 <PhotoSlot key={i} index={i} count={all.filter(Boolean).length} img={img} disabled={busy} onPick={pick(i)}
                   drag={drag} onDragStart={startDrag} onMove={move}
                   onRemove={() => patchImages((l) => l.map((x, k) => (k === i ? null : x)))}
-                  onMakeMain={() => patchImages((l) => [l[i], ...l.filter((_, k) => k !== i)])} />
+                  onMakeMain={() => patchImages((l) => [l[i], ...l.filter((_, k) => k !== i)])}
+                  onCutout={() => setCutout({ index: i, src: img.src })} />
               ))}
             </div>
             <div className="flex flex-wrap items-center gap-3 border-t border-sand-200 pt-4">
@@ -436,6 +447,18 @@ function ProductEditor({ initial, copyOf = null }) {
       {confirmDelete && (
         <ConfirmDialog title="Supprimer ce produit ?" message="Il sera retiré de la boutique. Cette action est définitive."
           onCancel={() => setConfirmDelete(false)} onConfirm={remove} />
+      )}
+      {cutout && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/50 p-2 sm:p-6" onClick={() => setCutout(null)}>
+          <div role="dialog" aria-modal="true" aria-labelledby="cutout-title" className="mx-auto max-w-6xl rounded-xl bg-sand-50 p-4 shadow-xl sm:p-6" onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => e.key === 'Escape' && setCutout(null)}>
+            <div className="mb-4 flex items-start justify-between gap-4">
+              <h2 id="cutout-title" className="text-lg font-semibold text-black">Détourer la photo {cutout.index === 0 ? 'principale' : cutout.index + 1}</h2>
+              <button type="button" className="rounded-full px-3 text-2xl leading-none" aria-label="Fermer" onClick={() => setCutout(null)}>×</button>
+            </div>
+            <CutoutEditor source={cutout.src} onSave={saveCutout} onClose={() => setCutout(null)} fileName={`galet-${form.name ? form.name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : 'detoure'}`} />
+          </div>
+        </div>
       )}
     </>
   );
