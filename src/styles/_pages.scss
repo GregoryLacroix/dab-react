@@ -918,3 +918,6 @@
 .md-chip__stone { width: 16px; height: 12px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .3); }
 .md-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .md-hint { margin: .2rem 0 0; font-size: .92rem; a { font-weight: 600; } }
+.md-how { margin-top: 3rem; h2 { margin-bottom: 1rem; } }
+.md-unique { max-width: 760px; margin-top: 1.6rem; padding: 1.2rem 1.4rem; border: 1px dashed $ink; border-radius: 16px; background: $surface;
+  h3 { margin: 0 0 .5rem; font-size: 1.25rem; } p { margin: .4rem 0; max-width: none; } }

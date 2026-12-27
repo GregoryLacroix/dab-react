@@ -90,6 +90,21 @@ function Mandala() {
             <p className="note">{t('md.note')}</p>
           </form>
         </div>
+
+        <section className="md-how" aria-labelledby="md-how-title">
+          <h2 id="md-how-title">{t('md.howTitle')}</h2>
+          <ol className="travel-rules">
+            <li><span aria-hidden="true">✍️</span><strong>{t('md.how1')}</strong>{t('md.how1Text')}</li>
+            <li><span aria-hidden="true">🌀</span><strong>{t('md.how2')}</strong>{t('md.how2Text')}</li>
+            <li><span aria-hidden="true">🎨</span><strong>{t('md.how3')}</strong>{t('md.how3Text')}</li>
+            <li><span aria-hidden="true">🖌️</span><strong>{t('md.how4')}</strong>{t('md.how4Text')}</li>
+          </ol>
+          <div className="md-unique">
+            <h3>{t('md.uniqueTitle')}</h3>
+            <p>{t('md.unique1')}</p>
+            <p>{t('md.unique2')}</p>
+          </div>
+        </section>
       </div>
     </section>
   );
