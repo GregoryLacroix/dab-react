@@ -905,7 +905,7 @@
 .md-page .lead { max-width: 62ch; }
 .md-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 2rem; align-items: start; margin-top: 1.4rem; }
 @media (max-width: 860px) { .md-layout { grid-template-columns: 1fr; gap: 1.2rem; } }
-.md-preview { position: sticky; top: 5.5rem; svg { display: block; width: 100%; height: auto; } }
+.md-preview { svg { display: block; width: 100%; height: auto; } }
 @media (max-width: 860px) { .md-preview { position: static; } }
 .md-form { display: grid; gap: 1rem; align-content: start; .note { margin: 0; } }
 .md-choice { margin: 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: .45rem;
@@ -923,3 +923,10 @@
   h3 { margin: 0 0 .5rem; font-size: 1.25rem; } p { margin: .4rem 0; max-width: none; } }
 .md-added { margin: 0; font-weight: 600; color: #2f7d5b; }
 .md-ask { justify-self: start; font-size: .92rem; }
+
+.md-meaning { margin-top: 1rem; padding: 1.1rem 1.3rem; border-radius: 16px; background: $surface; border: 1px solid $sand-200;
+  h2 { margin: 0 0 .6rem; font-size: 1.3rem; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; }
+  li { line-height: 1.5; } strong { font-weight: 600; }
+  &__note { margin: .8rem 0 0; font-size: .82rem; color: $stone-700; max-width: none; } }
+.md-what { max-width: 760px; margin-top: 3rem; h2 { margin-bottom: .8rem; } p { margin: 0 0 .9rem; } }

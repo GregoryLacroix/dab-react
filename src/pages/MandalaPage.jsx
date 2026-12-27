@@ -49,7 +49,8 @@ function Mandala() {
   const [stone, setStone] = useState(() => (STONES[params.get('g')] ? params.get('g') : 'lagon'));
   const [copied, setCopied] = useState(false);
   const shown = normalizeName(name) || t('md.sample');
-  const svg = useMemo(() => mandalaSvg(mandalaSpec(shown, date), { palette, stone, label: t('md.alt', { name: shown }) }), [shown, date, palette, stone, t]);
+  const spec = useMemo(() => mandalaSpec(shown, date), [shown, date]);
+  const svg = useMemo(() => mandalaSvg(spec, { palette, stone, label: t('md.alt', { name: shown }) }), [spec, palette, stone, shown, t]);
 
   // l'adresse suit les choix : le lien copié redonne exactement ce mandala
   const query = new URLSearchParams({ ...(normalizeName(name) ? { n: normalizeName(name) } : {}), ...(date ? { d: date } : {}), p: palette, g: stone }).toString();
@@ -89,7 +90,20 @@ function Mandala() {
         <h1>{t('md.title')}</h1>
         <p className="lead">{t('md.lead')}</p>
         <div className="md-layout">
-          <div className="md-preview" dangerouslySetInnerHTML={{ __html: svg }} />
+          <div className="md-preview">
+            <div dangerouslySetInnerHTML={{ __html: svg }} />
+            {/* Sens du mandala affiché : il change avec le prénom, la date et les couleurs */}
+            <section className="md-meaning" aria-labelledby="md-meaning-title" aria-live="polite">
+              <h2 id="md-meaning-title">{t('md.meaningTitle', { name: shown })}</h2>
+              <ul>
+                <li><strong>{t('md.branches', { count: spec.sym })}</strong> {t(`md.sym.${spec.sym}`)}</li>
+                <li><strong>{t('md.rings', { count: spec.rings.length })}</strong> {t('md.ringsText')}</li>
+                <li><strong>{t('md.palLabel', { name: t(`md.pal.${palette}`) })}</strong> {t(`md.palMeaning.${palette}`)}</li>
+                <li><strong>{t('md.centerLabel')}</strong> {date ? t('md.centerDate') : t('md.centerText')}</li>
+              </ul>
+              <p className="md-meaning__note">{t('md.meaningNote')}</p>
+            </section>
+          </div>
           <form className="md-form" onSubmit={(e) => { e.preventDefault(); if (chosen) buy(); else order(); }}>
             <FormField label={t('md.name')} value={name} maxLength={30} autoComplete="off" placeholder={t('md.namePh')} error={nameError}
               onChange={(e) => { setName(e.target.value); setNameError(''); setAdded(false); update({ n: normalizeName(e.target.value) }); }} />
@@ -137,6 +151,13 @@ function Mandala() {
             <p className="note">{t('md.note')}</p>
           </form>
         </div>
+
+        <section className="md-what" aria-labelledby="md-what-title">
+          <h2 id="md-what-title">{t('md.whatTitle')}</h2>
+          <p>{t('md.what1')}</p>
+          <p>{t('md.what2')}</p>
+          <p>{t('md.what3')}</p>
+        </section>
 
         <section className="md-how" aria-labelledby="md-how-title">
           <h2 id="md-how-title">{t('md.howTitle')}</h2>
