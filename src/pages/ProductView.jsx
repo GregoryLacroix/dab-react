@@ -13,7 +13,7 @@ import RelatedProducts from '../components/RelatedProducts.jsx';
 import FavoriteButton from '../components/FavoriteButton.jsx';
 import { PebbleOfMonthBadge } from '../components/PebbleOfMonth.jsx';
 import CustomizeFields from '../components/CustomizeFields.jsx';
-import { isCustomizable } from '../services/custom.js';
+import { isCustomizable, isMandalaProduct } from '../services/custom.js';
 import { api } from '../services/api.js';
 import useSeo, { SITE_URL, absoluteUrl } from '../services/seo.js';
 import useQuery from '../services/useQuery.js';
@@ -85,7 +85,8 @@ export default function ProductView() {
   } : { title: error?.status === 404 ? t('pview.seoNotFound') : t('pview.seoProduct'), noindex: true });
 
   // Ajout au panier : une pièce personnalisable exige d'abord les options demandées
-  const features = useContent().features ?? {};
+  const siteContent = useContent();
+  const features = siteContent.features ?? {};
   const animations = features.animations !== false;
   const photoEl = () => document.querySelector('.pview .carousel__slide img.pimg');
   const addToCart = async () => {
@@ -141,8 +142,10 @@ export default function ProductView() {
             : <>
                 {isCustomizable(raw) && <CustomizeFields product={raw} value={custom} onChange={(v) => { setCustom(v); setCustomErrors({}); }} errors={customErrors} />}
                 {isCustomizable(raw) && !raw.mystery && features.mandala !== false && <p className="md-hint"><Link to={l('/mon-mandala')}>✨ {t('md.productHint')}</Link></p>}
-                <span ref={buyRef} className="pview__buy"><Button onClick={addToCart}>{t('product.add')}</Button></span><Trust variant="list" />
-                {features.stickyBuy !== false && <StickyBuyBar target={buyRef} product={product} image={cover(product).src}
+                {isMandalaProduct(raw, siteContent)
+                  ? <><p className="md-hint">{t('md.productIntro')}</p><span ref={buyRef} className="pview__buy"><Button to={l(`/mon-mandala?taille=${product.id}`)}>{t('md.create')}</Button></span></>
+                  : <span ref={buyRef} className="pview__buy"><Button onClick={addToCart}>{t('product.add')}</Button></span>}<Trust variant="list" />
+                {features.stickyBuy !== false && !isMandalaProduct(raw, siteContent) && <StickyBuyBar target={buyRef} product={product} image={cover(product).src}
                   onAdd={() => (isCustomizable(raw) ? buyRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }) : addToCart())}
                   label={isCustomizable(raw) ? t('sticky.choose') : t('product.add')} />}
               </>}

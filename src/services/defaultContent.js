@@ -43,6 +43,7 @@ export const DEFAULT_CONTENT = {
   features: { quotes: true, workshops: true, realisations: true, agenda: false, blog: false, customerPhotos: false, referral: false, travelers: false, certificates: false, giftFinder: false, progress: false, mystery: false, reminders: false, monthlyPebble: false, muralSimulator: false, giftMessages: false, collection: false, polls: false, vacation: false, animations: true, seasonal: false, realSize: true, colorFilter: true, showcase: true, reviewsAutoplay: true, stickyBuy: true, recentlyViewed: true, heroInteractive: true, quickView: true, ricochet: true, hiddenPebble: false, ricochetChallenge: false, colorMatch: true, staging: true, mandala: true },
   hiddenPebble: { winners: 5, amount: 5, minOrder: 25, validDays: 30, page: 'auto' }, // galet caché : gagnants par semaine, bon, minimum, validité, cachette
   ricochetChallenge: { winners: 1, amount: 10, minOrder: 25, validDays: 30, dailyThrows: 10 }, // défi ricochets : gagnants du mois, bon, minimum, validité, lancers comptés par jour
+  mandalaProducts: [], // « Mon mandala unique » : produits (tailles) commandables depuis sa page
   seasonMode: 'auto', // touche de saison : « auto » = selon la date, ou winter / spring / autumn
   muralSimulator: { intro: '', introEn: '', motifs: [] },
   reminders: { intro: '', introEn: '' },

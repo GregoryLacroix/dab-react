@@ -5,8 +5,9 @@ import ProductImage from './ui/ProductImage.jsx';
 import Button from './ui/Button.jsx';
 import FavoriteButton from './FavoriteButton.jsx';
 import { soldOut } from '../services/stock.js';
-import { isCustomizable } from '../services/custom.js';
+import { isCustomizable, isMandalaProduct } from '../services/custom.js';
 import { useCart } from '../context/CartContext.jsx';
+import { useContent } from '../store/store.js';
 import { useI18n } from '../i18n/I18nProvider.jsx';
 
 // Aperçu rapide (option « quickView ») : depuis la boutique, les photos, le prix, la description et le bouton d'ajout,
@@ -15,6 +16,7 @@ export default function QuickView({ product: raw, onClose }) {
   const { t, l, loc, money } = useI18n();
   const product = loc(raw);
   const { add } = useCart();
+  const siteContent = useContent();
   const dialog = useRef(null);
   const [index, setIndex] = useState(0);
   const images = (product.images ?? []).filter((im) => im.src);
@@ -58,6 +60,10 @@ export default function QuickView({ product: raw, onClose }) {
           <div className="qv__actions">
             {soldOut(product)
               ? <span className="pcard__status">{t('product.soldOutNote')}</span>
+              : isMandalaProduct(raw, siteContent)
+
+                ? <Button to={l(`/mon-mandala?taille=${product.id}`)} onClick={onClose}>{t('md.create')}</Button>
+
               : isCustomizable(raw)
                 ? <Button to={l(`/produits/${product.id}`)} onClick={onClose}>{raw.mystery ? t('mystery.cta') : t('custom.cta')}</Button>
                 : <Button onClick={addAndClose}>{t('product.add')}</Button>}

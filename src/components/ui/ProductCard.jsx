@@ -6,7 +6,7 @@ import { soldOut } from '../../services/stock.js';
 import { useCart } from '../../context/CartContext.jsx';
 import { cover } from '../../store/store.js';
 import FavoriteButton from '../FavoriteButton.jsx';
-import { isCustomizable } from '../../services/custom.js';
+import { isCustomizable, isMandalaProduct } from '../../services/custom.js';
 import { useI18n } from '../../i18n/I18nProvider.jsx';
 import { useContent } from '../../store/store.js';
 import { flyToCart, rememberProduct } from '../../services/motion.js';
@@ -20,7 +20,8 @@ export default function ProductCard({ product: raw }) {
   const img = cover(product);
   const second = product.images?.[1]?.src; // 2e photo : apparaît au survol (souris uniquement), chargée seulement au premier survol
   const [peek, setPeek] = useState(false);
-  const features = useContent().features ?? {};
+  const siteContent = useContent();
+  const features = siteContent.features ?? {};
   const animations = features.animations !== false;
   const [quick, setQuick] = useState(false); // aperçu rapide ouvert
   rememberProduct(raw); // la fiche pourra s'afficher tout de suite au clic
@@ -61,6 +62,10 @@ export default function ProductCard({ product: raw }) {
         <p className="price">{money(product.price)}</p>
         {soldOut(product)
           ? <span className="pcard__status">{t('product.soldOutNote')}</span>
+          : isMandalaProduct(raw, siteContent)
+
+            ? <Button variant="ghost" to={l(`/mon-mandala?taille=${product.id}`)}>{t('md.create')}</Button>
+
           : isCustomizable(raw)
             ? <Button variant="ghost" to={l(`/produits/${product.id}`)}>{raw.mystery ? t('mystery.cta') : t('custom.cta')}</Button>
             : <Button variant="ghost" onClick={addWithFlight}>{t('product.add')}</Button>}

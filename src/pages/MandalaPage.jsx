@@ -1,8 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { mandalaPng, mandalaSpec, mandalaSvg, normalizeName, PALETTES, STONES } from '../services/mandala.js';
 import useSeo, { SITE_URL } from '../services/seo.js';
 import { useContent } from '../store/store.js';
+import { api } from '../services/api.js';
+import { mandalaIds } from '../services/custom.js';
+import { soldOut } from '../services/stock.js';
+import { useCart } from '../context/CartContext.jsx';
 import { NotFoundView } from '../components/ui/ErrorPages.jsx';
 import FormField from '../components/ui/FormField.jsx';
 import { useI18n } from '../i18n/I18nProvider.jsx';
@@ -16,8 +20,27 @@ export default function MandalaPage() {
 }
 
 function Mandala() {
-  const { t, l, lang } = useI18n();
+  const { t, l, lang, money, loc } = useI18n();
   const navigate = useNavigate();
+  const content = useContent();
+  const { add } = useCart();
+  const ids = mandalaIds(content);
+  const [sizes, setSizes] = useState(null); // produits « galet mandala » en vente (une taille chacun)
+  const [size, setSize] = useState(null);
+  const [nameError, setNameError] = useState('');
+  const [added, setAdded] = useState(false);
+  useEffect(() => {
+    if (ids.length === 0) { setSizes([]); return undefined; }
+    let alive = true;
+    Promise.all(ids.map((id) => api.products.get(id).catch(() => null))).then((list) => { // GET /api/products/{id}
+      if (!alive) return;
+      const ok = list.filter((p) => p && p.published !== false && !soldOut(p)).map(loc);
+      setSizes(ok);
+      const wanted = Number(new URLSearchParams(window.location.search).get('taille'));
+      setSize((ok.find((p) => p.id === wanted) ?? ok[0])?.id ?? null);
+    });
+    return () => { alive = false; };
+  }, [ids.join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
   const [params, setParams] = useSearchParams();
   useSeo({ title: t('md.seoTitle'), description: t('md.seoDesc'), path: '/mon-mandala' });
   const [name, setName] = useState(() => normalizeName(params.get('n') ?? ''));
@@ -48,6 +71,12 @@ function Mandala() {
   const copy = async () => {
     try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 2500); } catch { /* le lien reste dans la barre d'adresse */ }
   };
+  const chosen = sizes?.find((p) => p.id === size) ?? null;
+  const buy = () => {
+    if (!normalizeName(name)) { setNameError(t('md.nameRequired')); return; }
+    add(chosen, { mandala: { name: normalizeName(name), date: date || null, palette, stone } }); // le panier s'ouvre
+    setAdded(true);
+  };
   const order = () => {
     const message = t('md.message', { name: shown, date: date ? new Date(`${date}T12:00:00`).toLocaleDateString(lang === 'en' ? 'en-GB' : 'fr-FR') : '—', palette: t(`md.pal.${palette}`), stone: t(`md.stone.${stone}`), link });
     navigate(`${l('/contact')}?sujet=sur-mesure`, { state: { message } });
@@ -61,9 +90,9 @@ function Mandala() {
         <p className="lead">{t('md.lead')}</p>
         <div className="md-layout">
           <div className="md-preview" dangerouslySetInnerHTML={{ __html: svg }} />
-          <form className="md-form" onSubmit={(e) => { e.preventDefault(); order(); }}>
-            <FormField label={t('md.name')} value={name} maxLength={30} autoComplete="off" placeholder={t('md.namePh')}
-              onChange={(e) => { setName(e.target.value); update({ n: normalizeName(e.target.value) }); }} />
+          <form className="md-form" onSubmit={(e) => { e.preventDefault(); if (chosen) buy(); else order(); }}>
+            <FormField label={t('md.name')} value={name} maxLength={30} autoComplete="off" placeholder={t('md.namePh')} error={nameError}
+              onChange={(e) => { setName(e.target.value); setNameError(''); setAdded(false); update({ n: normalizeName(e.target.value) }); }} />
             <FormField label={t('md.date')} type="date" value={date} hint={t('md.dateHint')}
               onChange={(e) => { setDate(e.target.value); update({ d: e.target.value }); }} />
             <fieldset className="md-choice">
@@ -82,7 +111,25 @@ function Mandala() {
                 </button>
               ))}
             </fieldset>
-            <button type="submit" className="btn btn--primary">{t('md.order')}</button>
+            {sizes?.length > 1 && (
+              <fieldset className="md-choice">
+                <legend>{t('md.size')}</legend>
+                {sizes.map((p) => (
+                  <button key={p.id} type="button" className={chip(size === p.id)} aria-pressed={size === p.id} onClick={() => { setSize(p.id); setAdded(false); }}>
+                    {p.name}{p.widthCm ? ` · ${p.widthCm} cm` : ''} · {money(p.price)}
+                  </button>
+                ))}
+              </fieldset>
+            )}
+            {chosen ? (
+              <>
+                <button type="submit" className="btn btn--primary">{t('md.buy', { price: money(chosen.price) })}</button>
+                {added && <p className="md-added" role="status">{t('md.added')}</p>}
+                <button type="button" className="link-btn md-ask" onClick={order}>{t('md.ask')}</button>
+              </>
+            ) : (
+              <button type="submit" className="btn btn--primary" disabled={sizes === null && ids.length > 0}>{t('md.order')}</button>
+            )}
             <div className="md-actions">
               <button type="button" className="btn btn--ghost" onClick={download}>{t('md.download')}</button>
               <button type="button" className="btn btn--ghost" onClick={copy}>{copied ? t('md.copied') : t('md.copy')}</button>
@@ -97,7 +144,7 @@ function Mandala() {
             <li><span aria-hidden="true">✍️</span><strong>{t('md.how1')}</strong>{t('md.how1Text')}</li>
             <li><span aria-hidden="true">🌀</span><strong>{t('md.how2')}</strong>{t('md.how2Text')}</li>
             <li><span aria-hidden="true">🎨</span><strong>{t('md.how3')}</strong>{t('md.how3Text')}</li>
-            <li><span aria-hidden="true">🖌️</span><strong>{t('md.how4')}</strong>{t('md.how4Text')}</li>
+            <li><span aria-hidden="true">🖌️</span><strong>{t('md.how4')}</strong>{chosen ? t('md.how4Buy') : t('md.how4Text')}</li>
           </ol>
           <div className="md-unique">
             <h3>{t('md.uniqueTitle')}</h3>

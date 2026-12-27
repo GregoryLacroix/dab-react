@@ -27,7 +27,7 @@ const GROUPS = [
     ['quickView', 'Aperçu rapide', 'Dans la boutique, au survol d’une carte (ordinateur), une pastille ouvre photos, prix et description sans quitter la liste.', null],
     ['recentlyViewed', 'Vus récemment', 'Ruban des derniers galets consultés, en bas de la boutique et des fiches (gardé dans le navigateur du visiteur).', null],
     ['staging', 'Mises en scène (back-office)', 'Dans les fiches produits, « 🪴 Créer les mises en scène » pose le galet détouré sur vos décors, avec son ombre. Décochez pour masquer cet outil ; les photos déjà ajoutées restent.', '/admin/decors'],
-    ['mandala', 'Mon mandala unique', 'Page où le visiteur tape un prénom (et une date) : un mandala de points unique s’affiche sur un galet ; « Je veux ce galet » vous envoie une demande sur mesure avec le lien du mandala. Lien en pied de page et sur les galets personnalisables.', null],
+    ['mandala', 'Mon mandala unique', 'Page où le visiteur tape un prénom (et une date) : un mandala de points unique s’affiche sur un galet ; il se commande et se paie en ligne avec les produits « galets mandala » choisis (sinon, un message vous est envoyé). Lien en pied de page et sur les galets personnalisables.', '/admin/mandala'],
     ['colorMatch', 'Assortir à mon intérieur', 'Page où le visiteur prend sa pièce en photo : ses couleurs sont lues dans son navigateur et les galets assortis s’affichent, avec « Le voir chez moi ». Lien au-dessus des pastilles de couleur de la boutique.', null],
     ['realSize', 'Taille réelle', 'Dessin à l’échelle sur la fiche produit : le galet à côté d’une pièce de 2 €.', null],
   ]],

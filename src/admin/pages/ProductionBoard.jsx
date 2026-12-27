@@ -4,6 +4,7 @@ import { api } from '../../services/api.js';
 import { shrinkImage } from '../../services/imageResize.js';
 import useQuery from '../../services/useQuery.js';
 import { Btn, ErrorBox, Loading, PageHeader, formatDate, inputCls } from '../ui.jsx';
+import MandalaThumb from '../MandalaThumb.jsx';
 
 // Colonnes du tableau ; « step » = étape du carnet de suivi proposée quand une commande y arrive
 const COLUMNS = [
@@ -13,7 +14,7 @@ const COLUMNS = [
   { key: 'ready', label: 'Prêt à emballer', emoji: '📦', step: 'ready', message: 'Votre commande est prête : elle part très bientôt !' },
 ];
 const SHIPPING = { colissimo: 'Colissimo', relay: 'Mondial Relay', letter: 'Lettre suivie' };
-const customText = (c) => [c?.name && `« ${c.name} »`, c?.color, c?.theme].filter(Boolean).join(' · ');
+const customText = (c) => [c?.name && `« ${c.name} »`, c?.color, c?.theme, c?.mandala && `Mandala « ${c.mandala.name} »`].filter(Boolean).join(' · ');
 
 // Tableau de production : les commandes payées à fabriquer, de « À peindre » à « Prêt à emballer ». Pour vous seule.
 export default function ProductionBoard() {
@@ -86,7 +87,7 @@ export default function ProductionBoard() {
                   <p className="truncate text-black/80">{o.customer}</p>
                   <ul className="mt-1 grid gap-0.5">
                     {o.items.map((i, k) => (
-                      <li key={k}><span className="font-medium">{i.qty} × {i.name}</span>{customText(i.custom) && <span className="block text-xs text-violet-800">{customText(i.custom)}</span>}</li>
+                      <li key={k}><span className="font-medium">{i.qty} × {i.name}</span>{customText(i.custom) && <span className="block text-xs text-violet-800">{customText(i.custom)}</span>}{i.custom?.mandala && <MandalaThumb mandala={i.custom.mandala} size="w-24" />}</li>
                     ))}
                   </ul>
                   <p className="mt-1 flex flex-wrap gap-x-2 text-xs text-black/70">

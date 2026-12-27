@@ -8,6 +8,7 @@ import usePaged, { useDebounced } from '../usePaged.js';
 import { saveBlob } from '../../services/download.js';
 import PrivateNote from '../PrivateNote.jsx';
 import { Btn, Card, Field, ErrorBox, Loading, PageHeader, Pagination, euro, formatDate, inputCls, statusStyle } from '../ui.jsx';
+import MandalaThumb from '../MandalaThumb.jsx';
 
 const td = 'px-4 py-3';
 const CARRIERS = ['Colissimo', 'Lettre suivie', 'Chronopost', 'Mondial Relay', 'DHL', 'UPS', 'Autre'];
@@ -126,7 +127,7 @@ export default function Orders() {
       <ul className="grid gap-1">
         {o.items.map((i, k) => (
           <li key={k} className="flex justify-between gap-4">
-            <span>{i.qty} × {i.name}{i.custom?.summary && <span className="block text-xs text-black/70">{i.custom.summary}</span>}</span><span>{euro(i.qty * i.price)}</span>
+            <span>{i.qty} × {i.name}{i.custom?.summary && <span className="block text-xs text-black/70">{i.custom.summary}</span>}{i.custom?.mandala && <MandalaThumb mandala={i.custom.mandala} />}</span><span>{euro(i.qty * i.price)}</span>
           </li>
         ))}
         {o.giftWrap && <li className="flex justify-between gap-4"><span>Emballage cadeau</span><span>{o.giftWrap.amount > 0 ? euro(o.giftWrap.amount) : 'offert'}</span></li>}
@@ -421,7 +422,7 @@ function RefundDialog({ order, onDone, onCancel }) {
                 const left = i.qty - (already[index] ?? 0);
                 return (
                   <label key={index} className="flex items-center justify-between gap-3 text-sm">
-                    <span>{i.name}{i.custom?.summary && <span className="block text-xs text-black/70">{i.custom.summary}</span>}
+                    <span>{i.name}{i.custom?.summary && <span className="block text-xs text-black/70">{i.custom.summary}</span>}{i.custom?.mandala && <MandalaThumb mandala={i.custom.mandala} size="w-20" />}
                       <span className="block text-xs text-black/70">{euro(i.price)} l’unité{already[index] ? ` · déjà remboursé : ${already[index]}` : ''}</span></span>
                     <select className={`${inputCls} w-20`} value={qty[index] ?? 0} disabled={left <= 0} aria-label={`Quantité à rembourser : ${i.name}`}
                       onChange={(e) => setQty((q) => ({ ...q, [index]: Number(e.target.value) }))}>
