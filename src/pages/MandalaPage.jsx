@@ -1,0 +1,96 @@
+import { useMemo, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { mandalaPng, mandalaSpec, mandalaSvg, normalizeName, PALETTES, STONES } from '../services/mandala.js';
+import useSeo, { SITE_URL } from '../services/seo.js';
+import { useContent } from '../store/store.js';
+import { NotFoundView } from '../components/ui/ErrorPages.jsx';
+import FormField from '../components/ui/FormField.jsx';
+import { useI18n } from '../i18n/I18nProvider.jsx';
+
+// « Mon mandala unique » (/mon-mandala, option « mandala ») : un prénom (et une date facultative) donne toujours le même
+// mandala de points sur un galet. Palette et couleur du galet au choix ; lien partageable (?n=…&d=…&p=…&g=…), image à
+// télécharger, et « Je veux ce galet » qui prépare un message sur mesure avec le lien du mandala.
+export default function MandalaPage() {
+  const { features } = useContent();
+  return features?.mandala === false ? <NotFoundView /> : <Mandala />;
+}
+
+function Mandala() {
+  const { t, l, lang } = useI18n();
+  const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  useSeo({ title: t('md.seoTitle'), description: t('md.seoDesc'), path: '/mon-mandala' });
+  const [name, setName] = useState(() => normalizeName(params.get('n') ?? ''));
+  const [date, setDate] = useState(() => (/^\d{4}-\d{2}-\d{2}$/.test(params.get('d') ?? '') ? params.get('d') : ''));
+  const [palette, setPalette] = useState(() => (PALETTES[params.get('p')] ? params.get('p') : 'pastel'));
+  const [stone, setStone] = useState(() => (STONES[params.get('g')] ? params.get('g') : 'lagon'));
+  const [copied, setCopied] = useState(false);
+  const shown = normalizeName(name) || t('md.sample');
+  const svg = useMemo(() => mandalaSvg(mandalaSpec(shown, date), { palette, stone, label: t('md.alt', { name: shown }) }), [shown, date, palette, stone, t]);
+
+  // l'adresse suit les choix : le lien copié redonne exactement ce mandala
+  const query = new URLSearchParams({ ...(normalizeName(name) ? { n: normalizeName(name) } : {}), ...(date ? { d: date } : {}), p: palette, g: stone }).toString();
+  const sync = (next) => setParams(new URLSearchParams(next), { replace: true });
+  const update = (patch) => {
+    const v = { n: normalizeName(name), d: date, p: palette, g: stone, ...patch };
+    sync(Object.fromEntries(Object.entries(v).filter(([, x]) => x)));
+  };
+  const link = `${SITE_URL}${l('/mon-mandala')}?${query}`;
+
+  const download = async () => {
+    const blob = await mandalaPng(svg);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `mandala-${(normalizeName(name) || 'galet').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 2500); } catch { /* le lien reste dans la barre d'adresse */ }
+  };
+  const order = () => {
+    const message = t('md.message', { name: shown, date: date ? new Date(`${date}T12:00:00`).toLocaleDateString(lang === 'en' ? 'en-GB' : 'fr-FR') : '—', palette: t(`md.pal.${palette}`), stone: t(`md.stone.${stone}`), link });
+    navigate(`${l('/contact')}?sujet=sur-mesure`, { state: { message } });
+  };
+
+  const chip = (active) => `md-chip ${active ? 'is-on' : ''}`;
+  return (
+    <section className="section">
+      <div className="container md-page">
+        <h1>{t('md.title')}</h1>
+        <p className="lead">{t('md.lead')}</p>
+        <div className="md-layout">
+          <div className="md-preview" dangerouslySetInnerHTML={{ __html: svg }} />
+          <form className="md-form" onSubmit={(e) => { e.preventDefault(); order(); }}>
+            <FormField label={t('md.name')} value={name} maxLength={30} autoComplete="off" placeholder={t('md.namePh')}
+              onChange={(e) => { setName(e.target.value); update({ n: normalizeName(e.target.value) }); }} />
+            <FormField label={t('md.date')} type="date" value={date} hint={t('md.dateHint')}
+              onChange={(e) => { setDate(e.target.value); update({ d: e.target.value }); }} />
+            <fieldset className="md-choice">
+              <legend>{t('md.palette')}</legend>
+              {Object.entries(PALETTES).map(([k, cols]) => (
+                <button key={k} type="button" className={chip(palette === k)} aria-pressed={palette === k} onClick={() => { setPalette(k); update({ p: k }); }}>
+                  <span className="md-chip__dots" aria-hidden="true">{cols.slice(0, 5).map((c) => <i key={c} style={{ background: c }} />)}</span>{t(`md.pal.${k}`)}
+                </button>
+              ))}
+            </fieldset>
+            <fieldset className="md-choice">
+              <legend>{t('md.stoneLabel')}</legend>
+              {Object.entries(STONES).map(([k, c]) => (
+                <button key={k} type="button" className={chip(stone === k)} aria-pressed={stone === k} onClick={() => { setStone(k); update({ g: k }); }}>
+                  <span className="md-chip__stone" style={{ background: c }} aria-hidden="true" />{t(`md.stone.${k}`)}
+                </button>
+              ))}
+            </fieldset>
+            <button type="submit" className="btn btn--primary">{t('md.order')}</button>
+            <div className="md-actions">
+              <button type="button" className="btn btn--ghost" onClick={download}>{t('md.download')}</button>
+              <button type="button" className="btn btn--ghost" onClick={copy}>{copied ? t('md.copied') : t('md.copy')}</button>
+            </div>
+            <p className="note">{t('md.note')}</p>
+          </form>
+        </div>
+      </div>
+    </section>
+  );
+}

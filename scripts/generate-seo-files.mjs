@@ -45,6 +45,7 @@ try {
     if (features.hiddenPebble) paths.push('/galet-cache'); // jeu du galet caché activé
     if (features.ricochetChallenge) paths.push('/defi-ricochets'); // défi ricochets activé
     if (features.colorMatch !== false) paths.push('/assortir'); // assortir à mon intérieur
+    if (features.mandala !== false) paths.push('/mon-mandala'); // mon mandala unique
   } catch { /* contenu indisponible : liste par défaut */ }
   // Blog : liste et articles publiés, si le blog est activé
   try {

@@ -140,6 +140,7 @@ export default function ProductView() {
               </>
             : <>
                 {isCustomizable(raw) && <CustomizeFields product={raw} value={custom} onChange={(v) => { setCustom(v); setCustomErrors({}); }} errors={customErrors} />}
+                {isCustomizable(raw) && !raw.mystery && features.mandala !== false && <p className="md-hint"><Link to={l('/mon-mandala')}>✨ {t('md.productHint')}</Link></p>}
                 <span ref={buyRef} className="pview__buy"><Button onClick={addToCart}>{t('product.add')}</Button></span><Trust variant="list" />
                 {features.stickyBuy !== false && <StickyBuyBar target={buyRef} product={product} image={cover(product).src}
                   onAdd={() => (isCustomizable(raw) ? buyRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }) : addToCart())}
