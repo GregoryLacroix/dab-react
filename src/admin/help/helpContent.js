@@ -631,6 +631,29 @@ export const HELP = [
         ],
       },
       {
+        id: 'mises-en-scene',
+        title: 'Mises en scène',
+        pages: ['/admin/decors'],
+        blocks: [
+          { p: 'Posez automatiquement un galet détouré sur vos propres décors (étagère, rebord de fenêtre, jardin, bureau…), à la bonne taille et avec son ombre : de belles photos d’ambiance sans nouvelle séance photo.' },
+          { h: 'Préparer les décors (une fois)' },
+          { steps: [
+            'Photographiez chaque décor **vide**, à la lumière du jour, à hauteur de la surface où le galet sera posé.',
+            'Boutique → **Décors (mises en scène)** → **+ Ajouter des décors**.',
+            'Sur chaque photo, **cliquez ou glissez** pour placer le galet d’exemple là où les galets seront posés.',
+            'Réglez **Taille d’un galet de 8 cm** pour que le galet d’exemple ait une taille réaliste, et indiquez **d’où vient la lumière** (l’ombre part du côté opposé).',
+            '**Enregistrer**.',
+          ] },
+          { h: 'Dans une fiche produit' },
+          { steps: [
+            'Détourez la photo du galet (**✂️ Retoucher**) et enregistrez.',
+            'Dans **Mises en scène**, choisissez la photo détourée puis **🪴 Créer les mises en scène**.',
+            'Ajustez la **Taille du galet** si besoin, décochez les images que vous ne voulez pas, puis **Ajouter les images cochées aux photos**. Pensez à enregistrer le produit.',
+          ] },
+          { note: 'L’échelle suit la **largeur (cm)** du produit (galet de 8 cm par défaut) : renseignez-la pour des proportions justes. L’outil se masque dans Options du site (case « Mises en scène »).' },
+        ],
+      },
+      {
         id: 'galet-cache',
         title: 'Galet caché',
         pages: ['/admin/galet-cache'],

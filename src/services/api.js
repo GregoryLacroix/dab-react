@@ -476,6 +476,10 @@ export const api = {
   },
 
   // --- Photos et tableau de bord (admin)
+  staging: {
+    scenes: () => request('/api/admin/staging-scenes'),                                           // { data: [{ id, name, src, x, y, size, light, active }] }
+    save: (items) => request('/api/admin/staging-scenes', { method: 'PUT', body: { items } }),
+  },
   uploadFile: (src) => download(`/api/admin/upload-file?src=${encodeURIComponent(src)}`), // photo déjà envoyée, en Blob (outil de détourage)
   upload: (file) => { const form = new FormData(); form.append('file', file); return request('/api/uploads', { method: 'POST', form }); },
   stats: () => request('/api/admin/stats'),

@@ -54,6 +54,7 @@ import VacationAdmin from './pages/VacationAdmin.jsx';
 import HiddenPebbleAdmin from './pages/HiddenPebbleAdmin.jsx';
 import RicochetAdmin from './pages/RicochetAdmin.jsx';
 import CutoutTool from './pages/CutoutTool.jsx';
+import StagingScenesAdmin from './pages/StagingScenesAdmin.jsx';
 
 export default function AdminRoutes() {
   // Le back-office reste toujours en thème clair
@@ -93,6 +94,7 @@ export default function AdminRoutes() {
           <Route path="galet-cache" element={<HiddenPebbleAdmin />} />
           <Route path="ricochets" element={<RicochetAdmin />} />
           <Route path="detourage" element={<CutoutTool />} />
+          <Route path="decors" element={<StagingScenesAdmin />} />
           <Route path="trouveur-cadeau" element={<GiftFinderAdmin />} />
           <Route path="carnets" element={<ProgressAdmin />} />
           <Route path="galet-mystere" element={<MysteryAdmin />} />

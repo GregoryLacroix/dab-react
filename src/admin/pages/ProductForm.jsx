@@ -3,7 +3,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import ProductImage from '../../components/ui/ProductImage.jsx';
 import { api, fieldErrors } from '../../services/api.js';
 import useQuery from '../../services/useQuery.js';
-import { useCategories } from '../../store/store.js';
+import { useCategories, useContent } from '../../store/store.js';
 import useUnsavedChanges from '../useUnsavedChanges.js';
 import { Btn, Card, ConfirmDialog, ErrorBox, Field, LinkBtn, Loading, PageHeader, inputCls } from '../ui.jsx';
 
@@ -11,6 +11,7 @@ const MIN_SLOTS = 4; // emplacements photo toujours affichés
 const MAX_SLOTS = 8;
 import { formatBytes, isUnreadablePhoto, shrinkImage } from '../../services/imageResize.js';
 import CutoutEditor from '../CutoutEditor.jsx';
+import StagingPanel from '../StagingPanel.jsx';
 
 const MAX_BYTES = 5 * 1024 * 1024;       // limite du serveur, après réduction
 const MAX_INPUT_BYTES = 30 * 1024 * 1024; // photo d'origine acceptée (réduite dans le navigateur avant l'envoi)
@@ -138,6 +139,7 @@ function ProductEditor({ initial, copyOf = null }) {
   const [uploadInfo, setUploadInfo] = useState(null); // « 3 photos ajoutées (12 Mo réduits à 1,1 Mo) »
   const [photoError, setPhotoError] = useState('');
   const [cutout, setCutout] = useState(null); // détourage en cours : { index, src }
+  const staging = useContent().features?.staging !== false; // mises en scène (Options du site)
   // Photo détourée : envoyée comme une nouvelle photo (WebP/PNG transparent), elle remplace l'ancienne à la même place
   const saveCutout = async (file) => {
     const { src } = await api.upload(file); // POST /api/uploads
@@ -357,6 +359,17 @@ function ProductEditor({ initial, copyOf = null }) {
               </div>
             </div>
           </Card>
+
+          {staging && (
+            <Card className="grid gap-4 p-4 sm:p-6">
+              <div>
+                <h2 className="text-lg font-semibold text-black">Mises en scène</h2>
+                <p className="text-sm text-black/70">Le galet détouré, posé automatiquement sur vos décors avec son ombre : de belles photos d’ambiance en un clic.</p>
+              </div>
+              <StagingPanel images={normalize(form.images)} name={form.name} widthCm={form.widthCm}
+                onAdd={(added) => patchImages((l) => [...l.filter(Boolean), ...added])} />
+            </Card>
+          )}
 
           <Card className="grid gap-6 p-6">
             <h2 className="text-lg font-semibold text-black">Traduction anglaise</h2>
