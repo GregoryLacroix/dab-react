@@ -169,11 +169,11 @@ for (const lang of ['fr', 'en']) {
     generate({
       path: `/produits/${p.id}`,
       title: p.name,
-      description: p.description,
+      description: plainText(p.description),
       image: photos[0],
       type: 'product',
       jsonLd: { '@context': 'https://schema.org', '@graph': [
-        { '@type': 'Product', name: p.name, description: p.description, sku: String(p.id), image: photos.length ? photos : undefined,
+        { '@type': 'Product', name: p.name, description: plainText(p.description), sku: String(p.id), image: photos.length ? photos : undefined,
           brand: { '@type': 'Brand', name: SITE_NAME },
           offers: { '@type': 'Offer', url: `${SITE}${localized(`/produits/${p.id}`, lang)}`, priceCurrency: 'EUR', price: String(p.price),
             availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', itemCondition: 'https://schema.org/NewCondition' } },
@@ -184,7 +184,7 @@ for (const lang of ['fr', 'en']) {
         ] },
       ] },
       body: `<p>${link('/produits', `← ${t(lang, 'nav.shop')}`, lang)}</p><h1>${esc(p.name)}</h1>${photos[0] ? `<img src="${esc(photos[0])}" alt="${esc(p.name)}" width="400" style="max-width:100%;height:auto" />` : ''}
-<p><strong>${esc(money(p.price, lang))}</strong></p><p>${esc(p.description)}</p>`,
+<p><strong>${esc(money(p.price, lang))}</strong></p>${toHtml(p.description)}`,
     }, lang);
   }
 

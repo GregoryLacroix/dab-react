@@ -930,3 +930,9 @@
   li { line-height: 1.5; } strong { font-weight: 600; }
   &__note { margin: .8rem 0 0; font-size: .82rem; color: $stone-700; max-width: none; } }
 .md-what { max-width: 760px; margin-top: 3rem; h2 { margin-bottom: .8rem; } p { margin: 0 0 .9rem; } }
+
+// Description de la fiche produit (mise en forme simple : gras, listes, sous-titres…)
+.pview__desc { font-size: 1rem; line-height: 1.65;
+  h2, h3 { margin: 1.1rem 0 .4rem; font-size: 1.1rem; }
+  p, ul, ol { margin: 0 0 .8rem; }
+  ul, ol { padding-left: 1.25rem; } }

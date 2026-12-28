@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import Carousel from '../components/ui/Carousel.jsx';
+import RichText from '../components/RichText.jsx';
+import { plainText } from '../services/markdown.js';
 import Button from '../components/ui/Button.jsx';
 import { soldOut } from '../services/stock.js';
 import { ProductViewSkeleton } from '../components/ui/Loaders.jsx';
@@ -58,14 +60,14 @@ export default function ProductView() {
   const specs = product ? productSpecs(product, t, lang) : [];
   useSeo(product ? {
     title: product.name,
-    description: product.description,
+    description: plainText(product.description),
     path: `/produits/${product.id}`,
     image: photos[0],
     type: 'product',
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [
-        { '@type': 'Product', name: product.name, description: product.description, sku: String(product.id),
+        { '@type': 'Product', name: product.name, description: plainText(product.description), sku: String(product.id),
           image: photos.length ? photos : undefined,
           width: product.widthCm ? { '@type': 'QuantitativeValue', value: product.widthCm, unitCode: 'CMT' } : undefined,
           height: product.heightCm ? { '@type': 'QuantitativeValue', value: product.heightCm, unitCode: 'CMT' } : undefined,
@@ -126,7 +128,7 @@ export default function ProductView() {
           <div className="pview__title"><h1>{product.name}</h1><FavoriteButton productId={product.id} name={product.name} className="fav--inline" /></div>
           <p className="price price--lg">{money(product.price)}</p>
           <PebbleOfMonthBadge productId={product.id} />
-          <p>{product.description}</p>
+          {product.description && <RichText source={product.description} className="richtext pview__desc" />}
           {specs.length > 0 && (
             <dl className="specs" aria-label={t('pview.specs')}>
               {specs.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}

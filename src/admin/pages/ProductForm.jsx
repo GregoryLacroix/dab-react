@@ -12,6 +12,7 @@ const MAX_SLOTS = 8;
 import { formatBytes, isUnreadablePhoto, shrinkImage } from '../../services/imageResize.js';
 import CutoutEditor from '../CutoutEditor.jsx';
 import StagingPanel from '../StagingPanel.jsx';
+import MarkdownField from '../MarkdownField.jsx';
 
 const MAX_BYTES = 5 * 1024 * 1024;       // limite du serveur, après réduction
 const MAX_INPUT_BYTES = 30 * 1024 * 1024; // photo d'origine acceptée (réduite dans le navigateur avant l'envoi)
@@ -314,9 +315,8 @@ function ProductEditor({ initial, copyOf = null }) {
             <Field label="Nom du produit" error={errors.name}>
               <input className={inputCls} value={form.name} onChange={set('name')} />
             </Field>
-            <Field label="Description" hint="Affichée sur la fiche produit et dans le slider d’accueil." error={errors.description}>
-              <textarea className={inputCls} rows={7} value={form.description} onChange={set('description')} />
-            </Field>
+            <MarkdownField label="Description" hint="Affichée sur la fiche produit (mise en forme comprise) ; le slider d’accueil et l’aperçu rapide en montrent le texte simple."
+              error={errors.description} rows={9} value={form.description} onChange={(v) => setForm((f) => ({ ...f, description: v }))} />
           </Card>
 
           <Card className={`grid gap-5 p-4 sm:p-6 ${dropping ? 'ring-2 ring-black' : ''}`}
@@ -377,9 +377,8 @@ function ProductEditor({ initial, copyOf = null }) {
             <Field label="Name (anglais)" error={errors.nameEn}>
               <input className={inputCls} maxLength={160} value={form.nameEn} onChange={set('nameEn')} />
             </Field>
-            <Field label="Description (anglais)" error={errors.descriptionEn}>
-              <textarea className={inputCls} rows={6} value={form.descriptionEn} onChange={set('descriptionEn')} />
-            </Field>
+            <MarkdownField label="Description (anglais)" error={errors.descriptionEn} rows={8} maxLength={5000}
+              value={form.descriptionEn} onChange={(v) => setForm((f) => ({ ...f, descriptionEn: v }))} />
           </Card>
         </div>
 

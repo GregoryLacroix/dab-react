@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import ProductImage from './ProductImage.jsx';
 import Button from './Button.jsx';
 import { soldOut } from '../../services/stock.js';
+import { plainText } from '../../services/markdown.js';
 import { isCustomizable } from '../../services/custom.js';
 import { useCart } from '../../context/CartContext.jsx';
 import { cover, useCategories } from '../../store/store.js';
@@ -68,7 +69,7 @@ export default function ProductSlider({ products, delay = 5 }) { // delay en sec
               <div className="slide__text">
                 {catName(p) && <p className="slide__eyebrow">{catName(p)}</p>}
                 <h2 className="slide__title">{p.name}</h2>
-                <p className="slide__desc">{p.description}</p>
+                <p className="slide__desc">{plainText(p.description)}</p>
                 <p className="price price--lg">{money(p.price)}</p>
                 <div className="hero__actions">
                   <Button to={l(`/produits/${p.id}`)} tabIndex={tab}>{t('product.view')}</Button>

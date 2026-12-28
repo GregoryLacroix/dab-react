@@ -5,6 +5,7 @@ import ProductImage from './ui/ProductImage.jsx';
 import Button from './ui/Button.jsx';
 import FavoriteButton from './FavoriteButton.jsx';
 import { soldOut } from '../services/stock.js';
+import { plainText } from '../services/markdown.js';
 import { isCustomizable, isMandalaProduct } from '../services/custom.js';
 import { useCart } from '../context/CartContext.jsx';
 import { useContent } from '../store/store.js';
@@ -56,7 +57,7 @@ export default function QuickView({ product: raw, onClose }) {
         <div className="qv__body">
           <h2 id="qv-title">{product.name}</h2>
           <p className="price">{money(product.price)}</p>
-          {product.description && <p className="qv__desc">{product.description}</p>}
+          {product.description && <p className="qv__desc">{plainText(product.description)}</p>}
           <div className="qv__actions">
             {soldOut(product)
               ? <span className="pcard__status">{t('product.soldOutNote')}</span>
