@@ -936,3 +936,56 @@
   h2, h3 { margin: 1.1rem 0 .4rem; font-size: 1.1rem; }
   p, ul, ol { margin: 0 0 .8rem; }
   ul, ol { padding-left: 1.25rem; } }
+
+// ---------- Coloriage mandala (/coloriage) ----------
+.cl-page .lead { max-width: 62ch; }
+.cl-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 2rem; row-gap: 1rem; align-items: start; margin-top: 1.4rem;
+  .cl-board { grid-column: 1; grid-row: 1 / span 2; } .cl-palette { grid-column: 2; grid-row: 1; } .cl-tools { grid-column: 2; grid-row: 2; } }
+@media (max-width: 900px) {
+  .cl-layout { grid-template-columns: 1fr; grid-template-rows: none; row-gap: 1rem;
+    .cl-board, .cl-palette, .cl-tools { grid-column: 1; grid-row: auto; } }
+  // sur téléphone, la palette reste collée en bas de l'écran pendant qu'on colorie
+  .cl-palette { position: sticky; bottom: 0; z-index: 5; margin: 0 -1rem; padding: .55rem 1rem calc(.55rem + env(safe-area-inset-bottom)); background: $surface; box-shadow: 0 -6px 18px rgba(0, 0, 0, .08);
+    legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .cl-swatches { display: flex; overflow-x: auto; gap: .5rem; scrollbar-width: none; padding: 4px 2px; }
+    .cl-swatch { flex: 0 0 38px; width: 38px; height: 38px; } }
+}
+.cl-board { position: sticky; top: 5.5rem; background: #fff; border: 1px solid $sand-200; border-radius: $radius; padding: .5rem; box-shadow: 0 8px 24px rgba(0, 0, 0, .06);
+  svg { display: block; width: 100%; height: auto; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-tap-highlight-color: transparent; }
+  svg.is-eraser { cursor: cell; }
+  path[data-id] { transition: fill .15s ease; }
+  @media (hover: hover) { path[data-id]:hover { filter: brightness(.93); } }
+  .cl-bg { stroke: none; } }
+@media (max-width: 900px) { .cl-board { position: static; } }
+.cl-tools { display: grid; gap: 1rem; }
+.cl-group { border: 0; margin: 0; padding: 0; min-width: 0; min-inline-size: 0; legend { font-weight: 600; margin-bottom: .45rem; padding: 0; } }
+.cl-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.cl-page .btn--sm { padding: .4rem .8rem; font-size: .9rem; }
+.cl-page .btn.is-on { background: $ink; color: $on-ink; }
+.cl-page .btn.is-danger { background: $danger-bg; color: $danger; border-color: $danger; }
+.cl-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); gap: .45rem; }
+.cl-swatch { width: 100%; aspect-ratio: 1; border-radius: 50%; border: 2px solid rgba(0, 0, 0, .18); cursor: pointer; padding: 0; position: relative;
+  &.is-on { outline: 3px solid $ink; outline-offset: 2px; }
+  &:focus-visible { outline: 3px solid $accent; outline-offset: 2px; } }
+.cl-custom { display: grid; place-items: center; background: conic-gradient(#e8505b, #f4c430, #7cc36e, #4fb3a9, #7b6ccf, #e8505b); font-weight: 700; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .5);
+  input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; } }
+.cl-toggle { display: flex; gap: .6rem; align-items: flex-start; font-size: .95rem; input { margin-top: .25rem; width: 1.1rem; height: 1.1rem; } }
+.cl-motifs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin-bottom: .6rem; }
+.cl-motif { display: grid; gap: .25rem; justify-items: center; padding: .4rem; border: 2px solid $sand-200; border-radius: $radius; background: #fff; cursor: pointer; font: inherit; font-size: .88rem; text-align: center;
+  small { display: block; color: $stone-700; font-size: .75rem; }
+  &.is-on { border-color: $ink; }
+  &:hover { border-color: $sand-400; } }
+.cl-thumb { display: block; width: 100%; svg { display: block; width: 100%; height: auto; } }
+.cl-actions { display: grid; gap: .5rem; }
+.cl-note { font-size: .85rem; color: $stone-700; margin: 0; }
+.cl-more { margin-top: 2.5rem; padding: 1.4rem; background: $surface-soft; border-radius: $radius; h2 { margin-top: 0; } }
+.cl-print { display: none; }
+@media print {
+  // la version à imprimer est posée directement dans <body> : tout le reste est retiré de l'impression
+  body.cl-printing > *:not(.cl-print) { display: none !important; }
+  body.cl-printing .cl-print { display: block; text-align: center; background: #fff; color: #000;
+    svg { display: block; width: 100%; max-width: 17cm; height: auto; margin: 0 auto; } }
+  .cl-print__title { font-size: 16pt; margin: 0 0 .6cm; }
+  .cl-print__foot { font-size: 9pt; color: #555; margin-top: .6cm; }
+  @page { margin: 1.5cm; }
+}
