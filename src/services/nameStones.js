@@ -15,6 +15,38 @@ export const PALETTES = {
   naturel: { stones: ['#cfc8bd', '#b9b1a5', '#d8d2c8', '#c4bcb0'], letters: ['#1f6f8b', '#b5562b', '#2e7d4f'] },
 };
 export const DECORS = ['dots', 'plain'];
+// Typographies des lettres (polices libres OFL, servies par le site : public/fonts/letters, voir LISEZMOI.txt)
+export const FONTS = {
+  ronde: { family: 'NS Ronde', size: 76, stroke: 1.2, dy: 4 },
+  enfantine: { family: 'NS Enfantine', size: 82, stroke: 1.2, dy: 2 },
+  affiche: { family: 'NS Affiche', size: 90, stroke: 0.6, dy: 2 },
+  classique: { family: 'NS Classique', size: 80, stroke: 1, dy: 2 },
+  elegante: { family: 'NS Elegante', size: 98, stroke: 2.2, dy: 2 },
+};
+const fontUrl = (k) => `/fonts/letters/${k}.woff`;
+
+/** Charge les typographies dans la page (aperçu) ; sans effet si déjà chargées ou indisponibles */
+export async function loadLetterFonts() {
+  if (typeof FontFace === 'undefined' || !document.fonts) return;
+  await Promise.all(Object.entries(FONTS).map(async ([k, f]) => {
+    if ([...document.fonts].some((x) => x.family.replace(/"/g, '') === f.family)) return;
+    try { const face = new FontFace(f.family, `url(${fontUrl(k)})`); document.fonts.add(await face.load()); } catch { /* police système à la place */ }
+  }));
+}
+
+/** SVG autonome pour l'export en image : la police choisie y est intégrée (sinon une image SVG ne voit pas les polices de la page) */
+export async function embedLetterFont(svg, font = 'ronde') {
+  const f = FONTS[font] ?? FONTS.ronde;
+  try {
+    const buf = await (await fetch(fontUrl(FONTS[font] ? font : 'ronde'))).arrayBuffer();
+    let bin = '';
+    new Uint8Array(buf).forEach((b) => { bin += String.fromCharCode(b); });
+    return svg.replace('<defs>', `<defs><style>@font-face{font-family:'${f.family}';src:url(data:font/woff;base64,${btoa(bin)}) format('woff');}</style>`);
+  } catch { return svg; }
+}
+
+// Cœur dessiné (les polices n'ont pas toutes le caractère ♥)
+const heart = (cx, cy, s, fill) => `<path d="M ${f(cx)} ${f(cy + s * 0.62)} C ${f(cx - s * 1.05)} ${f(cy - s * 0.05)} ${f(cx - s * 0.62)} ${f(cy - s * 0.92)} ${f(cx)} ${f(cy - s * 0.42)} C ${f(cx + s * 0.62)} ${f(cy - s * 0.92)} ${f(cx + s * 1.05)} ${f(cy - s * 0.05)} ${f(cx)} ${f(cy + s * 0.62)} Z" fill="${fill}"/>`;
 export const BACKGROUNDS = { plage: '#ecdcc0', bois: '#b58456', blanc: '#ffffff' };
 
 const PEBBLE = /[\p{L}\p{N}♥&]/u;
@@ -81,10 +113,11 @@ function lines(text) {
 /**
  * Le prénom en galets, en SVG.
  * @param {string} text  texte (normalizeText)
- * @param {{palette?: string, decor?: string, bg?: string|null, label?: string}} opts  bg null = fond transparent
+ * @param {{palette?: string, decor?: string, bg?: string|null, font?: string, label?: string}} opts  bg null = fond transparent
  */
-export function nameStonesSvg(text, { palette = 'pastel', decor = 'dots', bg = 'plage', label = '' } = {}) {
+export function nameStonesSvg(text, { palette = 'pastel', decor = 'dots', bg = 'plage', font = 'ronde', label = '' } = {}) {
   const pal = PALETTES[palette] ?? PALETTES.pastel;
+  const typo = FONTS[font] ?? FONTS.ronde;
   const clean = normalizeText(text).trim() || 'A';
   const rows = lines(clean);
   const W = 150, H = 132, GAP = 16, SPACE = 46, PAD = 40;
@@ -122,7 +155,8 @@ export function nameStonesSvg(text, { palette = 'pastel', decor = 'dots', bg = '
         + `<path d="${d}" fill="${fill}"/>`
         + `<path d="${d}" fill="url(#ns-light)"/>`
         + deco
-        + `<text x="${f(cx)}" y="${f(cy + 2)}" text-anchor="middle" dominant-baseline="central" font-family="'Trebuchet MS', 'Segoe UI', Verdana, sans-serif" font-weight="700" font-size="${ch === '♥' ? 70 : 78}" fill="${ink}" stroke="${ink}" stroke-width="1.2" stroke-linejoin="round">${ch === '&' ? '&amp;' : ch}</text>`
+        + (ch === '♥' ? heart(cx, cy + 4, 40, ink)
+          : `<text x="${f(cx)}" y="${f(cy + typo.dy)}" text-anchor="middle" dominant-baseline="central" font-family="'${typo.family}', 'Trebuchet MS', Verdana, sans-serif" font-size="${typo.size}" fill="${ink}" stroke="${ink}" stroke-width="${typo.stroke}" stroke-linejoin="round">${ch === '&' ? '&amp;' : ch === "'" ? '&#39;' : ch}</text>`)
         + '</g>';
       x += W + GAP;
       n++;

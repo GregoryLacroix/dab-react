@@ -1781,4 +1781,12 @@ export default {
   "ns.productIntro": "This pebble is ordered per letter ({price} per pebble): compose your name on the “My name in pebbles” page.",
   // Fond d'écran (mandala, coloriage)
   "wall.button": "As a phone wallpaper",
+  // Mon prénom en galets : typographies
+  "ns.font": "Lettering",
+  "ns.fontWord": "letters",
+  "ns.font.ronde": "Rounded",
+  "ns.font.enfantine": "Playful",
+  "ns.font.affiche": "Poster",
+  "ns.font.classique": "Classic",
+  "ns.font.elegante": "Elegant",
 };

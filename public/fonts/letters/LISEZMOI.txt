@@ -1,0 +1,8 @@
+Polices de « Mon prénom en galets » (versions allégées : majuscules, chiffres, accents)
+Toutes sous licence SIL Open Font License 1.1 (https://openfontlicense.org) : utilisation, intégration et diffusion libres.
+
+ronde.woff      Poppins Bold        Copyright 2020 The Poppins Project Authors (https://github.com/itfoundry/Poppins)
+enfantine.woff  Comic Relief Bold   Copyright 2013 The Comic Relief Project Authors (https://github.com/loudifier/Comic-Relief)
+affiche.woff    Anton               Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont)
+classique.woff  Bitter (graisse 700) Copyright 2011 The Bitter Project Authors (https://github.com/solmatas/BitterPro)
+elegante.woff   Instrument Serif    Copyright 2022 The Instrument Serif Project Authors (https://github.com/Instrument/instrument-serif)

@@ -27,7 +27,7 @@ export const customSummary = (item, t, lang, themes = []) => {
   if (item.custom.name) parts.push(`${t('custom.text')} : ${item.custom.name}`);
   if (item.custom.color) parts.push(`${t('custom.color')} : ${colorLabel(item, item.custom.color, lang)}`);
   const g = item.custom.letters; // « Mon prénom en galets »
-  if (g) parts.push(`${t('ns.cartLabel')} : ${g.text} (${t('ns.stones', { count: g.count })}) · ${t(`ns.pal.${g.palette}`)}`);
+  if (g) parts.push(`${t('ns.cartLabel')} : ${g.text} (${t('ns.stones', { count: g.count })}) · ${t(`ns.pal.${g.palette}`)} · ${t(`ns.font.${g.font ?? 'ronde'}`)}`);
   const m = item.custom.mandala; // « Mon mandala unique »
   if (m) parts.push([`${t('md.cartLabel')} : ${m.name}`, m.date && new Date(`${m.date}T12:00:00`).toLocaleDateString(lang === 'en' ? 'en-GB' : 'fr-FR'), `${t(`md.pal.${m.palette}`)}, ${t('md.cartStone')} ${t(`md.stone.${m.stone}`).toLowerCase()}`].filter(Boolean).join(' · '));
   return parts.join(' · ');
@@ -36,7 +36,7 @@ export const customSummary = (item, t, lang, themes = []) => {
 /** Clé d'une ligne du panier : même produit + mêmes options = même ligne */
 export const lineKey = (id, custom) => {
   if (custom?.mandala) { const m = custom.mandala; return `${id}:mandala|${m.name}|${m.date ?? ''}|${m.palette}|${m.stone}`; }
-  if (custom?.letters) { const g = custom.letters; return `${id}:letters|${g.text}|${g.palette}|${g.decor}`; }
+  if (custom?.letters) { const g = custom.letters; return `${id}:letters|${g.text}|${g.palette}|${g.decor}|${g.font ?? 'ronde'}`; }
   return custom && (custom.name || custom.color || custom.theme)
     ? `${id}:${custom.name ?? ''}|${custom.color ?? ''}|${custom.theme ?? ''}|${custom.note ?? ''}` : String(id);
 };

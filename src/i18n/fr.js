@@ -1783,4 +1783,12 @@ export default {
   "ns.productIntro": "Ce galet se commande à la lettre ({price} le galet) : composez votre prénom sur la page « Mon prénom en galets ».",
   // Fond d'écran (mandala, coloriage)
   "wall.button": "En fond d’écran de téléphone",
+  // Mon prénom en galets : typographies
+  "ns.font": "Typographie des lettres",
+  "ns.fontWord": "lettres",
+  "ns.font.ronde": "Ronde",
+  "ns.font.enfantine": "Enfantine",
+  "ns.font.affiche": "Affiche",
+  "ns.font.classique": "Classique",
+  "ns.font.elegante": "Élégante",
 };

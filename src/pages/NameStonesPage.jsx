@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { BACKGROUNDS, countStones, DECORS, MAX_LENGTH, MAX_STONES, nameStonesPng, nameStonesSvg, normalizeText, PALETTES } from '../services/nameStones.js';
+import { BACKGROUNDS, countStones, DECORS, embedLetterFont, FONTS, loadLetterFonts, MAX_LENGTH, MAX_STONES, nameStonesPng, nameStonesSvg, normalizeText, PALETTES } from '../services/nameStones.js';
 import useSeo, { SITE_URL } from '../services/seo.js';
 import { useContent } from '../store/store.js';
 import { api } from '../services/api.js';
@@ -32,6 +32,9 @@ function NameStones() {
   const [palette, setPalette] = useState(() => (PALETTES[params.get('p')] ? params.get('p') : 'pastel'));
   const [decor, setDecor] = useState(() => (DECORS.includes(params.get('d')) ? params.get('d') : 'dots'));
   const [bg, setBg] = useState(() => (BACKGROUNDS[params.get('f')] ? params.get('f') : 'plage'));
+  const [font, setFont] = useState(() => (FONTS[params.get('l')] ? params.get('l') : 'ronde'));
+  const [fontsReady, setFontsReady] = useState(0); // redessine l'aperçu quand les polices sont arrivées
+  useEffect(() => { loadLetterFonts().then(() => setFontsReady((n) => n + 1)); }, []);
   const [sizes, setSizes] = useState(null); // produits « galet lettre » en vente (une taille chacun, prix au galet)
   const [size, setSize] = useState(null);
   const [error, setError] = useState('');
@@ -55,18 +58,18 @@ function NameStones() {
   const count = countStones(clean);
   const shown = clean || t('ns.sample');
   const tooLong = count > MAX_STONES;
-  const svg = useMemo(() => nameStonesSvg(shown, { palette, decor, bg, label: t('ns.alt', { text: shown }) }), [shown, palette, decor, bg, t]);
+  const svg = useMemo(() => nameStonesSvg(shown, { palette, decor, bg, font, label: t('ns.alt', { text: shown }) }), [shown, palette, decor, bg, font, t, fontsReady]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // l'adresse suit les choix : le lien copié redonne exactement ces galets
-  const query = new URLSearchParams({ ...(clean ? { t: clean } : {}), p: palette, d: decor, f: bg }).toString();
+  const query = new URLSearchParams({ ...(clean ? { t: clean } : {}), p: palette, d: decor, l: font, f: bg }).toString();
   const update = (patch) => {
-    const v = { t: clean, p: palette, d: decor, f: bg, ...patch };
+    const v = { t: clean, p: palette, d: decor, l: font, f: bg, ...patch };
     setParams(new URLSearchParams(Object.fromEntries(Object.entries(v).filter(([, x]) => x))), { replace: true });
   };
   const link = `${SITE_URL}${l('/mon-prenom-en-galets')}?${query}`;
 
   const download = async () => {
-    const blob = await nameStonesPng(nameStonesSvg(shown, { palette, decor, bg }));
+    const blob = await nameStonesPng(await embedLetterFont(nameStonesSvg(shown, { palette, decor, bg, font }), font));
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = `prenom-en-galets-${shown.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'galets'}.png`;
@@ -86,12 +89,12 @@ function NameStones() {
   };
   const buy = () => {
     if (!check()) return;
-    add(chosen, { letters: { text: clean, count, palette, decor } }); // le panier s'ouvre
+    add(chosen, { letters: { text: clean, count, palette, decor, font } }); // le panier s'ouvre
     setAdded(true);
   };
   const ask = () => {
     if (!clean) { setError(t('ns.required')); return; }
-    navigate(`${l('/contact')}?sujet=sur-mesure`, { state: { message: t('ns.message', { text: clean, count, palette: t(`ns.pal.${palette}`), link }) } });
+    navigate(`${l('/contact')}?sujet=sur-mesure`, { state: { message: t('ns.message', { text: clean, count, palette: `${t(`ns.pal.${palette}`)}, ${t('ns.fontWord')} ${t(`ns.font.${font}`).toLowerCase()}`, link }) } });
   };
   const chip = (on) => `md-chip ${on ? 'is-on' : ''}`;
 
@@ -114,6 +117,14 @@ function NameStones() {
             {Object.entries(PALETTES).map(([k, p]) => (
               <button key={k} type="button" className={chip(palette === k)} aria-pressed={palette === k} onClick={() => { setPalette(k); setAdded(false); update({ p: k }); }}>
                 <span className="md-chip__dots" aria-hidden="true">{p.stones.slice(0, 4).map((c, i) => <i key={i} style={{ background: c }} />)}</span>{t(`ns.pal.${k}`)}
+              </button>
+            ))}
+          </fieldset>
+          <fieldset className="md-choice">
+            <legend>{t('ns.font')}</legend>
+            {Object.entries(FONTS).map(([k, f]) => (
+              <button key={k} type="button" className={chip(font === k)} aria-pressed={font === k} onClick={() => { setFont(k); setAdded(false); update({ l: k }); }}>
+                <span className="ns-font-sample" style={{ fontFamily: `'${f.family}', sans-serif` }} aria-hidden="true">Aa</span>{t(`ns.font.${k}`)}
               </button>
             ))}
           </fieldset>
