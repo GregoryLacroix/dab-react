@@ -110,12 +110,14 @@ function BookEditor({ reference, onChanged }) {
   const add = (e) => {
     e.preventDefault();
     run('add', async () => {
-      setBook(await api.progress.add({ ref: reference, step: form.step, message: form.message.trim(), notify: form.notify ? '1' : '0', photo: form.photo })); // POST /api/admin/progress/entries
+      const res = await api.progress.add({ ref: reference, step: form.step, message: form.message.trim(), notify: form.notify ? '1' : '0', photo: form.photo }); // POST /api/admin/progress/entries
+      setBook(res);
       const usedStep = form.step;
       pickPhoto(null);
       if (fileRef.current) fileRef.current.value = '';
       const nextIdx = PROGRESS_STEPS.findIndex((s) => s.key === usedStep) + 1;
       setForm((f) => ({ ...f, message: '', step: usedStep === 'note' ? 'note' : PROGRESS_STEPS[Math.min(nextIdx, PROGRESS_STEPS.length - 1)].key }));
+      if (res.mailError) { onChanged(); throw new Error(`Étape publiée, mais l’e-mail n’est pas parti : ${res.mailError} — utilisez « Renvoyer l’e-mail » plus tard.`); }
     }, form.notify ? 'Étape publiée : le client a été prévenu par e-mail.' : 'Étape publiée (sans e-mail).');
   };
   const entries = [...(book?.entries ?? [])].reverse();
@@ -221,7 +223,7 @@ function BookEditor({ reference, onChanged }) {
                   <div className="mt-2 flex flex-wrap gap-2">
                     <Btn variant="ghost" onClick={() => setEditing({ id: e.id, step: e.step, message: e.message ?? '' })}>Modifier</Btn>
                     <Btn variant="ghost" loading={busy === `notify-${e.id}`}
-                      onClick={() => run(`notify-${e.id}`, async () => { const r = await api.progress.notify(e.id); setBook(r.book); if (!r.sent) throw new Error('L’e-mail n’a pas pu partir. Réessayez plus tard.'); }, 'E-mail envoyé au client.')}>
+                      onClick={() => run(`notify-${e.id}`, async () => { const r = await api.progress.notify(e.id); setBook(r.book); if (!r.sent) throw new Error(`L’e-mail n’a pas pu partir${r.error ? ` : ${r.error}` : '.'} Réessayez plus tard.`); }, 'E-mail envoyé au client.')}>
                       {e.notified ? 'Renvoyer l’e-mail' : 'Prévenir le client'}
                     </Btn>
                     <Btn variant="danger" onClick={() => setDeleting(e)}>Supprimer</Btn>

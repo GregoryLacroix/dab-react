@@ -122,6 +122,7 @@ function CarnetDialog({ order, column, onClose }) {
   const [photo, setPhoto] = useState(null);
   const [notify, setNotify] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState(false); // étape enregistrée mais e-mail non parti : on ne propose plus que Fermer
   const [error, setError] = useState(null);
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose();
@@ -133,7 +134,12 @@ function CarnetDialog({ order, column, onClose }) {
     setBusy(true); setError(null);
     try {
       const file = photo ? await shrinkImage(photo) : null;
-      await api.progress.add({ ref: order.id, step: column.step, message: message.trim(), notify: notify ? '1' : '0', photo: file }); // POST /api/admin/progress/entries
+      const res = await api.progress.add({ ref: order.id, step: column.step, message: message.trim(), notify: notify ? '1' : '0', photo: file }); // POST /api/admin/progress/entries
+      if (res?.mailError) {
+        setSaved(true); setBusy(false);
+        setError(new Error(`Étape ajoutée au carnet, mais l’e-mail n’est pas parti : ${res.mailError} — vous pourrez le renvoyer depuis Ventes → Carnets de suivi.`));
+        return;
+      }
       onClose();
     } catch (e) { setError(e); setBusy(false); }
   };
@@ -153,8 +159,10 @@ function CarnetDialog({ order, column, onClose }) {
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="h-5 w-5" checked={notify} onChange={(e) => setNotify(e.target.checked)} /> Prévenir le client par e-mail</label>
         {error && <ErrorBox error={error} />}
         <div className="flex flex-wrap justify-end gap-2">
-          <Btn variant="ghost" onClick={onClose} disabled={busy}>Pas cette fois</Btn>
-          <Btn loading={busy} onClick={save}>Ajouter au carnet</Btn>
+          {saved ? <Btn onClick={onClose}>Fermer</Btn> : (<>
+            <Btn variant="ghost" onClick={onClose} disabled={busy}>Pas cette fois</Btn>
+            <Btn loading={busy} onClick={save}>Ajouter au carnet</Btn>
+          </>)}
         </div>
       </div>
     </div>
