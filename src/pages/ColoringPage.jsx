@@ -113,7 +113,8 @@ function Coloring() {
   const colored = Object.keys(fills).length;
 
   return (
-    <section className="container cl-page">
+    <section className="section">
+    <div className="container cl-page">
       <h1>{t('cl.title')}</h1>
       <p className="lead">{t('cl.lead')}</p>
 
@@ -198,6 +199,7 @@ function Coloring() {
         </div>,
         document.body,
       )}
+    </div>
     </section>
   );
 }
