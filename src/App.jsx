@@ -38,6 +38,7 @@ const RicochetChallenge = lazy(() => import('./pages/RicochetChallenge.jsx'));
 const ColorMatch = lazy(() => import('./pages/ColorMatch.jsx'));
 const MandalaPage = lazy(() => import('./pages/MandalaPage.jsx'));
 const ColoringPage = lazy(() => import('./pages/ColoringPage.jsx'));
+const NameStonesPage = lazy(() => import('./pages/NameStonesPage.jsx'));
 const ProgressPage = lazy(() => import('./pages/Progress.jsx'));
 const GiftMessageWrite = lazy(() => import('./pages/GiftMessageWrite.jsx'));
 const GiftMessagePage = lazy(() => import('./pages/GiftMessage.jsx'));
@@ -62,7 +63,7 @@ const AdminRoutes = lazy(() => import('./admin/AdminRoutes.jsx'));
 
 // Chaque page existe en français (/produits) et en anglais (/en/shop) : les adresses viennent de i18n/routes.js
 const PAGES = {
-  home: <Home />, shop: <Products />, product: <ProductView />, cart: <Cart />, gallery: <Gallery />, tracking: <Tracking />, faq: <Faq />, about: <About />, giftCard: <GiftCard />, workshops: <Workshops />, workshop: <WorkshopView />, agenda: <Agenda />, blog: <Blog />, blogPost: <BlogPost />, customerPhotos: <CustomerPhotos />, travelers: <Travelers />, traveler: <Traveler />, certificate: <CertificatePage />, giftFinder: <GiftFinder />, hiddenPebble: <HiddenPebblePage />, ricochetChallenge: <RicochetChallenge />, colorMatch: <ColorMatch />, mandala: <MandalaPage />, coloring: <ColoringPage />, progress: <ProgressPage />, giftMessageWrite: <GiftMessageWrite />, giftMessage: <GiftMessagePage />, poll: <PollPage />, withdrawal: <Withdrawal />, order: <OrderResult />, contact: <Contact />,
+  home: <Home />, shop: <Products />, product: <ProductView />, cart: <Cart />, gallery: <Gallery />, tracking: <Tracking />, faq: <Faq />, about: <About />, giftCard: <GiftCard />, workshops: <Workshops />, workshop: <WorkshopView />, agenda: <Agenda />, blog: <Blog />, blogPost: <BlogPost />, customerPhotos: <CustomerPhotos />, travelers: <Travelers />, traveler: <Traveler />, certificate: <CertificatePage />, giftFinder: <GiftFinder />, hiddenPebble: <HiddenPebblePage />, ricochetChallenge: <RicochetChallenge />, colorMatch: <ColorMatch />, mandala: <MandalaPage />, coloring: <ColoringPage />, nameStones: <NameStonesPage />, progress: <ProgressPage />, giftMessageWrite: <GiftMessageWrite />, giftMessage: <GiftMessagePage />, poll: <PollPage />, withdrawal: <Withdrawal />, order: <OrderResult />, contact: <Contact />,
   login: <Login />, oauth: <OAuthReturn />, twofactor: <TwoFactorVerify />, quote: <QuoteRequest />, quotePay: <QuotePay />, forgot: <ForgotPassword />, reset: <ResetPassword />, register: <Register />, account: <Account />, favorites: <Favorites />,
   legal: <LegalNotice />, privacy: <Privacy />, terms: <Terms />, error: <ServerError />,
 };

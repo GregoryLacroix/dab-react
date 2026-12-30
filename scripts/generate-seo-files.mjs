@@ -47,6 +47,7 @@ try {
     if (features.colorMatch !== false) paths.push('/assortir'); // assortir à mon intérieur
     if (features.mandala !== false) paths.push('/mon-mandala'); // mon mandala unique
     if (features.coloring !== false) paths.push('/coloriage'); // coloriage mandala
+    if (features.nameStones !== false) paths.push('/mon-prenom-en-galets'); // mon prénom en galets
   } catch { /* contenu indisponible : liste par défaut */ }
   // Blog : liste et articles publiés, si le blog est activé
   try {

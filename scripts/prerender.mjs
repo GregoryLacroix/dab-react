@@ -246,6 +246,7 @@ for (const lang of ['fr', 'en']) {
   if (quotesOn) simple.push(['/devis', t(lang, 'quote.seoTitle'), t(lang, 'quote.seoDesc')]);
   if (content?.features?.mandala !== false) simple.push(['/mon-mandala', t(lang, 'md.seoTitle'), t(lang, 'md.seoDesc')]);
   if (content?.features?.coloring !== false) simple.push(['/coloriage', t(lang, 'cl.seoTitle'), t(lang, 'cl.seoDesc')]);
+  if (content?.features?.nameStones !== false) simple.push(['/mon-prenom-en-galets', t(lang, 'ns.seoTitle'), t(lang, 'ns.seoDesc')]);
   if (content?.about?.enabled) {
     const a = content.about;
     simple.push(['/a-propos', (lang === 'en' && a.titleEn) || a.title, (lang === 'en' && a.leadEn) || a.lead || t(lang, 'about.seoDesc')]);

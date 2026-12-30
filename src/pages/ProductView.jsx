@@ -15,7 +15,7 @@ import RelatedProducts from '../components/RelatedProducts.jsx';
 import FavoriteButton from '../components/FavoriteButton.jsx';
 import { PebbleOfMonthBadge } from '../components/PebbleOfMonth.jsx';
 import CustomizeFields from '../components/CustomizeFields.jsx';
-import { isCustomizable, isMandalaProduct } from '../services/custom.js';
+import { isCustomizable, isLetterProduct, isMandalaProduct } from '../services/custom.js';
 import { api } from '../services/api.js';
 import useSeo, { SITE_URL, absoluteUrl } from '../services/seo.js';
 import useQuery from '../services/useQuery.js';
@@ -146,8 +146,10 @@ export default function ProductView() {
                 {isCustomizable(raw) && !raw.mystery && features.mandala !== false && <p className="md-hint"><Link to={l('/mon-mandala')}>✨ {t('md.productHint')}</Link></p>}
                 {isMandalaProduct(raw, siteContent)
                   ? <><p className="md-hint">{t('md.productIntro')}</p><span ref={buyRef} className="pview__buy"><Button to={l(`/mon-mandala?taille=${product.id}`)}>{t('md.create')}</Button></span></>
+                  : isLetterProduct(raw, siteContent)
+                  ? <><p className="md-hint">{t('ns.productIntro', { price: money(product.price) })}</p><span ref={buyRef} className="pview__buy"><Button to={l(`/mon-prenom-en-galets?taille=${product.id}`)}>{t('ns.create')}</Button></span></>
                   : <span ref={buyRef} className="pview__buy"><Button onClick={addToCart}>{t('product.add')}</Button></span>}<Trust variant="list" />
-                {features.stickyBuy !== false && !isMandalaProduct(raw, siteContent) && <StickyBuyBar target={buyRef} product={product} image={cover(product).src}
+                {features.stickyBuy !== false && !isMandalaProduct(raw, siteContent) && !isLetterProduct(raw, siteContent) && <StickyBuyBar target={buyRef} product={product} image={cover(product).src}
                   onAdd={() => (isCustomizable(raw) ? buyRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }) : addToCart())}
                   label={isCustomizable(raw) ? t('sticky.choose') : t('product.add')} />}
               </>}

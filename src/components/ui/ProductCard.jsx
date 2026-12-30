@@ -6,7 +6,7 @@ import { soldOut } from '../../services/stock.js';
 import { useCart } from '../../context/CartContext.jsx';
 import { cover } from '../../store/store.js';
 import FavoriteButton from '../FavoriteButton.jsx';
-import { isCustomizable, isMandalaProduct } from '../../services/custom.js';
+import { isCustomizable, isLetterProduct, isMandalaProduct } from '../../services/custom.js';
 import { useI18n } from '../../i18n/I18nProvider.jsx';
 import { useContent } from '../../store/store.js';
 import { flyToCart, rememberProduct } from '../../services/motion.js';
@@ -65,6 +65,9 @@ export default function ProductCard({ product: raw }) {
           : isMandalaProduct(raw, siteContent)
 
             ? <Button variant="ghost" to={l(`/mon-mandala?taille=${product.id}`)}>{t('md.create')}</Button>
+
+          : isLetterProduct(raw, siteContent)
+            ? <Button variant="ghost" to={l(`/mon-prenom-en-galets?taille=${product.id}`)}>{t('ns.create')}</Button>
 
           : isCustomizable(raw)
             ? <Button variant="ghost" to={l(`/produits/${product.id}`)}>{raw.mystery ? t('mystery.cta') : t('custom.cta')}</Button>

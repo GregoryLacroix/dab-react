@@ -6,7 +6,7 @@ import Button from './ui/Button.jsx';
 import FavoriteButton from './FavoriteButton.jsx';
 import { soldOut } from '../services/stock.js';
 import { plainText } from '../services/markdown.js';
-import { isCustomizable, isMandalaProduct } from '../services/custom.js';
+import { isCustomizable, isLetterProduct, isMandalaProduct } from '../services/custom.js';
 import { useCart } from '../context/CartContext.jsx';
 import { useContent } from '../store/store.js';
 import { useI18n } from '../i18n/I18nProvider.jsx';
@@ -64,6 +64,9 @@ export default function QuickView({ product: raw, onClose }) {
               : isMandalaProduct(raw, siteContent)
 
                 ? <Button to={l(`/mon-mandala?taille=${product.id}`)} onClick={onClose}>{t('md.create')}</Button>
+
+              : isLetterProduct(raw, siteContent)
+                ? <Button to={l(`/mon-prenom-en-galets?taille=${product.id}`)} onClick={onClose}>{t('ns.create')}</Button>
 
               : isCustomizable(raw)
                 ? <Button to={l(`/produits/${product.id}`)} onClick={onClose}>{raw.mystery ? t('mystery.cta') : t('custom.cta')}</Button>

@@ -5,6 +5,7 @@ import { shrinkImage } from '../../services/imageResize.js';
 import useQuery from '../../services/useQuery.js';
 import { Btn, ErrorBox, Loading, PageHeader, formatDate, inputCls } from '../ui.jsx';
 import MandalaThumb from '../MandalaThumb.jsx';
+import LettersThumb from '../LettersThumb.jsx';
 
 // Colonnes du tableau ; « step » = étape du carnet de suivi proposée quand une commande y arrive
 const COLUMNS = [
@@ -87,7 +88,7 @@ export default function ProductionBoard() {
                   <p className="truncate text-black/80">{o.customer}</p>
                   <ul className="mt-1 grid gap-0.5">
                     {o.items.map((i, k) => (
-                      <li key={k}><span className="font-medium">{i.qty} × {i.name}</span>{customText(i.custom) && <span className="block text-xs text-violet-800">{customText(i.custom)}</span>}{i.custom?.mandala && <MandalaThumb mandala={i.custom.mandala} size="w-24" />}</li>
+                      <li key={k}><span className="font-medium">{i.qty} × {i.name}</span>{customText(i.custom) && <span className="block text-xs text-violet-800">{customText(i.custom)}</span>}{i.custom?.mandala && <MandalaThumb mandala={i.custom.mandala} size="w-24" />}{i.custom?.letters && <LettersThumb letters={i.custom.letters} size="w-36" />}</li>
                     ))}
                   </ul>
                   <p className="mt-1 flex flex-wrap gap-x-2 text-xs text-black/70">

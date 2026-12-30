@@ -9,6 +9,7 @@ import { soldOut } from '../services/stock.js';
 import { useCart } from '../context/CartContext.jsx';
 import { NotFoundView } from '../components/ui/ErrorPages.jsx';
 import FormField from '../components/ui/FormField.jsx';
+import { saveBlob, tint, wallpaperPng } from '../services/wallpaper.js';
 import { useI18n } from '../i18n/I18nProvider.jsx';
 
 // « Mon mandala unique » (/mon-mandala, option « mandala ») : un prénom (et une date facultative) donne toujours le même
@@ -68,6 +69,19 @@ function Mandala() {
     a.download = `mandala-${(normalizeName(name) || 'galet').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+  // fond d'écran de téléphone : le galet mandala sur un fond de la teinte du galet, avec le prénom (et la date)
+  const [walling, setWalling] = useState(false);
+  const wallpaper = async () => {
+    setWalling(true);
+    try {
+      const rock = STONES[stone];
+      const blob = await wallpaperPng({
+        svg, ratio: 520 / 400, top: tint(rock, 0.88), bottom: tint(rock, 0.7), dots: PALETTES[palette], ink: rock,
+        title: shown, subtitle: date ? new Date(`${date}T12:00:00`).toLocaleDateString(lang === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '',
+      });
+      saveBlob(blob, `fond-ecran-mandala-${shown.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`);
+    } finally { setWalling(false); }
   };
   const copy = async () => {
     try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 2500); } catch { /* le lien reste dans la barre d'adresse */ }
@@ -146,6 +160,7 @@ function Mandala() {
             )}
             <div className="md-actions">
               <button type="button" className="btn btn--ghost" onClick={download}>{t('md.download')}</button>
+              <button type="button" className="btn btn--ghost" onClick={wallpaper} disabled={walling}>📱 {t('wall.button')}</button>
               <button type="button" className="btn btn--ghost" onClick={copy}>{copied ? t('md.copied') : t('md.copy')}</button>
             </div>
             <p className="note">{t('md.note')}</p>

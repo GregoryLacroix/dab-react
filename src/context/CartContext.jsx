@@ -34,7 +34,8 @@ function reducer(items, action) {
       // Pièces uniques : la quantité ne dépasse pas le stock (le serveur vérifie de toute façon)
       return found
         ? items.map((i) => (i.key === key ? { ...i, qty: i.qty + 1 } : i))
-        : [...items, { ...p, price: unitPrice(p), custom: action.custom ?? null, key, qty: 1 }];
+        // « Mon prénom en galets » : la ligne vaut le prix d'un galet × le nombre de galets (comme sur le serveur)
+        : [...items, { ...p, price: action.custom?.letters ? Math.round(unitPrice(p) * action.custom.letters.count * 100) / 100 : unitPrice(p), custom: action.custom ?? null, key, qty: 1 }];
     }
     case 'setQty':
       return items.map((i) => (i.key === action.key ? { ...i, qty: Math.min(Math.max(1, maxQty(i) - usedQty(items, i.id, i.key)), Math.max(1, action.qty)) } : i));

@@ -6,6 +6,7 @@ import useSeo from '../services/seo.js';
 import { useContent } from '../store/store.js';
 import { NotFoundView } from '../components/ui/ErrorPages.jsx';
 import { useI18n } from '../i18n/I18nProvider.jsx';
+import { saveBlob, wallpaperPng } from '../services/wallpaper.js';
 
 // Coloriage mandala (/coloriage, option « coloring ») : le visiteur choisit un motif et le colorie au doigt ou à la souris.
 // Un clic remplit une zone ; en mode symétrie, toutes les zones du même anneau. Annuler, gomme, couleur libre,
@@ -88,6 +89,13 @@ function Coloring() {
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
+  // fond d'écran : le coloriage en entier, sur la couleur de son fond (prolongée en haut et en bas)
+  const wallpaper = async () => {
+    const back = fills.bg || '#ffffff';
+    const n = parseInt(back.slice(1), 16);
+    const light = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) > 150;
+    saveBlob(await wallpaperPng({ svg: coloringSvg(spec, fills), ratio: 1, top: back, bottom: back, ink: light ? '#2f2b28' : '#ffffff', width: 1, shadow: false }), `fond-ecran-coloriage-${motif.key}.png`);
+  };
   const print = (mode) => setPrinting(mode);
   useEffect(() => {
     if (!printing) return undefined;
@@ -165,6 +173,7 @@ function Coloring() {
 
           <div className="cl-actions">
             <button type="button" className="btn btn--primary" onClick={download}>⬇ {t('cl.download')}</button>
+            <button type="button" className="btn btn--ghost" onClick={wallpaper} disabled={!colored}>📱 {t('wall.button')}</button>
             <button type="button" className="btn btn--ghost" onClick={() => print('color')} disabled={!colored}>🖨 {t('cl.printColor')}</button>
             <button type="button" className="btn btn--ghost" onClick={() => print('blank')}>✏️ {t('cl.printBlank')}</button>
           </div>

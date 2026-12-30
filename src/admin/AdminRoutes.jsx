@@ -56,6 +56,7 @@ import RicochetAdmin from './pages/RicochetAdmin.jsx';
 import CutoutTool from './pages/CutoutTool.jsx';
 import StagingScenesAdmin from './pages/StagingScenesAdmin.jsx';
 import MandalaAdmin from './pages/MandalaAdmin.jsx';
+import LettersAdmin from './pages/LettersAdmin.jsx';
 
 export default function AdminRoutes() {
   // Le back-office reste toujours en thème clair
@@ -97,6 +98,7 @@ export default function AdminRoutes() {
           <Route path="detourage" element={<CutoutTool />} />
           <Route path="decors" element={<StagingScenesAdmin />} />
           <Route path="mandala" element={<MandalaAdmin />} />
+          <Route path="prenom-galets" element={<LettersAdmin />} />
           <Route path="trouveur-cadeau" element={<GiftFinderAdmin />} />
           <Route path="carnets" element={<ProgressAdmin />} />
           <Route path="galet-mystere" element={<MysteryAdmin />} />
