@@ -313,6 +313,7 @@ export const HELP = [
             'Choisissez l’étape (esquisse, peinture, Posca, vernis, prêt à partir, petit mot), ajoutez une photo et un message.',
             'Laissez cochée la case **Prévenir le client par e-mail**, puis publiez.',
           ] },
+          { p: 'Le client retrouve son carnet dans **Mon compte**, par le lien de l’e-mail, et — même sans compte — sur la page **Suivre ma commande** : un encadré « Sur l’établi » y montre la dernière photo et le lien vers le carnet.' },
           { p: 'Les photos du carnet apparaissent aussi, sans les messages, dans la section « La naissance de la pièce » du certificat.' },
         ],
       },

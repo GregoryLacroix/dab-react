@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import Button from '../components/ui/Button.jsx';
 import FormField from '../components/ui/FormField.jsx';
 import { api, fieldErrors } from '../services/api.js';
@@ -10,7 +11,7 @@ const REACHED = { payée: 1, expédiée: 2, livrée: 3 }; // nombre d'étapes at
 
 // Suivre une commande sans compte : numéro de commande + e-mail (/suivi-commande, anglais : /en/order-tracking)
 export default function Tracking() {
-  const { t, date, lang } = useI18n();
+  const { t, date, lang, l } = useI18n();
   const [form, setForm] = useState({ reference: '', email: '' });
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
@@ -50,6 +51,17 @@ export default function Tracking() {
               {order.tracking.url && <p><a className="btn btn--primary" href={order.tracking.url} target="_blank" rel="noopener noreferrer">{t('track.link')}</a></p>}
             </div>
           ) : <p>{t('track.preparing')}</p>)}
+          {order.progress && (
+            // « Sur l'établi » : le carnet de suivi de la création, dès qu'il a une étape
+            <Link className="track__bench" to={l(`/carnet/${order.progress.token}`)}>
+              {order.progress.image && <img src={order.progress.image} alt="" loading="lazy" />}
+              <span>
+                <strong>🖌️ {t('track.benchTitle')}</strong>
+                <span>{t('track.benchText', { count: order.progress.count, date: date(order.progress.updatedAt) })}</span>
+                <span className="track__bench-cta">{t('track.benchCta')} →</span>
+              </span>
+            </Link>
+          )}
           <h2>{t('track.items')}</h2>
           <ul>{order.items.map((i, k) => <li key={k}>{i.qty} × {i.name}</li>)}</ul>
           <p><Button variant="ghost" onClick={() => { setOrder(null); setForm({ reference: '', email: '' }); }}>{t('track.another')}</Button></p>
